@@ -9,15 +9,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="play.css">
 <style>
-  .machine { position: relative; width: min(260px, 70vw); margin: 4px auto 0; }
-  .machine svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 8px 10px rgba(201,85,123,.25)); }
-  .machine.is-spin svg { animation: shake .9s ease-in-out; }
+  .machine { position: relative; width: min(210px, 58vw); margin: 4px auto 0; }
+  .machine .mc { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 10px rgba(201,85,123,.25)); }
+  .machine.is-spin .mc { animation: shake .9s ease-in-out; }
   .machine.is-spin .knob { animation: knob .9s ease-in-out; transform-origin: 120px 205px; }
   @keyframes shake { 0%,100% { transform: translate(0,0) rotate(0); } 12% { transform: translate(-5px,0) rotate(-1.5deg); } 28% { transform: translate(5px,1px) rotate(1.5deg); } 44% { transform: translate(-5px,0) rotate(-1.2deg); } 60% { transform: translate(5px,0) rotate(1.2deg); } 78% { transform: translate(-3px,0) rotate(-.6deg); } }
   @keyframes knob { to { transform: rotate(540deg); } }
   .balls circle { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   .balls circle:nth-child(2n) { animation-delay: -1s; } .balls circle:nth-child(3n) { animation-delay: -2s; }
-  .cap { position: absolute; left: 50%; bottom: 8%; width: 74px; height: 74px; margin-left: -37px; border-radius: 50%; border: 0; padding: 0; background: none; z-index: 4; transform-origin: 50% 100%; }
+  .cap { position: absolute; left: 50%; bottom: 3.5%; width: 74px; height: 74px; margin-left: -37px; border-radius: 50%; border: 0; padding: 0; background: none; z-index: 4; transform-origin: 50% 100%; }
   .cap__a, .cap__b { position: absolute; left: 0; width: 100%; height: 50%; transition: transform .5s cubic-bezier(.3,1.5,.6,1), opacity .5s; }
   .cap__a { top: 0; border-radius: 74px 74px 0 0; background: linear-gradient(160deg, var(--c1, #FFB3CB), var(--c2, #EE7DA3)); border: 2.5px solid #fff; border-bottom: 0; box-shadow: inset -6px -4px 8px rgba(255,255,255,.35); }
   .cap__b { bottom: 0; border-radius: 0 0 74px 74px; background: linear-gradient(180deg, #fff, #F6E4EB); border: 2.5px solid #fff; border-top: 0; }
@@ -106,33 +106,7 @@
   <p class="msg" id="msg"></p>
 
   <div class="machine" id="machine">
-    <svg viewBox="0 0 240 330" aria-label="ガチャマシン">
-      <defs>
-        <linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFB9D0"/><stop offset="1" stop-color="#EE7DA3"/></linearGradient>
-        <linearGradient id="gd" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#FCE1EB" stop-opacity=".7"/></linearGradient>
-        <clipPath id="dome"><circle cx="120" cy="100" r="78"/></clipPath>
-      </defs>
-      <rect x="34" y="150" width="172" height="165" rx="26" fill="url(#gb)" stroke="#fff" stroke-width="5"/>
-      <rect x="44" y="160" width="152" height="12" rx="6" fill="#fff" opacity=".35"/>
-      <g class="lights"><circle cx="54" cy="236" r="4"/><circle cx="54" cy="256" r="4"/><circle cx="54" cy="276" r="4"/><circle cx="54" cy="296" r="4"/><circle cx="186" cy="236" r="4"/><circle cx="186" cy="256" r="4"/><circle cx="186" cy="276" r="4"/><circle cx="186" cy="296" r="4"/></g>
-      <circle cx="120" cy="100" r="82" fill="url(#gd)" stroke="#fff" stroke-width="5"/>
-      <g clip-path="url(#dome)" class="balls">
-        <circle cx="78" cy="132" r="22" fill="#FFB3CB" stroke="#fff" stroke-width="3"/>
-        <circle cx="122" cy="140" r="22" fill="#FFE18A" stroke="#fff" stroke-width="3"/>
-        <circle cx="162" cy="130" r="22" fill="#BDE7D2" stroke="#fff" stroke-width="3"/>
-        <circle cx="98" cy="102" r="22" fill="#CDB8F0" stroke="#fff" stroke-width="3"/>
-        <circle cx="142" cy="100" r="22" fill="#FFC9A8" stroke="#fff" stroke-width="3"/>
-        <circle cx="120" cy="66" r="22" fill="#EE7DA3" stroke="#fff" stroke-width="3"/>
-        <circle cx="78" cy="78" r="20" fill="#A9D8F2" stroke="#fff" stroke-width="3"/>
-        <circle cx="166" cy="76" r="20" fill="#FFB3CB" stroke="#fff" stroke-width="3"/>
-      </g>
-      <path d="M62 62 Q70 38 96 28" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>
-      <ellipse cx="120" cy="20" rx="24" ry="9" fill="#fff" stroke="#F2B8CB" stroke-width="3"/>
-      <g class="knob"><circle cx="120" cy="205" r="30" fill="#fff" stroke="#F2B8CB" stroke-width="4"/><rect x="104" y="201" width="32" height="8" rx="4" fill="#EE7DA3"/><path d="M120 189 l3.4 6 h-6.8z" fill="#EE7DA3" opacity="0"/></g>
-      <path d="M112 247 h16 M104 255 h32" stroke="#fff" stroke-width="0" />
-      <rect x="76" y="252" width="88" height="54" rx="14" fill="#C9557B" stroke="#fff" stroke-width="4"/>
-      <rect x="84" y="260" width="72" height="38" rx="10" fill="#8F3556"/>
-    </svg>
+    <img class="mc" src="img/gacha-machine.webp" alt="ガチャマシン" width="520" height="891">
     <button class="cap" id="cap" type="button" hidden aria-label="カプセルをひらく"><span class="cap__a"></span><span class="cap__b"></span></button>
   </div>
   <p class="tap" id="tap"></p>
