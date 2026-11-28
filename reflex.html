@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://shii-room.github.io/reflex.html">
+<title>ケーキ早押し｜しぃの部屋</title>
+<meta name="description" content="光ったスイーツをすばやくタップ！反応の速さをきそおう。クリアでガチャチケットがもらえるよ。">
+<meta name="theme-color" content="#F3DDE3">
+<meta property="og:title" content="しぃのケーキ早押し"><meta property="og:description" content="光ったスイーツをすばやくタップ！あなたの反応は何秒？"><meta property="og:type" content="website"><meta property="og:url" content="https://shii-room.github.io/reflex.html"><meta property="og:image" content="https://shii-room.github.io/img/cake-1.webp">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="play.css">
+<style>
+  .stat { display: flex; gap: 8px; width: 100%; }
+  .stat div { flex: 1; text-align: center; padding: 4px 6px 6px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1.5px solid #fff; }
+  .stat small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--ink-sub); line-height: 1.5; }
+  .stat b { font-family: var(--en); font-weight: 500; font-size: 22px; line-height: 1.1; color: var(--rose-deep); }
+  .say { min-height: 30px; font-size: 16px; font-weight: 700; color: var(--rose-deep); text-align: center; white-space: pre-line; }
+  .grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cell { position: relative; aspect-ratio: 1; border: 2.5px solid #fff; border-radius: 18px; padding: 8px; background: linear-gradient(180deg, #fff, #FDEBF1); box-shadow: 0 4px 0 #E6A6BE; display: flex; align-items: center; justify-content: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: filter .15s; }
+  .cell img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+  .grid.is-wait .cell { filter: saturate(.55) brightness(.97); }
+  .cell.is-glow { filter: none; background: radial-gradient(circle, #FFFBEA, #FFE08A); box-shadow: 0 0 0 3px #FFD46B, 0 0 22px 6px rgba(255,200,70,.95); animation: glow .35s ease-in-out infinite alternate; z-index: 1; }
+  @keyframes glow { to { transform: scale(1.06); } }
+  .cell.is-bad { animation: no .35s; }
+  @keyframes no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .fin { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .fin .score { font-size: 48px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <span class="bar__r"><a class="bar__home" href="games.html">← しぃゲームズ</a><a class="bar__home" href="./">HP ↗</a></span>
+</div>
+
+<main class="page">
+  <div class="ttl"><p class="ttl__en">SWEETS REFLEX</p><h1 class="ttl__ja">ケーキ早押し</h1></div>
+
+  <section class="page" id="sel" style="padding:0">
+    <p class="lead">スイーツが<b>ぴかっ✨と光った</b>ら、すぐタップ！<br>全部で8回。光る前にさわるとお手つきだよ。<br>ちがうスイーツをさわると +0.5びょうのペナルティ。</p>
+    <button class="btn" id="start" type="button">スタート</button>
+    <p class="lead" id="best"></p>
+    <p class="lead">クリアで 🎟ガチャチケット <b>+1</b>（1日1回）<br>へいきん 0.6びょう以下なら <b>さらに +1</b>（1日1回）</p>
+  </section>
+
+  <section class="page" id="play" style="padding:0" hidden>
+    <div class="stat">
+      <div><small>かいすう</small><b id="rd">1/8</b></div>
+      <div><small>いまの</small><b id="now">—</b></div>
+      <div><small>へいきん</small><b id="avg">—</b></div>
+    </div>
+    <p class="say" id="say"></p>
+    <div class="grid is-wait" id="grid"></div>
+    <button class="btn btn--sub" id="giveup" type="button">やめる</button>
+  </section>
+
+  <section class="card fin" id="fin" hidden>
+    <p class="ttl__en">FINISH!</p>
+    <span class="rank" id="f-rank"></span>
+    <p class="score"><span id="f-ms">0</span><small>びょう（へいきん）</small></p>
+    <span class="new" id="f-new" hidden>NEW RECORD!</span>
+    <p class="lead" id="f-detail"></p>
+    <p class="tk" id="f-tk" hidden></p>
+    <div class="row">
+      <button class="btn" id="f-again" type="button">もう一度あそぶ</button>
+      <a class="btn btn--sub" id="f-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
+    </div>
+    <div class="row">
+      <a class="btn btn--sub" href="gacha.html">ガチャへ 🎟</a>
+      <a class="btn btn--sub" href="games.html">しぃゲームズへ</a>
+    </div>
+  </section>
+</main>
+
+<script src="sweets-data.js"></script>
+<script src="play.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ROUNDS = 8, PENALTY = 500, BEST = 'shii_reflex_best', GAME_URL = 'https://shii-room.github.io/reflex.html';
+  var cells = [], times = [], round = 0, glowIdx = -1, lastIdx = -1, t0 = 0, waitT = 0, state = 'idle', running = false, miss = 0, early = 0, pen = 0;
+
+  // ---- おと ----
+  var AC = null, soundOn = true; try { soundOn = localStorage.getItem('shii_sound') !== '0'; } catch (e) {}
+  function tone(f, d, type, vol){
+    if (!soundOn) return;
+    try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
+  }
+
+  function bestMs(){ var b = SHP.rd(BEST); return b && b.ms ? b.ms : 0; }
+  function showBest(){ var b = bestMs(); $('best').innerHTML = b ? 'ベスト：<b>' + (b / 1000).toFixed(3) + '</b> びょう' : ''; }
+  function sec(ms){ return (ms / 1000).toFixed(3); }
+
+  function pickSweets(){
+    var pool = SHP.shuffle(SHP.ownedList().filter(function(s){ return !s.excl; }));
+    if (pool.length > 9) pool.length = 9;
+    SHP.shuffle(SHP.all().filter(function(s){ return s.t === 'n'; })).forEach(function(s){
+      if (pool.length < 9 && !pool.some(function(o){ return o.t === s.t && o.i === s.i; })) pool.push(s); });
+    return SHP.shuffle(pool);
+  }
+  function build(){
+    var list = pickSweets(), h = '';
+    list.forEach(function(s, i){ h += '<button class="cell" type="button" data-i="' + i + '" aria-label="スイーツ"><img src="' + s.img + '" alt=""></button>'; });
+    $('grid').innerHTML = h; cells = [].slice.call($('grid').children);
+  }
+
+  function clearGlow(){ cells.forEach(function(c){ c.classList.remove('is-glow'); }); }
+  function wait(){
+    state = 'wait'; clearGlow(); $('grid').classList.add('is-wait'); glowIdx = -1;
+    $('say').textContent = 'まってね…\n光ったらタップ！'; $('now').textContent = '—';
+    clearTimeout(waitT);
+    waitT = setTimeout(glow, 900 + Math.random() * 1800);
+  }
+  function glow(){
+    var i; do { i = Math.floor(Math.random() * cells.length); } while (i === lastIdx);
+    lastIdx = i; glowIdx = i; pen = 0;
+    $('grid').classList.remove('is-wait'); cells[i].classList.add('is-glow'); $('say').textContent = 'いまだ！！';
+    tone(880, .12, 'triangle', .14);
+    requestAnimationFrame(function(){ t0 = performance.now(); state = 'go'; });
+  }
+  function bad(el){ el.classList.remove('is-bad'); void el.offsetWidth; el.classList.add('is-bad'); tone(180, .18, 'sawtooth', .08); }
+
+  function avgNow(){ if (!times.length) return 0; var s = 0; times.forEach(function(t){ s += t; }); return s / times.length; }
+
+  function tap(i){
+    if (!running) return;
+    if (state === 'wait'){            // お手つき
+      early++; bad(cells[i]); $('say').textContent = 'お手つき！\nもういちど まってね'; clearTimeout(waitT);
+      waitT = setTimeout(wait, 700); state = 'pause'; return;
+    }
+    if (state !== 'go') return;
+    if (i !== glowIdx){ miss++; pen += PENALTY; bad(cells[i]); $('say').textContent = 'ちがうよ！ +0.5びょう'; return; }
+    var ms = Math.round(performance.now() - t0) + pen;
+    state = 'pause'; times.push(ms); round++; tone(1320, .15, 'sine', .14);
+    $('now').textContent = sec(ms); $('avg').textContent = sec(avgNow());
+    $('say').textContent = ms <= 400 ? 'はやい！！✨' : ms <= 600 ? 'いいね！' : 'ナイス！';
+    clearGlow();
+    if (round >= ROUNDS) setTimeout(finish, 700); else { $('rd').textContent = (round + 1) + '/' + ROUNDS; setTimeout(wait, 800); }
+  }
+
+  function rankOf(a){ return a <= 450 ? 'しぃ級の反射神経👑' : a <= 600 ? 'めいじん' : a <= 800 ? 'なれてきたね' : 'ゆっくりさん'; }
+  function finish(){
+    running = false; state = 'idle';
+    var a = Math.round(avgNow()), prev = bestMs(), isNew = !prev || a < prev;
+    if (isNew) SHP.wr(BEST, { ms: a });
+    var r = rankOf(a), tk = SHP.reward('reflex', 1) + (a <= 600 ? SHP.reward('reflex2', 1) : 0);
+    $('f-rank').textContent = r; $('f-ms').textContent = sec(a); $('f-new').hidden = !isNew;
+    $('f-detail').innerHTML = 'いちばん速い：<b>' + sec(Math.min.apply(null, times)) + '</b>びょう' + (miss || early ? '<br>ちがうスイーツ ' + miss + '回・お手つき ' + early + '回' : '<br>ミスなし！✨') + '<br>ベスト：' + sec(Math.min(prev || a, a)) + 'びょう';
+    $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！';
+    var msg = 'しぃのケーキ早押しで へいきん ' + sec(a) + 'びょう だったよ！（' + r.replace('👑', '') + '）\n#しぃの部屋';
+    $('f-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
+    $('play').hidden = true; $('fin').hidden = false; $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function start(){
+    SHP.daily();
+    times = []; round = 0; miss = 0; early = 0; lastIdx = -1; running = true;
+    $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false;
+    $('rd').textContent = '1/' + ROUNDS; $('now').textContent = '—'; $('avg').textContent = '—';
+    build(); wait();
+  }
+  function menu(){ running = false; clearTimeout(waitT); state = 'idle'; $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
+
+  $('grid').addEventListener('pointerdown', function(e){ var c = e.target.closest('.cell'); if (c){ e.preventDefault(); tap(+c.dataset.i); } });
+  $('start').addEventListener('click', start);
+  $('f-again').addEventListener('click', start);
+  $('giveup').addEventListener('click', menu);
+  showBest();
+  SHP.preload(SHP.ownedList().concat(SHP.all().filter(function(s){ return s.t === 'n'; })), function(){});
+})();
+</script>
+</body></html>

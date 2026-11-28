@@ -47,6 +47,11 @@
     <span class="g__b"><span class="g__t">スイーツタワー</span><br><span class="g__d">ケーキをタイミングよく落として、高い高いタワーに。</span><br><span class="g__s" id="b-tow">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2</span></span>
   </a>
 
+  <a class="g" href="reflex.html">
+    <span class="g__ic"><img src="img/cake-3.webp" alt=""></span>
+    <span class="g__b"><span class="g__t">ケーキ早押し</span><br><span class="g__d">光ったスイーツをすばやくタップ！反応の速さをきそおう。</span><br><span class="g__s" id="b-ref">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span></span>
+  </a>
+
   <a class="g gacha" href="gacha.html">
     <span class="g__ic"><img src="img/lux-1.webp" alt=""></span>
     <span class="g__b"><span class="g__t">スイーツガチャ</span><br><span class="g__d">チケットでまわして、スイーツ図鑑をうめよう！過去の月のスイーツが出ることも！</span></span>
@@ -69,6 +74,7 @@
   var lv = [['easy', 'かんたん'], ['mid', 'ふつう'], ['hard', 'むずかしい']], hit = '';
   lv.forEach(function(l){ if (m[l[0]] && m[l[0]].m) hit = l[1] + ' ' + m[l[0]].m + '手'; });
   if (hit) $('b-mem').textContent = 'ベスト ' + hit;
+  var rf = SHP.rd('shii_reflex_best'); if (rf && rf.ms) $('b-ref').textContent = 'ベスト ' + (rf.ms / 1000).toFixed(3) + 'びょう';
 })();
 </script>
 </body></html>

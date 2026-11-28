@@ -3828,9 +3828,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     // ガチャチケットとミニゲームのベスト
     var gc=rd('shii_gacha'); if(gc&&typeof gc.t==='number'){ var gr={}, rk; if(gc.r&&typeof gc.r==='object') for(rk in gc.r) if(/^[a-z0-9_]{1,12}$/.test(rk)&&DATE.test(String(gc.r[rk]))) gr[rk]=c6(gc.r[rk]);
       o.g={t:int(gc.t,9999),f:DATE.test(String(gc.free))?c6(gc.free):'',d:DATE.test(String(gc.gd))?c6(gc.gd):'',n:int(gc.gn,99),r:gr}; }
-    var bg=int(LS.getItem('shii_game_best'),1e6), bt=int(LS.getItem('shii_tower_best'),9999), bm=rd('shii_memory_best'), bmo={};
+    var bg=int(LS.getItem('shii_game_best'),1e6), bt=int(LS.getItem('shii_tower_best'),9999), bm=rd('shii_memory_best'), bmo={}, brf=rd('shii_reflex_best'), br=(brf&&int(brf.ms,99999))||0;
     ['easy','mid','hard'].forEach(function(q){ if(bm&&bm[q]&&int(bm[q].m,999)) bmo[q]={m:int(bm[q].m,999),s:int(bm[q].s,99999)}; });
-    if(bg||bt||Object.keys(bmo).length) o.b={g:bg,t:bt,m:bmo};
+    if(bg||bt||br||Object.keys(bmo).length) o.b={g:bg,t:bt,m:bmo,r:br};
     if(cs) o.c=cs;
     if(cl&&YM.test(String(cl.ym))) o.cl={y:cl.ym,n:int(cl.n,999)};
     var b=btoa(JSON.stringify(o)); return 'SHII2.'+b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -3867,6 +3867,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       if(o.b&&typeof o.b==='object'){
         var bg2=int(o.b.g,1e6); if(bg2>int(LS.getItem('shii_game_best'),1e6)) wr('shii_game_best',String(bg2));
         var bt2=int(o.b.t,9999); if(bt2>int(LS.getItem('shii_tower_best'),9999)) wr('shii_tower_best',String(bt2));
+        var br2=int(o.b.r,99999); if(br2){ var cr=rd('shii_reflex_best'); if(!cr||!cr.ms||br2<cr.ms) wr('shii_reflex_best',{ms:br2}); }
         if(o.b.m&&typeof o.b.m==='object'){ var BM=rd('shii_memory_best')||{}; ['easy','mid','hard'].forEach(function(q){ var c2=o.b.m[q]; if(!c2||!int(c2.m,999)) return; var m2=int(c2.m,999), s2=int(c2.s,99999), cu=BM[q]; if(!cu||m2<cu.m||(m2===cu.m&&s2<cu.s)) BM[q]={m:m2,s:s2}; }); wr('shii_memory_best',BM); } }
       if(o.c) wr('shii_clap_sent',String(Math.max(int(LS.getItem('shii_clap_sent'),1e9),int(o.c,1e9))));
       if(o.cl&&YM.test(String(o.cl.y))){ var cur=rd('shii_clap_lux')||{ym:'',n:0}, n2=int(o.cl.n,999);
