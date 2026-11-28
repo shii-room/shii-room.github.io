@@ -129,11 +129,11 @@
   function load(key, src){ pending++; var im = new Image(); im.onload = im.onerror = function(){ pending--; }; im.src = src; IMGS[key] = im; }
   load('chibi', 'img/chibi-a.webp'); load('chibi2', 'img/chibi-b.webp');   // chibi2＝目を閉じた絵（マイナスのとき）
   // あつめたスイーツ（スイーツ図鑑の記録）だけが登場する
-  var CAKES = [], LUX = [], zkN = 0, zkL = 0;
+  var CAKES = [], LUX = [], EXL = [], zkN = 0, zkL = 0;
   function ensure(key, src){ if (!IMGS[key]) load(key, src); return key; }
   function buildPool(){
     var z = null; try { z = JSON.parse(localStorage.getItem('shii_zukan') || 'null'); } catch (e) {}
-    CAKES = []; LUX = []; zkN = 0; zkL = 0;
+    CAKES = []; LUX = []; EXL = []; zkN = 0; zkL = 0;
     if (z && typeof z === 'object'){
       Object.keys(z).forEach(function(k){
         if (!Array.isArray(z[k])) return;
@@ -141,11 +141,12 @@
           i = +i; if (!(i >= 1 && i <= 30)) return;
           if (k === 'n' && i <= 9) CAKES.push(ensure('cake' + i, 'img/cake-' + i + '.webp'));
           else if (k === 'l' && i <= 12) LUX.push(ensure('lux' + i, 'img/lux-' + i + '.webp'));
+          else if (/^x\d{4}-\d{2}$/.test(k)){ var xq = ((window.SW && SW.EXCL) || []).filter(function(q){ return q.ym === k.slice(1); })[0]; if (xq && xq.items[i - 1]) EXL.push(ensure(k + '-' + i, 'img/' + xq.items[i - 1][1])); }
           else if (/^t\d{4}-\d{2}$/.test(k)) CAKES.push(ensure(k + '-' + i, 'img/th-' + k.slice(1) + '-' + i + '.webp'));
         });
       });
     }
-    zkN = CAKES.length; zkL = LUX.length;
+    zkN = CAKES.length; zkL = LUX.length + EXL.length;
     // まだ図鑑があつまっていない人も遊べるように、ふつうのケーキを最初の3種だけ足す
     for (var d = 1; CAKES.length < 3 && d <= 3; d++){ var kk = ensure('cake' + d, 'img/cake-' + d + '.webp'); if (CAKES.indexOf(kk) < 0) CAKES.push(kk); }
   }
@@ -173,10 +174,10 @@
     var k = Math.random(), it;
     var prog = 1 - S.t / DUR;
     var vy = rnd(140, 190) + prog * 90;
-    var badP = 0.13 + prog * 0.08, luxP = LUX.length ? 0.09 : 0;
+    var badP = 0.13 + prog * 0.08, luxP = LUX.length ? 0.03 + (Math.min(LUX.length, 12) - 1) * (0.09 / 11) : 0, exP = EXL.length ? 0.025 : 0;
     if (k < 0.06){ it = { type: 'heart', w: 34, h: 32, vy: vy * 0.95 }; }
     else if (k < 0.06 + badP){ var pep = Math.random() < 0.6; it = { type: 'bad', kind: pep ? 'pepper' : 'cookie', pts: pep ? 30 : 50, w: 40, h: 44, vy: vy * 1.05 }; }
-    else if (k < 0.06 + badP + luxP){ var key = LUX[Math.floor(Math.random() * LUX.length)]; var im = IMGS[key]; var h = 62; it = { type: 'lux', key: key, h: h, w: h * (im.naturalWidth || 190) / (im.naturalHeight || 240), vy: vy * 0.9 }; }
+    else if (k < 0.06 + badP + exP + luxP){ var ex = k < 0.06 + badP + exP; var pl = ex ? EXL : LUX; var key = pl[Math.floor(Math.random() * pl.length)]; var im = IMGS[key]; var h = ex ? 68 : 62; it = { type: 'lux', ex: ex, key: key, h: h, w: h * (im.naturalWidth || 190) / (im.naturalHeight || 240), vy: vy * 0.9 }; }
     else { var kk = CAKES[Math.floor(Math.random() * CAKES.length)]; var im2 = IMGS[kk]; var w = rnd(40, 52); it = { type: 'cake', key: kk, w: w, h: w * (im2.naturalHeight || 132) / (im2.naturalWidth || 127), vy: vy }; }
     it.x = rnd(it.w / 2 + 6, W - it.w / 2 - 6); it.y = -it.h; it.rot = rnd(-.4, .4); it.vr = rnd(-1.4, 1.4); it.sway = rnd(0, 6.28);
     S.items.push(it);
@@ -236,7 +237,7 @@
       return;
     }
     S.combo++; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
-    var base = it.type === 'lux' ? 50 : 10, m = mult(), pts = base * m;
+    var base = it.ex ? 100 : it.type === 'lux' ? 50 : 10, m = mult(), pts = base * m;
     S.score += pts; S.caught++; if (it.type === 'lux') S.lux++;
     pop(it.x, TRAY_Y - 18, '+' + pts, it.type === 'lux' ? '#D8A21F' : '#E07496');
     burst(it.x, TRAY_Y, it.type === 'lux' ? 18 : 8, it.type === 'lux' ? '#FFD46B' : '#F7A6C0');
@@ -371,7 +372,7 @@
   // ---- 開始・終了 ----
   var BK = 'shii_game_best';
   function best(){ try { return Math.max(0, Math.floor(+localStorage.getItem(BK) || 0)); } catch (e) { return 0; } }
-  function showPool(){ var e = $('pool-line'); if (e) e.innerHTML = '登場するスイーツ：<b>' + zkN + '</b>しゅるい' + (zkL ? ' ＋ きらきら<b>' + zkL + '</b>しゅるい' : '') + '<br><small>スイーツ図鑑であつめるほど、ふえるよ♡</small>'; }
+  function showPool(){ var e = $('pool-line'); if (e) e.innerHTML = '登場するスイーツ：<b>' + zkN + '</b>しゅるい' + (zkL ? ' ＋ きらきら<b>' + zkL + '</b>しゅるい' : '') + '<br><small>図鑑であつめるほど種類がふえて、<b>きらきら（高得点）</b>も出やすくなるよ♡</small>'; }
   function showBest(){ var b = best(); $('best-line').textContent = b ? 'ベストスコア：' + b + 'てん' : ''; }
   showBest(); showPool();
 
