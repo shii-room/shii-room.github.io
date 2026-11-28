@@ -54,6 +54,10 @@
   }
   function coupons(){ return gg().c; }
   function useCoupon(){ var v = gg(); if (v.c < 1) return false; v.c--; v.u++; wr('shii_gauge', v); return true; }
+  function todayStatus(){      // きょうのチケット獲得状況（ゲームごと）
+    var g = gs(), t = today(), r = g.r || {};
+    return { game: g.gd === t ? Math.min(5, g.gn || 0) : 0, memory: r.memory === t ? 1 : 0, tower: (r.tower === t ? 1 : 0) + (r.tower2 === t ? 1 : 0), reflex: (r.reflex === t ? 1 : 0) + (r.reflex2 === t ? 1 : 0), daily: g.free === t ? 1 : 0 };
+  }
   function use(){ var g = gs(); if (g.t < 1) return false; g.t -= 1; wr('shii_gacha', g); return true; }
 
   function best(key){ var v = rd(key); return v; }
@@ -61,5 +65,5 @@
   function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function preload(list, cb){ var n = list.length, done = 0, map = {}; if (!n) return cb(map); list.forEach(function(s){ var im = new Image(); im.onload = im.onerror = function(){ if (++done === n) cb(map); }; im.src = s.img; map[s.img] = im; }); }
 
-  window.SHP = { gauge: gg, gaugeAdd: gaugeAdd, GMAX: GMAX, coupons: coupons, useCoupon: useCoupon, today: today, zk: zk, owned: owned, add: add, all: all, ownedList: ownedList, tickets: tickets, daily: daily, earn: earn, reward: reward, use: use, rd: rd, wr: wr, shuffle: shuffle, preload: preload };
+  window.SHP = { todayStatus: todayStatus, gauge: gg, gaugeAdd: gaugeAdd, GMAX: GMAX, coupons: coupons, useCoupon: useCoupon, today: today, zk: zk, owned: owned, add: add, all: all, ownedList: ownedList, tickets: tickets, daily: daily, earn: earn, reward: reward, use: use, rd: rd, wr: wr, shuffle: shuffle, preload: preload };
 })();
