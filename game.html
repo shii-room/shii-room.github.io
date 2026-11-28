@@ -121,7 +121,7 @@
   // ---- 画像 ----
   var IMGS = {}, pending = 0;
   function load(key, src){ pending++; var im = new Image(); im.onload = im.onerror = function(){ pending--; }; im.src = src; IMGS[key] = im; }
-  load('chibi', 'img/chibi-a.webp');
+  load('chibi', 'img/chibi-a.webp'); load('chibi2', 'img/chibi-b.webp');   // chibi2＝目を閉じた絵（マイナスのとき）
   // あつめたスイーツ（スイーツ図鑑の記録）だけが登場する
   var CAKES = [], LUX = [], zkN = 0, zkL = 0;
   function ensure(key, src){ if (!IMGS[key]) load(key, src); return key; }
@@ -158,7 +158,7 @@
   var PH = 118, PW = PH * 320 / 569;       // しぃの大きさ
   var TRAY_Y = H - 10 - PH + 14;           // お皿の高さ
   function reset(){
-    S = { t: DUR, score: 0, combo: 0, maxCombo: 0, caught: 0, missed: 0, lux: 0, px: W/2, tx: W/2, items: [], fx: [], spawn: 0.6, el: 0, run: false, catchPop: 0, bounce: 0, hit: 0, shake: 0, flash: 0, cd: 0 };
+    S = { t: DUR, score: 0, combo: 0, maxCombo: 0, caught: 0, missed: 0, lux: 0, px: W/2, tx: W/2, items: [], fx: [], spawn: 0.6, el: 0, run: false, catchPop: 0, bounce: 0, hit: 0, shake: 0, flash: 0, cd: 0, sad: 0 };
   }
   reset();
 
@@ -211,7 +211,7 @@
       if (f.k === 'p'){ f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 260 * dt; if (f.t > f.life) S.fx.splice(k, 1); }
       else { f.y -= 36 * dt; if (f.t > .8) S.fx.splice(k, 1); }
     }
-    S.bounce = Math.max(0, S.bounce - dt * 4); S.shake = Math.max(0, S.shake - dt * 3); S.flash = Math.max(0, S.flash - dt * 2.5);
+    S.bounce = Math.max(0, S.bounce - dt * 4); S.shake = Math.max(0, S.shake - dt * 3); S.flash = Math.max(0, S.flash - dt * 2.5); S.sad = Math.max(0, S.sad - dt);
     hud();
   }
 
@@ -224,7 +224,7 @@
       return;
     }
     if (it.type === 'bad'){
-      S.score = Math.max(0, S.score - it.pts); S.combo = 0; S.hit++; S.shake = 1; S.flash = 1;
+      S.score = Math.max(0, S.score - it.pts); S.combo = 0; S.hit++; S.shake = 1; S.flash = 1; S.sad = 0.9;
       if (navigator.vibrate) { try { navigator.vibrate([30, 30, 30]); } catch (e) {} }
       pop(it.x, TRAY_Y - 18, '-' + it.pts, '#7A5BA8'); burst(it.x, TRAY_Y, 10, '#9C86C9'); setCombo();
       return;
@@ -304,7 +304,7 @@
     // しぃ
     var sq = 1 + S.bounce * .06, px = S.px, bottom = H - 10;
     ctx.save(); ctx.translate(px, bottom); ctx.scale(1 / sq, sq);
-    ctx.drawImage(IMGS.chibi, -PW / 2, -PH, PW, PH);
+    ctx.drawImage(S.sad > 0 ? IMGS.chibi2 : IMGS.chibi, -PW / 2, -PH, PW, PH);
     ctx.restore();
     // お皿
     var ty = TRAY_Y + (S.bounce * 3);
