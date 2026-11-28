@@ -158,7 +158,7 @@
   var PH = 118, PW = PH * 320 / 569;       // しぃの大きさ
   var TRAY_Y = H - 10 - PH + 14;           // お皿の高さ
   function reset(){
-    S = { t: DUR, score: 0, combo: 0, maxCombo: 0, caught: 0, missed: 0, lux: 0, px: W/2, tx: W/2, items: [], fx: [], spawn: 0.6, el: 0, run: false, catchPop: 0, bounce: 0, hit: 0, shake: 0, flash: 0 };
+    S = { t: DUR, score: 0, combo: 0, maxCombo: 0, caught: 0, missed: 0, lux: 0, px: W/2, tx: W/2, items: [], fx: [], spawn: 0.6, el: 0, run: false, catchPop: 0, bounce: 0, hit: 0, shake: 0, flash: 0, cd: 0 };
   }
   reset();
 
@@ -323,12 +323,26 @@
       }
     });
     ctx.restore();
+    if (S.cd > 0){
+      var num = S.cd > 2.7 ? '3' : S.cd > 1.7 ? '2' : S.cd > 0.7 ? '1' : 'GO!';
+      var fr = S.cd > 0.7 ? ((S.cd - 0.7) % 1) : S.cd / 0.7;       // 1→0
+      var cs = 1 - (1 - fr) * 0.25 + (fr > .8 ? (fr - .8) * 2 : 0), al = num === 'GO!' ? Math.min(1, fr * 2) : Math.min(1, .35 + fr);
+      ctx.save(); ctx.translate(W / 2, H * 0.36); ctx.scale(cs, cs); ctx.globalAlpha = al; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '500 ' + (num === 'GO!' ? 92 : 120) + 'px "Quicksand","Zen Maru Gothic",sans-serif';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = '#E07496'; ctx.strokeText(num, 0, 0); ctx.lineWidth = 7; ctx.strokeStyle = '#fff'; ctx.strokeText(num, 0, 0); ctx.fillStyle = '#FFF4F8'; ctx.fillText(num, 0, 0);
+      ctx.restore();
+    }
     if (S.flash > 0){ ctx.fillStyle = 'rgba(122,91,168,' + (.28 * S.flash) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
   function loop(ts){
     raf = requestAnimationFrame(loop);
     var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+    if (S.cd > 0){
+      S.cd -= dt;
+      if (!S.run && S.cd <= 0.7 && !S.finished) S.run = true;   // GO! と同時にスタート
+      if (!S.run){ S.el += dt; S.px += (S.tx - S.px) * (1 - Math.exp(-20 * dt)); S.px = Math.max(PW / 2, Math.min(W - PW / 2, S.px)); }
+    }
     if (S.run) update(dt);
     draw();
   }
@@ -336,16 +350,16 @@
   // ---- 操作 ----
   var frame = $('frame');
   function setTarget(clientX){ var r = cv.getBoundingClientRect(); S.tx = (clientX - r.left) / r.width * W; }
-  frame.addEventListener('pointerdown', function(e){ if (S.run) setTarget(e.clientX); });
-  frame.addEventListener('pointermove', function(e){ if (S.run && (e.pointerType !== 'mouse' || true)) setTarget(e.clientX); });
+  frame.addEventListener('pointerdown', function(e){ if (S.run || S.cd > 0) setTarget(e.clientX); });
+  frame.addEventListener('pointermove', function(e){ if (S.run || S.cd > 0) setTarget(e.clientX); });
   frame.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive: false });
   var keys = {};
   window.addEventListener('keydown', function(e){
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ keys[e.key] = true; e.preventDefault(); }
-    if ((e.key === ' ' || e.key === 'Enter') && !S.run){ var b = !$('ov-end').hidden ? $('btn-again') : $('btn-start'); if (document.activeElement !== b) { e.preventDefault(); b.click(); } }
+    if ((e.key === ' ' || e.key === 'Enter') && !S.run && !(S.cd > 0)){ var b = !$('ov-end').hidden ? $('btn-again') : $('btn-start'); if (document.activeElement !== b) { e.preventDefault(); b.click(); } }
   });
   window.addEventListener('keyup', function(e){ delete keys[e.key]; });
-  setInterval(function(){ if (!S.run) return; if (keys.ArrowLeft) S.tx -= 16; if (keys.ArrowRight) S.tx += 16; S.tx = Math.max(0, Math.min(W, S.tx)); }, 16);
+  setInterval(function(){ if (!S.run && !(S.cd > 0)) return; if (keys.ArrowLeft) S.tx -= 16; if (keys.ArrowRight) S.tx += 16; S.tx = Math.max(0, Math.min(W, S.tx)); }, 16);
   document.addEventListener('visibilitychange', function(){ last = performance.now(); });
 
   // ---- 開始・終了 ----
@@ -356,7 +370,7 @@
   showBest(); showPool();
 
   function start(){
-    buildPool(); reset(); S.run = true; comboEl.classList.remove('is-on'); lastComboTxt = '';
+    buildPool(); reset(); S.run = false; S.finished = false; S.cd = 3.7; comboEl.classList.remove('is-on'); lastComboTxt = '';
     $('ov-start').hidden = true; $('ov-end').hidden = true; hud(); last = performance.now();
   }
   function rankOf(s){
@@ -374,7 +388,7 @@
     } catch (e) { return 0; }
   }
   function finish(){
-    S.run = false; comboEl.classList.remove('is-on');
+    S.run = false; S.finished = true; S.cd = 0; comboEl.classList.remove('is-on');
     var sc = S.score, prev = best(), isNew = sc > prev && sc > 0;
     if (isNew){ try { localStorage.setItem(BK, String(sc)); } catch (e) {} }
     $('end-score').textContent = sc; $('end-new').hidden = !isNew; $('end-rank').textContent = rankOf(sc);
