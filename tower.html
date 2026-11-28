@@ -34,7 +34,7 @@
       <p class="ov__en">SWEETS TOWER</p>
       <h1 class="ov__ttl">しぃの<br>スイーツタワー</h1>
       <img class="ov__chibi" src="img/chibi-a.webp" alt="" width="84" height="150">
-      <p class="ov__txt">しぃが運ぶケーキを、<b>タップ</b>で落として積もう！<br>はみ出した分は<b>切れちゃう</b>よ。<br>ぴったり重ねると <b>PERFECT</b>、<br>つづけると幅がもどるよ✨</p>
+      <p class="ov__txt">しぃが運ぶケーキを、<b>タップ</b>で落として積もう！<br>はみ出した分は<b>切れちゃう</b>よ。<br>ぴったり重ねると <b>PERFECT</b>！<br>幅はもどらないから、高く積むほどむずかしいよ💦</p>
       <button class="btn" id="btn-start" type="button">はじめる</button>
       <p class="ov__txt" id="best-line"></p>
     </div>
@@ -96,8 +96,7 @@
     var perfect = Math.abs(c.x - t.x) <= 5, nb;
     if (perfect){
       S.combo++; S.perfect++;
-      nb = { x: t.x, w: Math.min(INIT_W, t.w + (S.combo >= 3 ? 8 : 0)), c: c.c };
-      if (nb.w > t.w) nb.x = t.x - (nb.w - t.w) / 2;
+      nb = { x: t.x, w: t.w, c: c.c };   // ぴったりなら幅はそのまま（もどらない）
       pop(W / 2, sy(blockY(n)) - 30, S.combo >= 2 ? 'PERFECT ×' + S.combo : 'PERFECT!', '#E07496');
       burst(nb.x + nb.w / 2, blockY(n) + BH / 2, 14);
       S.hop = 1; if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
