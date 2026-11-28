@@ -56,5 +56,9 @@
   // ガチャ限定スイーツ：ym の月から、ガチャだけで出会える（毎月2つ。名前・画像・豆知識）。あとに足すだけ。順番は変えないこと
   var EXCL=[  // {ym, items:[[名前, 画像, 豆知識],...]}
   ];
-  window.SW={NN:NN,LN:LN,THEMES:THEMES,NT:NT,LT:LT,EXCL:EXCL};
+  // ログイン限定：date の日に開いた人だけがもらえる（ガチャには出ない）。あとに足すだけ。順番は変えないこと
+  var EVENTS=[
+    {date:'2026-12-25',name:'しぃのクリスマスケーキ',img:'cake-1.webp',tip:'12月25日にしぃの部屋に来てくれた人だけがもらえる、とくべつなケーキ🎄（画像は仮）'}
+  ];
+  window.SW={NN:NN,LN:LN,THEMES:THEMES,NT:NT,LT:LT,EXCL:EXCL,EVENTS:EVENTS};
 })();

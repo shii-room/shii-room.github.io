@@ -2788,11 +2788,11 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   // 豪華ケーキ：今月のケーキが10個たまったら、10個を豪華ケーキ1個に交換できる（飾りかえ。この端末だけ・月がかわるとリセット。数字は減らない）
   var LUXK='shii_clap_lux', LUXN=12, lux=0;
   function loadLux(){ try{ var v=JSON.parse(localStorage.getItem(LUXK)||'null'); lux=(v&&v.ym===ym)?Math.max(0,Math.floor(+v.n||0)):0; }catch(e){ lux=0; } }
-  var NN=SW.NN, LN=SW.LN, THEMES=SW.THEMES, NT=SW.NT, LT=SW.LT, EXCL=SW.EXCL||[];  // スイーツのデータは sweets-data.js（ガチャ・神経衰弱と共通）
+  var NN=SW.NN, LN=SW.LN, THEMES=SW.THEMES, NT=SW.NT, LT=SW.LT, EXCL=SW.EXCL||[], EVENTS=SW.EVENTS||[];  // スイーツのデータは sweets-data.js（ガチャ・神経衰弱と共通）
   function themeOf(m){ for(var j=0;j<THEMES.length;j++) if(THEMES[j].ym===m) return THEMES[j]; return null; }
   var ZK=(function(){ var z={n:[],l:[],d:{}}; try{ var v=JSON.parse(localStorage.getItem('shii_zukan')||'null'); if(v&&typeof v==='object'){ for(var k in v) if(Array.isArray(v[k])) z[k]=v[k]; if(v.d&&typeof v.d==='object') z.d=v.d; } }catch(e){} return z; })();
   function zkGet(t,i){ return !!ZK[t]&&ZK[t].indexOf(i)>=0; }
-  function zkTotal(){ var c=ZK.n.length+ZK.l.length,all=NN.length+LN.length,j; for(j=0;j<THEMES.length;j++){ if(THEMES[j].ym>(ym||THEMES[j].ym)) continue; all+=THEMES[j].items.length; c+=(ZK['t'+THEMES[j].ym]||[]).length; } for(j=0;j<EXCL.length;j++){ if(EXCL[j].ym>(ym||EXCL[j].ym)) continue; all+=EXCL[j].items.length; c+=(ZK['x'+EXCL[j].ym]||[]).length; } return [c,all]; }
+  function zkTotal(){ var c=ZK.n.length+ZK.l.length,all=NN.length+LN.length,j; for(j=0;j<THEMES.length;j++){ if(THEMES[j].ym>(ym||THEMES[j].ym)) continue; all+=THEMES[j].items.length; c+=(ZK['t'+THEMES[j].ym]||[]).length; } for(j=0;j<EXCL.length;j++){ if(EXCL[j].ym>(ym||EXCL[j].ym)) continue; all+=EXCL[j].items.length; c+=(ZK['x'+EXCL[j].ym]||[]).length; } for(j=0;j<EVENTS.length;j++){ if(ZK.e&&ZK.e.indexOf(j+1)>=0){ all++; c++; } } return [c,all]; }
   var SHARE_TAG='#しぃの見守り隊', SHARE_URL='https://shii-room.github.io/#clap', chipT=0;
   function xurl(t){ return 'https://x.com/intent/tweet?text='+encodeURIComponent(t+'\n'+SHARE_TAG)+'&url='+encodeURIComponent(SHARE_URL); }
   function offerShare(t){
@@ -2826,7 +2826,9 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     var ex='', xo, xi, xq; for(j=EXCL.length-1;j>=0;j--){ xq=EXCL[j]; if(xq.ym>(ym||xq.ym)) continue; xo='';
       for(xi=0;xi<xq.items.length;xi++){ var xon=zkGet('x'+xq.ym,xi+1); xo+='<div class="zk__it is-th is-lux'+(xon?' is-on2':' is-no')+'" data-t="x'+xq.ym+'" data-i="'+(xi+1)+'"><img src="img/'+xq.items[xi][1]+'" alt="" loading="lazy"><span>'+(xon?xq.items[xi][0]:'？？？')+'</span></div>'; }
       ex+='<p class="zk__h">🌈 '+(+xq.ym.slice(5))+'月のガチャ限定</p><div class="zk__grid">'+xo+'</div>'; }
-    document.getElementById('zk-ex').innerHTML=ex?'<p class="zk__h" style="font-size:11px;opacity:.8">ガチャでしか出会えないスイーツだよ</p>'+ex:'';
+    var ev='', ek; for(ek=EVENTS.length-1;ek>=0;ek--){ if(!zkGet('e',ek+1)) continue; ev+='<div class="zk__it is-th is-lux is-on2" data-t="e" data-i="'+(ek+1)+'"><img src="img/'+EVENTS[ek].img+'" alt="" loading="lazy"><span>'+EVENTS[ek].name+'</span></div>'; }
+    if(ev) ex='<p class="zk__h">🎄 ログイン限定</p><div class="zk__grid">'+ev+'</div>'+ex;
+    document.getElementById('zk-ex').innerHTML=ex?'<p class="zk__h" style="font-size:11px;opacity:.8">ここでしか出会えない限定スイーツだよ</p>'+ex:'';
     document.getElementById('zk-cnt').textContent='あつめたスイーツ '+ta[0]+' / '+ta[1]+'（この端末の記録だよ）';
   }
   var zkY=0, zkLocked=false;
@@ -2838,6 +2840,8 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   document.getElementById('zk').addEventListener('touchmove',function(e){ if(!(e.target.closest&&e.target.closest('.zk__sc,.zk__dc'))) e.preventDefault(); },{passive:false});
   function zkOpen(on){ var z=document.getElementById('zk'); document.getElementById('zk-d').classList.remove('is-on'); if(on){ zkRender(); z.hidden=false; z.classList.add('is-on'); zkLock(true); } else { z.classList.remove('is-on'); z.hidden=true; zkLock(false); } }
   document.getElementById('clap-zk').addEventListener('click',function(){ zkOpen(true); });
+  setTimeout(function(){ try{ var dn=new Date(), tds=dn.getFullYear()+'-'+('0'+(dn.getMonth()+1)).slice(-2)+'-'+('0'+dn.getDate()).slice(-2);
+    EVENTS.forEach(function(e,n){ if(e.date===tds&&!zkGet('e',n+1)){ zkAdd('e',n+1); try{ say('今日だけ！「'+e.name+'」が図鑑にとどいたよ🎄🎂',6000,true); burst(18,['🎄','🎂','✨','🍓','🎁']); }catch(x){} } }); }catch(e){} },1500);
   document.getElementById('zk-x').addEventListener('click',function(){ zkOpen(false); });
 
   document.getElementById('zk').addEventListener('click',function(e){ if(e.target.id==='zk') zkOpen(false); });
@@ -2845,7 +2849,8 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   function zkDetail(t,i){
     var th=t.charAt(0)==='t'?themeOf(t.slice(1)):null, nm, src, tx, lux=(t==='l'||!!th), mk, xq=null, xj;
     if(t.charAt(0)==='x'){ for(xj=0;xj<EXCL.length;xj++) if(EXCL[xj].ym===t.slice(1)) xq=EXCL[xj]; }
-    if(xq){ lux=true; nm=xq.items[i-1][0]; src='img/'+xq.items[i-1][1]; tx=xq.items[i-1][2]||''; mk='🌈 '+(+xq.ym.slice(5))+'月のガチャ限定'; }
+    if(t==='e'){ var ee=EVENTS[i-1]; lux=true; nm=ee.name; src='img/'+ee.img; tx=ee.tip; mk='🎄 ログイン限定'; }
+    else if(xq){ lux=true; nm=xq.items[i-1][0]; src='img/'+xq.items[i-1][1]; tx=xq.items[i-1][2]||''; mk='🌈 '+(+xq.ym.slice(5))+'月のガチャ限定'; }
     else if(th){ nm=th.items[i-1][0]; src='img/'+th.items[i-1][1]; tx=th.items[i-1][2]||''; mk=th.emoji+' '+(+th.ym.slice(5))+'月のテーマ'; }
     else if(t==='l'){ nm=LN[i-1]; src='img/lux-'+i+'.webp'; tx=LT[i-1]; mk='✨ 豪華スイーツ'; }
     else { nm=NN[i-1]; src='img/cake-'+i+'.webp'; tx=NT[i-1]; mk='🍰 ふつうのケーキ'; }
@@ -3812,7 +3817,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   var LS=window.localStorage, $=function(id){ return document.getElementById(id); };
   function rd(k){ try{ return JSON.parse(LS.getItem(k)||'null'); }catch(e){ return null; } }
   function wr(k,v){ LS.setItem(k,typeof v==='string'?v:JSON.stringify(v)); }
-  var DATE=/^\d{4}-\d{2}-\d{2}$/, YM=/^\d{4}-\d{2}$/, ZKEY=/^(n|l|[tx]\d{4}-\d{2})$/, ZDK=/^(n|l|[tx]\d{4}-\d{2}):\d{1,3}$/;
+  var DATE=/^\d{4}-\d{2}-\d{2}$/, YM=/^\d{4}-\d{2}$/, ZKEY=/^(n|l|e|[tx]\d{4}-\d{2})$/, ZDK=/^(n|l|e|[tx]\d{4}-\d{2}):\d{1,3}$/;
   var c6=function(d){ return String(d).replace(/-/g,'').slice(2); }, u6=function(s){ return '20'+s.slice(0,2)+'-'+s.slice(2,4)+'-'+s.slice(4,6); };
   var int=function(v,max){ v=Math.floor(+v); return (isFinite(v)&&v>0)?Math.min(v,max):0; };
   function make(){
