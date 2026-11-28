@@ -60,6 +60,14 @@
   @keyframes newpop { from { transform: scale(0); } }
   .cap.is-open .cap__a { transform: translate(-30px,-60px) rotate(-40deg); opacity: 0; }
   .cap.is-open .cap__b { transform: translate(30px,60px) rotate(35deg); opacity: 0; }
+  .gg h2 { margin:0 0 8px; } .gg__bar { height:14px; border-radius:999px; background:#fff; border:1.5px solid #F2B8CB; overflow:hidden; } .gg__bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#FFB86B,#F0709A); transition:width .5s; }
+  .gg__row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:12px; font-weight:700; } .gg__row b { color:var(--rose-deep); }
+  .gg__ex { margin-top:10px; width:100%; } .gg__n { margin:6px 0 0; font-size:11px; color:var(--ink-sub); text-align:center; }
+  .xc { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(94,53,64,.45); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
+  .xc__in { width:min(380px,100%); max-height:100%; display:flex; flex-direction:column; gap:8px; padding:16px 14px 14px; border-radius:24px; background:linear-gradient(180deg,#fff,#FDEBF1); box-shadow:0 6px 0 #E6A6BE, 0 18px 40px rgba(94,53,64,.3); text-align:center; }
+  .xc__in h2 { margin:0; font-size:16px; } .xc__sc { overflow-y:auto; overscroll-behavior:contain; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:2px; }
+  .xc__it { border:2px solid #fff; border-radius:14px; padding:5px 3px 4px; background:#fff; box-shadow:0 3px 0 #E6A6BE; font-size:10px; font-weight:700; line-height:1.3; color:var(--ink); }
+  .xc__it img { width:100%; height:64px; object-fit:contain; display:block; margin-bottom:2px; } .xc__it.is-sel { border-color:#F2A93B; background:#FFF3CC; box-shadow:0 3px 0 #D98A1F; }
   .ex[hidden] { display:none; }
   .ex h2 { margin:0 0 8px; } .ex__g { display:flex; gap:12px; justify-content:center; } .ex__i { width:88px; text-align:center; font-size:11px; font-weight:700; }
   .ex__i img { width:76px; height:76px; object-fit:contain; display:block; margin:0 auto 4px; } .ex__i.is-no img { filter:brightness(0) opacity(.55); } .ex__n { margin:8px 0 0; font-size:12px; text-align:center; }
@@ -126,6 +134,23 @@
     <p class="ex__n" id="ex-n"></p>
   </div>
 
+  <div class="card gg">
+    <h2>🍬 ダブりゲージ</h2>
+    <div class="gg__bar"><i id="gg-b"></i></div>
+    <div class="gg__row"><span><b id="gg-g">0</b> / <span id="gg-m">30</span></span><span>🎫 交換券 <b id="gg-c">0</b> 枚</span></div>
+    <button class="btn btn--sub gg__ex" id="gg-ex" type="button" disabled>スイーツ交換券で好きなスイーツと交換</button>
+    <p class="gg__n">ダブりが出るとたまるよ（レア+2・ガチャ限定+3）。満タンで交換券1枚！</p>
+  </div>
+
+  <div class="xc" id="xc" hidden>
+    <div class="xc__in">
+      <h2>🎫 どのスイーツと交換する？</h2>
+      <p class="gg__n" id="xc-n"></p>
+      <div class="xc__sc" id="xc-g"></div>
+      <div class="row"><button class="btn" id="xc-ok" type="button" disabled>交換する</button><button class="btn btn--sub" id="xc-x" type="button">やめる</button></div>
+    </div>
+  </div>
+
   <div class="card prog">
     <div class="prog__t"><span>スイーツ図鑑</span><span id="pg-t">0 / 0</span></div>
     <div class="prog__bar"><i id="pg-b" style="width:0"></i></div>
@@ -151,7 +176,7 @@
     <span class="new" id="res-new" hidden>NEW!</span>
     <p class="res__nm" id="res-nm"></p>
     <p class="res__th" id="res-th"></p>
-    <p class="res__dup" id="res-dup" hidden>もう持ってるスイーツだったよ（ダブり）</p>
+    <p class="res__dup" id="res-dup" hidden></p>
     <p class="res__tip" id="res-tip"></p>
     <div class="row">
       <button class="btn" id="res-again" type="button">もう1回</button>
@@ -172,6 +197,7 @@
     var n = SHP.tickets(), all = SHP.all(), have = all.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
     $('tk').textContent = n; $('spin').disabled = busy || n < 1;
     $('pg-t').textContent = have + ' / ' + all.length; $('pg-b').style.width = (all.length ? have / all.length * 100 : 0) + '%';
+    var gv = SHP.gauge(); $('gg-b').style.width = (gv.g / SHP.GMAX * 100) + '%'; $('gg-g').textContent = gv.g; $('gg-m').textContent = SHP.GMAX; $('gg-c').textContent = gv.c; $('gg-ex').disabled = gv.c < 1;
     var ym = SHP.today().slice(0, 7), cur = all.filter(function(s){ return s.excl && s.t === 'x' + ym; });
     $('ex').hidden = !cur.length;
     if (cur.length){
@@ -280,13 +306,15 @@
     sfxOpen(lux); confetti(cxp, cyp, lux ? 90 : 46, lux);
     if (lux){ document.body.classList.add('quake'); setTimeout(function(){ document.body.classList.remove('quake'); }, 700); rain(true, 1400); setTimeout(function(){ confetti(innerWidth * .2, innerHeight * .7, 40, true); confetti(innerWidth * .8, innerHeight * .7, 40, true); }, 450); }
     if (navigator.vibrate) { try { navigator.vibrate(lux ? [30, 40, 30, 40, 60] : 18); } catch (e) {} }
-    var isNew = SHP.add(s.t, s.i);
+    var isNew = SHP.add(s.t, s.i), dupTx = '', gotC = 0;
+    if (!isNew){ var pt = s.excl ? 3 : s.lux ? 2 : 1; gotC = SHP.gaugeAdd(pt); var gv = SHP.gauge();
+      dupTx = 'もう持ってるスイーツだったよ（ダブり）\n🍬 ダブりゲージ +' + pt + (gotC ? '\n🎫 スイーツ交換券をゲット！' : '（あと ' + (SHP.GMAX - gv.g) + ' で交換券）'); }
     setTimeout(function(){
       $('res-in').className = 'res__in' + (lux ? ' is-lux' : '');
       var rar = $('res-rar'); rar.className = 'res__rar' + (lux ? ' shine' : '');
       rar.textContent = s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ');
       var im = $('res-img'); im.src = s.img; im.alt = s.name; im.style.height = lux ? '150px' : '120px'; im.className = 'res__img'; void im.offsetWidth; im.className = 'res__img pop';
-      $('res-new').hidden = !isNew; $('res-dup').hidden = isNew;
+      $('res-new').hidden = !isNew; $('res-dup').hidden = isNew; $('res-dup').textContent = dupTx; $('res-dup').style.whiteSpace = 'pre-line';
       $('res-nm').textContent = s.name; $('res-th').textContent = '';
       $('res-tip').textContent = s.tip ? '📖 ' + s.tip : ''; $('res-tip').hidden = !s.tip;
       var msg = 'しぃのスイーツガチャで「' + s.name + '」が出たよ！' + (lux ? '✨レア✨' : '') + '\n#しぃの部屋';
@@ -297,6 +325,22 @@
       if (isNew) setTimeout(function(){ tone(1568, 0, .12, 'triangle', .14); tone(2093, .1, .25, 'triangle', .14); }, 500);
     }, lux ? 900 : 650);
   }
+
+  // ---- 交換券 ----
+  var xSel = null;
+  function xcOpen(){
+    var list = SHP.all().filter(function(s){ return !s.excl && !SHP.owned(s.t, s.i); }); xSel = null; $('xc-ok').disabled = true;
+    $('xc-n').textContent = list.length ? '交換券 ' + SHP.coupons() + ' 枚（ガチャ限定は交換できないよ）' : 'ぜんぶ持ってるよ！すごい✨';
+    $('xc-g').innerHTML = list.map(function(s, k){ return '<button class="xc__it" type="button" data-k="' + k + '"><img src="' + s.img + '" alt="">' + s.name + '</button>'; }).join('');
+    $('xc-g')._l = list; $('xc').hidden = false;
+  }
+  $('gg-ex').addEventListener('click', function(){ if (SHP.coupons() > 0) xcOpen(); });
+  $('xc-x').addEventListener('click', function(){ $('xc').hidden = true; });
+  $('xc-g').addEventListener('click', function(e){ var b = e.target.closest('.xc__it'); if (!b) return; [].forEach.call($('xc-g').children, function(c){ c.classList.remove('is-sel'); }); b.classList.add('is-sel'); xSel = $('xc-g')._l[+b.dataset.k]; $('xc-ok').disabled = false; $('xc-n').textContent = '「' + xSel.name + '」と交換する？'; });
+  $('xc-ok').addEventListener('click', function(){
+    if (!xSel || !SHP.useCoupon()) return; var s = xSel; SHP.add(s.t, s.i); $('xc').hidden = true; refresh();
+    $('msg').textContent = '🎫 交換したよ！「' + s.name + '」が図鑑に仲間入り✨'; tone(1568, 0, .12, 'triangle', .14); tone(2093, .1, .25, 'triangle', .14);
+  });
 
   function closeRes(){ $('res').hidden = true; $('cap').hidden = true; $('cap').className = 'cap'; busy = false; pick = null; refresh(); }
   $('spin').addEventListener('click', spin);

@@ -3836,6 +3836,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     var bg=int(LS.getItem('shii_game_best'),1e6), bt=int(LS.getItem('shii_tower_best'),9999), bm=rd('shii_memory_best'), bmo={}, brf=rd('shii_reflex2_best'), br=(brf&&int(brf.ms,99999))||0;
     ['easy','mid','hard'].forEach(function(q){ if(bm&&bm[q]&&int(bm[q].m,999)) bmo[q]={m:int(bm[q].m,999),s:int(bm[q].s,99999)}; });
     if(bg||bt||br||Object.keys(bmo).length) o.b={g:bg,t:bt,m:bmo,r:br};
+    var gge=rd('shii_gauge'); if(gge&&typeof gge==='object'){ var ggt=(int(gge.c,999)+int(gge.u,9999))*30+int(gge.g,29); if(ggt){ o.gg=ggt; o.gu=int(gge.u,9999); } }
     if(cs) o.c=cs;
     if(cl&&YM.test(String(cl.ym))) o.cl={y:cl.ym,n:int(cl.n,999)};
     var b=btoa(JSON.stringify(o)); return 'SHII2.'+b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -3874,6 +3875,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
         var bt2=int(o.b.t,9999); if(bt2>int(LS.getItem('shii_tower_best'),9999)) wr('shii_tower_best',String(bt2));
         var br2=int(o.b.r,99999); if(br2){ var cr=rd('shii_reflex2_best'); if(!cr||!cr.ms||br2<cr.ms) wr('shii_reflex2_best',{ms:br2}); }
         if(o.b.m&&typeof o.b.m==='object'){ var BM=rd('shii_memory_best')||{}; ['easy','mid','hard'].forEach(function(q){ var c2=o.b.m[q]; if(!c2||!int(c2.m,999)) return; var m2=int(c2.m,999), s2=int(c2.s,99999), cu=BM[q]; if(!cu||m2<cu.m||(m2===cu.m&&s2<cu.s)) BM[q]={m:m2,s:s2}; }); wr('shii_memory_best',BM); } }
+      if(o.gg){ var ggc=rd('shii_gauge')||{}, ggu=Math.floor(+ggc.u)||0, ggo=((Math.floor(+ggc.c)||0)+ggu)*30+(Math.floor(+ggc.g)||0), gge2=Math.max(int(o.gg,999999),ggo), ggu2=Math.max(ggu,int(o.gu,9999)), ggr=Math.max(0,gge2-ggu2*30); wr('shii_gauge',{g:ggr%30,c:Math.floor(ggr/30),u:ggu2}); }
       if(o.c) wr('shii_clap_sent',String(Math.max(int(LS.getItem('shii_clap_sent'),1e9),int(o.c,1e9))));
       if(o.cl&&YM.test(String(o.cl.y))){ var cur=rd('shii_clap_lux')||{ym:'',n:0}, n2=int(o.cl.n,999);
         if(String(o.cl.y)>String(cur.ym)||(o.cl.y===cur.ym&&n2>(+cur.n||0))) wr('shii_clap_lux',{ym:o.cl.y,n:n2}); }

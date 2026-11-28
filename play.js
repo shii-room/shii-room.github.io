@@ -45,6 +45,15 @@
     var g = gs(), t = today(); if (g.r[kind] === t || n < 1) return 0;
     g.r[kind] = t; g.t += n; wr('shii_gacha', g); return n;
   }
+  // ---- ダブりゲージ（ダブりが溜まるとスイーツ交換券） ----
+  // shii_gauge: { g: いまのゲージ(0〜GMAX-1), c: 持っている交換券, u: 使った交換券の合計 }
+  var GMAX = 30;
+  function gg(){ var v = rd('shii_gauge'); if (!v || typeof v !== 'object') v = {}; return { g: Math.max(0, Math.min(GMAX - 1, Math.floor(+v.g) || 0)), c: Math.max(0, Math.floor(+v.c) || 0), u: Math.max(0, Math.floor(+v.u) || 0) }; }
+  function gaugeAdd(n){        // ダブり1回ぶん。増えた交換券の枚数を返す
+    var v = gg(), got = 0; v.g += n; while (v.g >= GMAX){ v.g -= GMAX; v.c++; got++; } wr('shii_gauge', v); return got;
+  }
+  function coupons(){ return gg().c; }
+  function useCoupon(){ var v = gg(); if (v.c < 1) return false; v.c--; v.u++; wr('shii_gauge', v); return true; }
   function use(){ var g = gs(); if (g.t < 1) return false; g.t -= 1; wr('shii_gacha', g); return true; }
 
   function best(key){ var v = rd(key); return v; }
@@ -52,5 +61,5 @@
   function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function preload(list, cb){ var n = list.length, done = 0, map = {}; if (!n) return cb(map); list.forEach(function(s){ var im = new Image(); im.onload = im.onerror = function(){ if (++done === n) cb(map); }; im.src = s.img; map[s.img] = im; }); }
 
-  window.SHP = { today: today, zk: zk, owned: owned, add: add, all: all, ownedList: ownedList, tickets: tickets, daily: daily, earn: earn, reward: reward, use: use, rd: rd, wr: wr, shuffle: shuffle, preload: preload };
+  window.SHP = { gauge: gg, gaugeAdd: gaugeAdd, GMAX: GMAX, coupons: coupons, useCoupon: useCoupon, today: today, zk: zk, owned: owned, add: add, all: all, ownedList: ownedList, tickets: tickets, daily: daily, earn: earn, reward: reward, use: use, rd: rd, wr: wr, shuffle: shuffle, preload: preload };
 })();
