@@ -1770,7 +1770,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       <a href="#message"><span class="quick__i"><svg><use href="#mail"/></svg></span>メッセージ</a>
       <a href="songs.html"><span class="quick__i"><svg><use href="#note2"/></svg></span>歌えるリスト</a>
       <a href="#present"><span class="quick__i"><svg><use href="#gift"/></svg></span>プレゼント</a>
-      <span class="quick__soon" aria-hidden="true"><b>𝐜𝐨𝐦𝐢𝐧𝐠 𝐬𝐨𝐨𝐧…</b></span>
+      <a href="game.html"><span class="quick__i"><svg><use href="#cake"/></svg></span>スイーツキャッチ</a>
       <span class="quick__soon" aria-hidden="true"><b>𝐜𝐨𝐦𝐢𝐧𝐠 𝐬𝐨𝐨𝐧…</b></span>
       <a class="quick__clap" href="#clap"><span class="quick__i"><svg><use href="#heart"/></svg></span>拍手　みんなでスイーツを作ろう！</a>
       <a class="quick__omikuji" href="#omikuji"><span class="quick__i"><svg><use href="#omi"/></svg></span>しぃおみくじ</a>
@@ -1829,7 +1829,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
           <a href="#message"><span class="quick__i"><svg><use href="#mail"/></svg></span>メッセージ</a>
           <a href="songs.html"><span class="quick__i"><svg><use href="#note2"/></svg></span>歌えるリスト</a>
           <a href="#present"><span class="quick__i"><svg><use href="#gift"/></svg></span>プレゼント</a>
-          <span class="quick__soon" aria-hidden="true"><b>𝐜𝐨𝐦𝐢𝐧𝐠 𝐬𝐨𝐨𝐧…</b></span>
+          <a href="game.html"><span class="quick__i"><svg><use href="#cake"/></svg></span>スイーツキャッチ</a>
           <span class="quick__soon" aria-hidden="true"><b>𝐜𝐨𝐦𝐢𝐧𝐠 𝐬𝐨𝐨𝐧…</b></span>
           <a class="quick__clap" href="#clap"><span class="quick__i"><svg><use href="#heart"/></svg></span>拍手　みんなでスイーツを作ろう！</a>
           <a class="quick__omikuji" href="#omikuji"><span class="quick__i"><svg><use href="#omi"/></svg></span>しぃおみくじ</a>
@@ -2241,8 +2241,8 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     {lv:50,name:'伝説の見守り隊', col:'虹色',         c1:'#FFD27A',c2:'#C9A8FF',ring:'#F7D2E4',ico:'crown',glow:'18px',rainbow:true}
   ];
   // 毎日1回もらえるもの（key: [EXP, 説明]）。complete は月に1回、event は記念日に1回
-  var WAYS={visit:[10,'遊びに来る（スタンプ）'],watch:[5,'「配信を見にいく」を押す'],omikuji:[5,'おみくじを引く'],req:[15,'歌のリクエストを送る'],msg:[15,'メッセージを送る'],song:[3,'歌える曲リストでコピーする'],bonus:[20,'スタンプ5個ごとのボーナス'],complete:[50,'20個コンプリート（月1回）'],app:[30,'ホーム画面のアイコンから開く（1回だけ）']};
-  var DAILY=['visit','watch','omikuji','req','msg','song'];
+  var WAYS={visit:[10,'遊びに来る（スタンプ）'],watch:[5,'「配信を見にいく」を押す'],omikuji:[5,'おみくじを引く'],req:[15,'歌のリクエストを送る'],msg:[15,'メッセージを送る'],song:[3,'歌える曲リストでコピーする'],game:[5,'ミニゲーム「スイーツキャッチ」であそぶ'],bonus:[20,'スタンプ5個ごとのボーナス'],complete:[50,'20個コンプリート（月1回）'],app:[30,'ホーム画面のアイコンから開く（1回だけ）']};
+  var DAILY=['visit','watch','omikuji','req','msg','song','game'];
   function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   function load(){
     try{ var v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&typeof v.xp==='number') return v; }catch(e){}

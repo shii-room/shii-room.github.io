@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="canonical" href="https://shii-room.github.io/game.html">
+<title>スイーツキャッチ｜しぃの部屋</title>
+<meta name="description" content="しぃを左右に動かして、空から降ってくるスイーツをキャッチ！30秒のミニゲーム。">
+<meta name="build" content="20261129030000"><meta name="theme-color" content="#F3DDE3">
+<meta property="og:title" content="しぃのスイーツキャッチ"><meta property="og:description" content="30秒でスイーツをいくつキャッチできる？"><meta property="og:type" content="website"><meta property="og:image" content="https://shii-room.github.io/img/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg-top: #F6E4E9; --bg: #ECCDD6; --bg-low: #E2B9C6;
+    --rose: #E07496; --rose-deep: #C9557B; --ink: #5E3540; --ink-sub: #8E5C69;
+    --white: #FFFFFF; --rule: rgba(255,255,255,.7);
+    --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    --maru: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", var(--sans);
+    --en: "Quicksand", "Avenir Next", "Helvetica Neue", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.55) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+      linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 40%, var(--bg-low) 100%);
+    background-color: var(--bg); color: var(--ink); font-family: var(--maru); line-height: 1.7;
+    -webkit-font-smoothing: antialiased; overflow: hidden; overscroll-behavior: none;
+    display: flex; flex-direction: column; align-items: center;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 8px; }
+
+  .bar { width: min(420px, 100%); height: 52px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+  .bar__logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: .08em; }
+  .bar__logo img { width: 30px; height: 30px; }
+  .bar__home { font-size: 12px; font-weight: 700; color: var(--ink-sub); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.55); border: 1.5px solid #fff; }
+
+  .stage { position: relative; flex: 1 1 auto; min-height: 0; width: min(420px, 100%); display: flex; align-items: center; justify-content: center; padding: 0 10px 12px; }
+  .frame { position: relative; height: 100%; max-height: 100%; aspect-ratio: 360 / 560; max-width: 100%; border-radius: 26px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 6px 0 #E6A6BE, 0 14px 30px rgba(201,85,123,.22); background: linear-gradient(180deg, #FFF4F8 0%, #FBDCE7 70%, #F6C6D8 100%); touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 12px; pointer-events: none; font-family: var(--en); font-weight: 500; }
+  .hud__box { background: rgba(255,255,255,.7); border: 1.5px solid #fff; border-radius: 14px; padding: 2px 12px 4px; text-align: center; min-width: 78px; }
+  .hud__box small { display: block; font-family: var(--maru); font-weight: 700; font-size: 10px; letter-spacing: .1em; color: var(--ink-sub); line-height: 1.5; }
+  .hud__box b { font-size: 22px; line-height: 1.1; color: var(--rose-deep); font-weight: 500; }
+  .hud__box.is-low b { color: #D63A5E; }
+  .combo { position: absolute; left: 50%; top: 64px; transform: translateX(-50%) scale(.8); opacity: 0; font-family: var(--en); font-weight: 500; font-size: 20px; color: #fff; text-shadow: 0 2px 0 var(--rose), 0 0 8px rgba(224,116,150,.6); pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; }
+  .combo.is-on { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  .ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; background: rgba(246,228,233,.82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .ov[hidden] { display: none; }
+  .ov__en { font-family: var(--en); font-weight: 500; font-size: 13px; letter-spacing: .24em; color: var(--rose); }
+  .ov__ttl { font-weight: 700; font-size: 26px; letter-spacing: .06em; color: var(--ink); line-height: 1.3; }
+  .ov__txt { font-size: 13px; color: var(--ink-sub); font-weight: 500; line-height: 1.9; }
+  .ov__txt b { color: var(--rose-deep); }
+  .ov img.ov__chibi { height: 150px; width: auto; filter: drop-shadow(0 4px 6px rgba(201,85,123,.25)); animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 190px; padding: 12px 22px; font-weight: 700; font-size: 16px; letter-spacing: .06em; color: #fff; background: linear-gradient(145deg, #EC86A6, var(--rose)); border: 2px solid #fff; border-radius: 999px; box-shadow: 0 4px 0 var(--rose-deep); transition: transform .12s, box-shadow .12s; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rose-deep); }
+  .btn--sub { color: var(--ink); background: #fff; box-shadow: 0 4px 0 #E6A6BE; min-width: 150px; padding: 9px 18px; font-size: 14px; }
+  .btn--sub:active { box-shadow: 0 1px 0 #E6A6BE; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .score { font-family: var(--en); font-weight: 500; font-size: 54px; line-height: 1.1; color: var(--rose-deep); }
+  .score small { font-family: var(--maru); font-weight: 700; font-size: 14px; color: var(--ink-sub); margin-left: 4px; }
+  .rank { display: inline-block; padding: 3px 16px; border-radius: 999px; background: #fff; border: 1.5px solid #F2B8CB; font-weight: 700; font-size: 14px; color: var(--rose-deep); }
+  .new { font-family: var(--en); font-weight: 500; letter-spacing: .12em; color: #fff; background: var(--rose); padding: 1px 12px; border-radius: 999px; font-size: 13px; animation: bob 1s ease-in-out infinite; }
+  .xp { font-size: 12px; font-weight: 700; color: #916DB0; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <a class="bar__home" href="./">公式HPへ ↗</a>
+</div>
+
+<div class="stage">
+  <div class="frame" id="frame">
+    <canvas id="cv" aria-label="スイーツキャッチのゲーム画面"></canvas>
+    <div class="hud" aria-live="off">
+      <div class="hud__box"><small>SCORE</small><b id="hud-score">0</b></div>
+      <div class="hud__box" id="hud-tbox"><small>TIME</small><b id="hud-time">30</b></div>
+    </div>
+    <div class="combo" id="combo"></div>
+
+    <div class="ov" id="ov-start">
+      <p class="ov__en">SWEETS CATCH</p>
+      <h1 class="ov__ttl">しぃの<br>スイーツキャッチ</h1>
+      <img class="ov__chibi" src="img/chibi-a.webp" alt="" width="84" height="150">
+      <p class="ov__txt">ゆびで しぃを左右に動かして、<br>空から降るスイーツを<b>30秒</b>キャッチ！<br>つづけて取ると<b>コンボ</b>でスコアUP。<br>💗を取ると <b>+3秒</b>、きらきらケーキは <b>5倍</b>！</p>
+      <button class="btn" id="btn-start" type="button">はじめる</button>
+      <p class="ov__txt" id="best-line"></p>
+    </div>
+
+    <div class="ov" id="ov-end" hidden>
+      <p class="ov__en">RESULT</p>
+      <p class="score"><span id="end-score">0</span><small>てん</small></p>
+      <span class="new" id="end-new" hidden>NEW RECORD!</span>
+      <span class="rank" id="end-rank"></span>
+      <p class="ov__txt" id="end-detail"></p>
+      <p class="xp" id="end-xp" hidden></p>
+      <button class="btn" id="btn-again" type="button">もう一度あそぶ</button>
+      <div class="row">
+        <a class="btn btn--sub" id="btn-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
+        <a class="btn btn--sub" href="./">公式HPへ</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var W = 360, H = 560, DUR = 30;
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var $ = function(id){ return document.getElementById(id); };
+  var GAME_URL = 'https://shii-room.github.io/game.html';
+
+  // ---- 画像 ----
+  var IMGS = {}, pending = 0;
+  function load(key, src){ pending++; var im = new Image(); im.onload = im.onerror = function(){ pending--; }; im.src = src; IMGS[key] = im; }
+  load('chibi', 'img/chibi-a.webp');
+  var CAKES = [], LUX = [];
+  for (var i = 1; i <= 9; i++){ load('cake'+i, 'img/cake-'+i+'.webp'); CAKES.push('cake'+i); }
+  for (var j = 1; j <= 12; j++){ load('lux'+j, 'img/lux-'+j+'.webp'); LUX.push('lux'+j); }
+
+  // ---- 画面サイズ（高解像度対応） ----
+  function fit(){
+    var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  }
+  window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit);
+
+  // ---- 状態 ----
+  var S = null, raf = 0, last = 0;
+  var PH = 118, PW = PH * 320 / 569;       // しぃの大きさ
+  var TRAY_Y = H - 10 - PH + 14;           // お皿の高さ
+  function reset(){
+    S = { t: DUR, score: 0, combo: 0, maxCombo: 0, caught: 0, missed: 0, lux: 0, px: W/2, tx: W/2, items: [], fx: [], spawn: 0.6, el: 0, run: false, catchPop: 0, bounce: 0 };
+  }
+  reset();
+
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function spawn(){
+    var k = Math.random(), it;
+    var prog = 1 - S.t / DUR;
+    var vy = rnd(140, 190) + prog * 90;
+    if (k < 0.07){ it = { type: 'heart', w: 34, h: 32, vy: vy * 0.95 }; }
+    else if (k < 0.16){ var key = LUX[Math.floor(Math.random() * LUX.length)]; var im = IMGS[key]; var h = 62; it = { type: 'lux', key: key, h: h, w: h * (im.naturalWidth || 190) / (im.naturalHeight || 240), vy: vy * 0.9 }; }
+    else { var kk = CAKES[Math.floor(Math.random() * CAKES.length)]; var im2 = IMGS[kk]; var w = rnd(40, 52); it = { type: 'cake', key: kk, w: w, h: w * (im2.naturalHeight || 132) / (im2.naturalWidth || 127), vy: vy }; }
+    it.x = rnd(it.w / 2 + 6, W - it.w / 2 - 6); it.y = -it.h; it.rot = rnd(-.4, .4); it.vr = rnd(-1.4, 1.4); it.sway = rnd(0, 6.28);
+    S.items.push(it);
+  }
+
+  function pop(x, y, text, col){ S.fx.push({ k: 'txt', x: x, y: y, t: 0, text: text, col: col || '#E07496' }); }
+  function burst(x, y, n, col){ for (var i = 0; i < n; i++){ var a = rnd(0, 6.28), s = rnd(40, 120); S.fx.push({ k: 'p', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, t: 0, life: rnd(.4, .7), col: col || '#F7A6C0', r: rnd(2, 4.2) }); } }
+
+  function mult(){ return S.combo >= 15 ? 4 : S.combo >= 10 ? 3 : S.combo >= 5 ? 2 : 1; }
+
+  function update(dt){
+    S.el += dt;
+    S.t -= dt;
+    if (S.t <= 0){ S.t = 0; finish(); return; }
+    // 動き（指に追いつく）
+    S.px += (S.tx - S.px) * (1 - Math.exp(-20 * dt));
+    S.px = Math.max(PW / 2, Math.min(W - PW / 2, S.px));
+    // 出現
+    S.spawn -= dt;
+    if (S.spawn <= 0){ spawn(); var prog = 1 - S.t / DUR; S.spawn = rnd(.5, .8) - prog * .28; }
+    // アイテム
+    for (var i = S.items.length - 1; i >= 0; i--){
+      var it = S.items[i];
+      it.y += it.vy * dt; it.rot += it.vr * dt; it.sway += dt * 3;
+      it.x += Math.sin(it.sway) * 6 * dt;
+      var cx = it.x, cy = it.y + it.h * .35;
+      if (cy >= TRAY_Y - 4 && cy <= TRAY_Y + 34 && Math.abs(cx - S.px) <= PW * .5 + it.w * .22){
+        S.items.splice(i, 1); got(it); continue;
+      }
+      if (it.y - it.h > H){
+        S.items.splice(i, 1);
+        if (it.type === 'cake' || it.type === 'lux'){ S.missed++; if (S.combo >= 3) pop(it.x, H - 30, 'おしい…', '#B58A98'); S.combo = 0; setCombo(); }
+      }
+    }
+    // エフェクト
+    for (var k = S.fx.length - 1; k >= 0; k--){
+      var f = S.fx[k]; f.t += dt;
+      if (f.k === 'p'){ f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 260 * dt; if (f.t > f.life) S.fx.splice(k, 1); }
+      else { f.y -= 36 * dt; if (f.t > .8) S.fx.splice(k, 1); }
+    }
+    S.bounce = Math.max(0, S.bounce - dt * 4);
+    hud();
+  }
+
+  function got(it){
+    S.bounce = 1;
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+    if (it.type === 'heart'){
+      S.t = Math.min(DUR + 10, S.t + 3);
+      pop(it.x, TRAY_Y - 18, '+3秒', '#E0456F'); burst(it.x, TRAY_Y, 12, '#F58AAE');
+      return;
+    }
+    S.combo++; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+    var base = it.type === 'lux' ? 50 : 10, m = mult(), pts = base * m;
+    S.score += pts; S.caught++; if (it.type === 'lux') S.lux++;
+    pop(it.x, TRAY_Y - 18, '+' + pts, it.type === 'lux' ? '#D8A21F' : '#E07496');
+    burst(it.x, TRAY_Y, it.type === 'lux' ? 18 : 8, it.type === 'lux' ? '#FFD46B' : '#F7A6C0');
+    setCombo();
+  }
+
+  var comboEl = $('combo'), lastComboTxt = '';
+  function setCombo(){
+    var m = mult();
+    if (S.combo >= 5){ var t = S.combo + ' COMBO!  ×' + m; if (t !== lastComboTxt){ comboEl.textContent = t; lastComboTxt = t; } comboEl.classList.add('is-on'); }
+    else { comboEl.classList.remove('is-on'); lastComboTxt = ''; }
+  }
+  var hs = $('hud-score'), ht = $('hud-time'), htb = $('hud-tbox');
+  function hud(){ hs.textContent = S.score; ht.textContent = Math.ceil(S.t); htb.classList.toggle('is-low', S.t <= 5); }
+
+  // ---- 描画 ----
+  function drawHeart(x, y, s){
+    ctx.save(); ctx.translate(x, y); ctx.scale(s / 32, s / 32);
+    ctx.beginPath(); ctx.moveTo(0, 12); ctx.bezierCurveTo(-22, -2, -14, -20, 0, -8); ctx.bezierCurveTo(14, -20, 22, -2, 0, 12); ctx.closePath();
+    var g = ctx.createLinearGradient(0, -14, 0, 12); g.addColorStop(0, '#FF9DBB'); g.addColorStop(1, '#E0456F');
+    ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.restore();
+  }
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    // 背景のきらきら
+    for (var i = 0; i < 14; i++){
+      var bx = (i * 83.7) % W, by = ((i * 131.3) + (S.el * 12 * (1 + i % 3 * .4))) % H;
+      ctx.globalAlpha = .35 + (i % 3) * .12; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, 2 + i % 3, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 床
+    var gg = ctx.createLinearGradient(0, H - 26, 0, H); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(255,255,255,.7)');
+    ctx.fillStyle = gg; ctx.fillRect(0, H - 26, W, 26);
+
+    // アイテム
+    S.items.forEach(function(it){
+      ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot * .5);
+      if (it.type === 'heart'){ drawHeart(0, 0, it.w + Math.sin(S.el * 8) * 2); }
+      else {
+        if (it.type === 'lux'){ ctx.save(); ctx.globalAlpha = .55 + Math.sin(S.el * 8) * .2; var rg = ctx.createRadialGradient(0, 0, 4, 0, 0, it.h * .85); rg.addColorStop(0, 'rgba(255,230,140,.9)'); rg.addColorStop(1, 'rgba(255,230,140,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, it.h * .85, 0, 6.28); ctx.fill(); ctx.restore(); }
+        ctx.drawImage(IMGS[it.key], -it.w / 2, -it.h / 2, it.w, it.h);
+      }
+      ctx.restore();
+    });
+
+    // しぃ
+    var sq = 1 + S.bounce * .06, px = S.px, bottom = H - 10;
+    ctx.save(); ctx.translate(px, bottom); ctx.scale(1 / sq, sq);
+    ctx.drawImage(IMGS.chibi, -PW / 2, -PH, PW, PH);
+    ctx.restore();
+    // お皿
+    var ty = TRAY_Y + (S.bounce * 3);
+    ctx.save(); ctx.translate(px, ty);
+    ctx.fillStyle = 'rgba(201,85,123,.18)'; ctx.beginPath(); ctx.ellipse(0, 5, PW * .62, 7, 0, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#F2B8CB'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, PW * .62, 7.5, 0, 0, 6.28); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FBDCE7'; ctx.beginPath(); ctx.ellipse(0, -.5, PW * .46, 4.6, 0, 0, 6.28); ctx.fill();
+    ctx.restore();
+
+    // エフェクト
+    S.fx.forEach(function(f){
+      if (f.k === 'p'){ ctx.globalAlpha = Math.max(0, 1 - f.t / f.life); ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
+      else {
+        ctx.globalAlpha = Math.max(0, 1 - f.t / .8); ctx.font = '700 18px "Quicksand","Zen Maru Gothic",sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); ctx.globalAlpha = 1;
+      }
+    });
+  }
+
+  function loop(ts){
+    raf = requestAnimationFrame(loop);
+    var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+    if (S.run) update(dt);
+    draw();
+  }
+
+  // ---- 操作 ----
+  var frame = $('frame');
+  function setTarget(clientX){ var r = cv.getBoundingClientRect(); S.tx = (clientX - r.left) / r.width * W; }
+  frame.addEventListener('pointerdown', function(e){ if (S.run) setTarget(e.clientX); });
+  frame.addEventListener('pointermove', function(e){ if (S.run && (e.pointerType !== 'mouse' || true)) setTarget(e.clientX); });
+  frame.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive: false });
+  var keys = {};
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ keys[e.key] = true; e.preventDefault(); }
+    if ((e.key === ' ' || e.key === 'Enter') && !S.run){ var b = !$('ov-end').hidden ? $('btn-again') : $('btn-start'); if (document.activeElement !== b) { e.preventDefault(); b.click(); } }
+  });
+  window.addEventListener('keyup', function(e){ delete keys[e.key]; });
+  setInterval(function(){ if (!S.run) return; if (keys.ArrowLeft) S.tx -= 16; if (keys.ArrowRight) S.tx += 16; S.tx = Math.max(0, Math.min(W, S.tx)); }, 16);
+  document.addEventListener('visibilitychange', function(){ last = performance.now(); });
+
+  // ---- 開始・終了 ----
+  var BK = 'shii_game_best';
+  function best(){ try { return Math.max(0, Math.floor(+localStorage.getItem(BK) || 0)); } catch (e) { return 0; } }
+  function showBest(){ var b = best(); $('best-line').textContent = b ? 'ベストスコア：' + b + 'てん' : ''; }
+  showBest();
+
+  function start(){
+    reset(); S.run = true; comboEl.classList.remove('is-on'); lastComboTxt = '';
+    $('ov-start').hidden = true; $('ov-end').hidden = true; hud(); last = performance.now();
+  }
+  function rankOf(s){
+    return s >= 2000 ? 'しぃの専属パティシエ👑' : s >= 1400 ? 'スイーツマスター' : s >= 900 ? 'キャッチ名人' : s >= 500 ? 'なれてきた見習いさん' : s >= 200 ? 'はじめの一歩' : 'のんびり見守り隊';
+  }
+  function giveXp(){
+    // 見守り隊ランクのEXP（1日1回 +5）
+    try {
+      var X = JSON.parse(localStorage.getItem('shii_xp') || 'null');
+      if (!X || typeof X.xp !== 'number') return 0;
+      var d = new Date(), t = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      X.got = X.got || {};
+      if (X.got.game === t) return 0;
+      X.got.game = t; X.xp += 5; localStorage.setItem('shii_xp', JSON.stringify(X)); return 5;
+    } catch (e) { return 0; }
+  }
+  function finish(){
+    S.run = false; comboEl.classList.remove('is-on');
+    var sc = S.score, prev = best(), isNew = sc > prev && sc > 0;
+    if (isNew){ try { localStorage.setItem(BK, String(sc)); } catch (e) {} }
+    $('end-score').textContent = sc; $('end-new').hidden = !isNew; $('end-rank').textContent = rankOf(sc);
+    $('end-detail').innerHTML = 'キャッチ <b>' + S.caught + '</b> こ・さいだいコンボ <b>' + S.maxCombo + '</b>' + (S.lux ? '・きらきら <b>' + S.lux + '</b> こ' : '') + '<br>ベスト：' + Math.max(sc, prev) + 'てん';
+    var xp = giveXp(); var xe = $('end-xp'); xe.hidden = !xp; if (xp) xe.textContent = '見守り隊ランク +' + xp + ' EXP（今日の1回目）';
+    var msg = 'しぃのスイーツキャッチで ' + sc + 'てん とったよ！（' + rankOf(sc).replace('👑', '') + '）\n君は何点とれる？ #しぃの部屋';
+    $('btn-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
+    showBest(); $('ov-end').hidden = false; hud();
+  }
+  $('btn-start').addEventListener('click', start);
+  $('btn-again').addEventListener('click', start);
+
+  fit(); requestAnimationFrame(function(t){ last = t; loop(t); });
+})();
+</script>
+</body></html>
