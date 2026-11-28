@@ -43,13 +43,13 @@
     <span class="g__b"><span class="g__t">スイーツ神経衰弱</span><br><span class="g__d">あつめたスイーツでペアさがし。3段階のむずかしさ。</span><br><span class="g__s" id="b-mem">ベスト —</span> <span class="g__s is-tk">🎟 +1（1日1回）</span></span>
   </a>
   <a class="g" href="tower.html">
-    <span class="g__ic"><img src="img/lux-2.webp" alt=""></span>
+    <span class="g__ic"><img src="img/cake-7.webp" alt=""></span>
     <span class="g__b"><span class="g__t">スイーツタワー</span><br><span class="g__d">ケーキをタイミングよく落として、高い高いタワーに。</span><br><span class="g__s" id="b-tow">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2</span></span>
   </a>
 
   <a class="g" href="reflex.html">
     <span class="g__ic"><img src="img/cake-3.webp" alt=""></span>
-    <span class="g__b"><span class="g__t">ケーキ早押し</span><br><span class="g__d">光ったスイーツをすばやくタップ！反応の速さをきそおう。</span><br><span class="g__s" id="b-ref">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span></span>
+    <span class="g__b"><span class="g__t">スイーツ早押し</span><br><span class="g__d">お手本と同じスイーツを9つの中から見つけてタップ！</span><br><span class="g__s" id="b-ref">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span></span>
   </a>
 
   <a class="g gacha" href="gacha.html">
@@ -74,7 +74,7 @@
   var lv = [['easy', 'かんたん'], ['mid', 'ふつう'], ['hard', 'むずかしい']], hit = '';
   lv.forEach(function(l){ if (m[l[0]] && m[l[0]].m) hit = l[1] + ' ' + m[l[0]].m + '手'; });
   if (hit) $('b-mem').textContent = 'ベスト ' + hit;
-  var rf = SHP.rd('shii_reflex_best'); if (rf && rf.ms) $('b-ref').textContent = 'ベスト ' + (rf.ms / 1000).toFixed(3) + 'びょう';
+  var rf = SHP.rd('shii_reflex2_best'); if (rf && rf.ms) $('b-ref').textContent = 'ベスト ' + (rf.ms / 1000).toFixed(2) + 'びょう';
 })();
 </script>
 </body></html>
