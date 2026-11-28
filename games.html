@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://shii-room.github.io/games.html">
+<title>しぃゲームズ｜しぃの部屋</title>
+<meta name="description" content="しぃの部屋のミニゲーム集。スイーツキャッチ・神経衰弱・スイーツタワーで遊んで、ガチャチケットをあつめよう。">
+<meta name="theme-color" content="#F3DDE3">
+<meta property="og:title" content="しぃゲームズ"><meta property="og:description" content="スイーツキャッチ・神経衰弱・スイーツタワー。遊ぶとガチャチケットがもらえるよ！"><meta property="og:type" content="website"><meta property="og:image" content="https://shii-room.github.io/img/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="play.css">
+<style>
+  .g { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; border-radius: 22px; background: rgba(255,255,255,.7); border: 2px solid #fff; box-shadow: 0 4px 0 #E6A6BE; transition: transform .12s, box-shadow .12s; position: relative; }
+  .g:active { transform: translateY(3px); box-shadow: 0 1px 0 #E6A6BE; }
+  .g__ic { flex: none; width: 76px; height: 76px; border-radius: 20px; background: linear-gradient(145deg, #FFF4F8, #FBDCE7); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
+  .g__ic img { max-width: 62px; max-height: 62px; object-fit: contain; }
+  .g__b { flex: 1; min-width: 0; }
+  .g__t { font-weight: 700; font-size: 17px; letter-spacing: .04em; line-height: 1.4; }
+  .g__d { font-size: 12px; font-weight: 500; color: var(--ink-sub); line-height: 1.7; }
+  .g__s { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 99px; background: #fff; border: 1.5px solid #F2B8CB; font-size: 11px; font-weight: 700; color: var(--rose-deep); }
+  .g__s.is-tk { color: #D8861F; border-color: #F3D49A; }
+  .g::after { content: "›"; font-size: 24px; color: var(--rose); opacity: .7; }
+  .gacha { background: linear-gradient(110deg, #FFF8E6, #FFEBC4); border-color: #fff; box-shadow: 0 4px 0 #E3B450; }
+  .gacha:active { box-shadow: 0 1px 0 #E3B450; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <a class="bar__home" href="./">公式HPへ ↗</a>
+</div>
+
+<main class="page">
+  <div class="ttl"><p class="ttl__en">SHII GAMES</p><h1 class="ttl__ja">しぃゲームズ</h1></div>
+  <p class="lead">あそんで <b>ガチャチケット</b> をあつめよう🎟<br>スイーツ図鑑がふえるほど、ゲームもにぎやかに♡</p>
+  <span class="chip">🎟 チケット <b id="tk">0</b> 枚</span>
+
+  <a class="g" href="game.html">
+    <span class="g__ic"><img src="img/cake-1.webp" alt=""></span>
+    <span class="g__b"><span class="g__t">スイーツキャッチ</span><br><span class="g__d">しぃを動かして、降ってくるスイーツを30秒キャッチ！ピーマンはよけてね。</span><br><span class="g__s" id="b-game">ベスト —</span> <span class="g__s is-tk">🎟 +1〜3</span></span>
+  </a>
+  <a class="g" href="memory.html">
+    <span class="g__ic"><img src="img/cake-5.webp" alt=""></span>
+    <span class="g__b"><span class="g__t">スイーツ神経衰弱</span><br><span class="g__d">あつめたスイーツでペアさがし。3段階のむずかしさ。</span><br><span class="g__s" id="b-mem">ベスト —</span> <span class="g__s is-tk">🎟 +1（1日1回）</span></span>
+  </a>
+  <a class="g" href="tower.html">
+    <span class="g__ic"><img src="img/lux-2.webp" alt=""></span>
+    <span class="g__b"><span class="g__t">スイーツタワー</span><br><span class="g__d">ケーキをタイミングよく落として、高い高いタワーに。</span><br><span class="g__s" id="b-tow">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2</span></span>
+  </a>
+
+  <a class="g gacha" href="gacha.html">
+    <span class="g__ic"><img src="img/lux-1.webp" alt=""></span>
+    <span class="g__b"><span class="g__t">スイーツガチャ</span><br><span class="g__d">チケットでまわして、スイーツ図鑑をうめよう！</span></span>
+  </a>
+</main>
+
+<script src="sweets-data.js"></script>
+<script src="play.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function num(k){ try { return Math.max(0, Math.floor(+localStorage.getItem(k) || 0)); } catch (e) { return 0; } }
+  SHP.daily();
+  $('tk').textContent = SHP.tickets();
+  var g = num('shii_game_best'), t = num('shii_tower_best'), m = SHP.rd('shii_memory_best') || {};
+  if (g) $('b-game').textContent = 'ベスト ' + g + 'てん';
+  if (t) $('b-tow').textContent = 'ベスト ' + t + 'だん';
+  var lv = [['easy', 'かんたん'], ['mid', 'ふつう'], ['hard', 'むずかしい']], hit = '';
+  lv.forEach(function(l){ if (m[l[0]] && m[l[0]].m) hit = l[1] + ' ' + m[l[0]].m + '手'; });
+  if (hit) $('b-mem').textContent = 'ベスト ' + hit;
+})();
+</script>
+</body></html>
