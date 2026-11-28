@@ -70,3 +70,4 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rose); outline-
 .new { font-family: var(--en); font-weight: 500; letter-spacing: .12em; color: #fff; background: var(--rose); padding: 1px 12px; border-radius: 999px; font-size: 13px; animation: bob 1s ease-in-out infinite; }
 .xp { font-size: 12px; font-weight: 700; color: #916DB0; }
 .tk { font-size: 12px; font-weight: 700; color: #D8861F; }
+.btn--ghost { color: var(--rose-deep); background: rgba(255,255,255,.75); border: 1.5px solid #fff; box-shadow: 0 3px 0 #E6A6BE; }
