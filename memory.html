@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://shii-room.github.io/memory.html">
+<title>スイーツ神経衰弱｜しぃの部屋</title>
+<meta name="description" content="あつめたスイーツで神経衰弱！同じスイーツのペアをさがそう。クリアでガチャチケットがもらえるよ。">
+<meta name="theme-color" content="#F3DDE3">
+<meta property="og:title" content="しぃのスイーツ神経衰弱"><meta property="og:description" content="あつめたスイーツで遊べる神経衰弱。何手でクリアできるかな？"><meta property="og:type" content="website"><meta property="og:image" content="https://shii-room.github.io/img/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="play.css">
+<style>
+  .lv { width: 100%; display: grid; gap: 8px; }
+  .lv button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 12px 16px; border-radius: 18px; background: #fff; border: 2px solid #fff; box-shadow: 0 4px 0 #E6A6BE; font-weight: 700; font-size: 16px; color: var(--ink); text-align: left; transition: transform .12s, box-shadow .12s; }
+  .lv button:active { transform: translateY(3px); box-shadow: 0 1px 0 #E6A6BE; }
+  .lv button small { font-size: 11px; font-weight: 500; color: var(--ink-sub); display: block; line-height: 1.4; }
+  .lv button em { font-style: normal; font-family: var(--en); font-weight: 500; font-size: 12px; color: var(--rose-deep); text-align: right; white-space: nowrap; }
+  .lv button[disabled] { opacity: .55; box-shadow: 0 4px 0 #D9C4CC; pointer-events: none; }
+
+  .stat { display: flex; gap: 8px; width: 100%; }
+  .stat div { flex: 1; text-align: center; padding: 4px 6px 6px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1.5px solid #fff; }
+  .stat small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--ink-sub); line-height: 1.5; }
+  .stat b { font-family: var(--en); font-weight: 500; font-size: 22px; line-height: 1.1; color: var(--rose-deep); }
+
+  .board { width: 100%; display: grid; gap: 8px; perspective: 900px; }
+  .c { position: relative; aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,1.2,.5,1); -webkit-tap-highlight-color: transparent; }
+  .c.is-up { transform: rotateY(180deg); }
+  .c__f, .c__b { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border: 2.5px solid #fff; box-shadow: 0 3px 0 #E6A6BE; }
+  .c__b { background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.5) 1.4px, transparent 1.8px) 0 0 / 12px 12px, linear-gradient(160deg, #F7A6C0, #E07496); color: #fff; font-size: 24px; }
+  .c__b::after { content: "♡"; opacity: .9; }
+  .c__f { transform: rotateY(180deg); background: linear-gradient(180deg, #fff, #FDEBF1); padding: 6px; }
+  .c__f img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .c.is-ok .c__f { background: linear-gradient(180deg, #FFFBEA, #FFEFC2); box-shadow: 0 0 0 2px #FFD46B, 0 0 12px rgba(255,214,107,.8); animation: ok .5s; }
+  .c.is-ok { pointer-events: none; }
+  @keyframes ok { 40% { transform: rotateY(180deg) scale(1.1); } }
+  .c.is-bad .c__f { animation: no .4s; }
+  @keyframes no { 25% { transform: rotateY(180deg) translateX(-4px); } 75% { transform: rotateY(180deg) translateX(4px); } }
+  .fin { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .fin .score { font-size: 48px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <a class="bar__home" href="./">公式HPへ ↗</a>
+</div>
+
+<main class="page">
+  <div class="ttl"><p class="ttl__en">SWEETS MEMORY</p><h1 class="ttl__ja">スイーツ神経衰弱</h1></div>
+
+  <section class="page" id="sel" style="padding:0">
+    <p class="lead">同じスイーツを2まいそろえよう！<br><b>あつめたスイーツ</b>がカードになるよ。<br>少ない手数でクリアするほど高ランク♡</p>
+    <div class="lv" id="lv"></div>
+    <p class="lead" id="pool"></p>
+    <p class="lead">クリアで 🎟ガチャチケット <b>+1</b>（1日1回）</p>
+  </section>
+
+  <section class="page" id="play" style="padding:0" hidden>
+    <div class="stat">
+      <div><small>てかず</small><b id="mv">0</b></div>
+      <div><small>のこり</small><b id="left">0</b></div>
+      <div><small>タイム</small><b id="tm">0:00</b></div>
+    </div>
+    <div class="board" id="board"></div>
+    <button class="btn btn--sub" id="giveup" type="button">やめる</button>
+  </section>
+
+  <section class="card fin" id="fin" hidden>
+    <p class="ttl__en">CLEAR!</p>
+    <span class="rank" id="f-rank"></span>
+    <p class="score"><span id="f-mv">0</span><small>手</small></p>
+    <span class="new" id="f-new" hidden>NEW RECORD!</span>
+    <p class="lead" id="f-detail"></p>
+    <p class="tk" id="f-tk" hidden></p>
+    <div class="row">
+      <button class="btn" id="f-again" type="button">もう一度あそぶ</button>
+      <a class="btn btn--sub" id="f-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
+    </div>
+    <div class="row">
+      <a class="btn btn--sub" id="f-gacha" href="gacha.html">ガチャへ 🎟</a>
+      <button class="btn btn--sub" id="f-back" type="button">むずかしさを変える</button>
+    </div>
+  </section>
+</main>
+
+<script src="sweets-data.js"></script>
+<script src="play.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var LV = [
+    { k: 'easy', name: 'かんたん', pairs: 6, cols: 4, need: 0, star: '★' },
+    { k: 'mid',  name: 'ふつう',   pairs: 8, cols: 4, need: 8, star: '★★' },
+    { k: 'hard', name: 'むずかしい', pairs: 10, cols: 5, need: 10, star: '★★★' }
+  ];
+  var owned = [], cur = null, first = null, lock = false, moves = 0, left = 0, t0 = 0, timer = 0, started = false, BEST = 'shii_memory_best', GAME_URL = 'https://shii-room.github.io/memory.html';
+
+  function bests(){ return SHP.rd(BEST) || {}; }
+  function fmt(s){ s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+
+  function menu(){
+    owned = SHP.ownedList();
+    var b = bests(), h = '';
+    LV.forEach(function(l){
+      var ok = owned.length >= l.need, bt = b[l.k];
+      h += '<button type="button" data-k="' + l.k + '"' + (ok ? '' : ' disabled') + '><span>' + l.name + ' <small>' + (l.pairs * 2) + 'まい（' + l.pairs + 'ペア）' + (ok ? '' : '・あと' + (l.need - owned.length) + 'しゅるいで解放') + '</small></span><em>' + l.star + (bt ? '<br>ベスト ' + bt.m + '手' : '') + '</em></button>';
+    });
+    $('lv').innerHTML = h;
+    $('pool').innerHTML = 'あつめたスイーツ：<b>' + owned.length + '</b>しゅるい<br><small>ガチャやケーキづくりであつめるほど、むずかしさが解放されるよ♡</small>';
+    $('sel').hidden = false; $('play').hidden = true; $('fin').hidden = true;
+  }
+
+  function deck(l){
+    var pool = SHP.shuffle(owned.slice());
+    if (pool.length < l.pairs){        // まだ少ない人は、ふつうのケーキで数をおぎなう
+      SHP.all().filter(function(s){ return s.t === 'n' && !pool.some(function(o){ return o.t === s.t && o.i === s.i; }); }).forEach(function(s){ if (pool.length < l.pairs) pool.push(s); });
+    }
+    var pick = pool.slice(0, l.pairs), cards = [];
+    pick.forEach(function(s, id){ cards.push({ id: id, s: s }); cards.push({ id: id, s: s }); });
+    return SHP.shuffle(cards);
+  }
+
+  function start(k){
+    cur = LV.filter(function(l){ return l.k === k; })[0]; if (!cur) return;
+    var cards = deck(cur);
+    first = null; lock = false; moves = 0; left = cur.pairs; started = false; clearInterval(timer); $('tm').textContent = '0:00';
+    $('mv').textContent = 0; $('left').textContent = left;
+    var bd = $('board'); bd.style.gridTemplateColumns = 'repeat(' + cur.cols + ', 1fr)'; bd.innerHTML = '';
+    cards.forEach(function(c, i){
+      var el = document.createElement('button'); el.type = 'button'; el.className = 'c'; el.dataset.id = c.id; el.setAttribute('aria-label', 'カード' + (i + 1));
+      el.innerHTML = '<span class="c__b"></span><span class="c__f"><img src="' + c.s.img + '" alt="" draggable="false"></span>';
+      el.addEventListener('click', function(){ flip(el); });
+      bd.appendChild(el);
+    });
+    $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false; window.scrollTo(0, 0);
+  }
+
+  function flip(el){
+    if (lock || el.classList.contains('is-up')) return;
+    if (!started){ started = true; t0 = Date.now(); timer = setInterval(function(){ $('tm').textContent = fmt((Date.now() - t0) / 1000); }, 250); }
+    el.classList.add('is-up');
+    if (!first){ first = el; return; }
+    moves++; $('mv').textContent = moves;
+    var a = first, b = el; first = null; lock = true;
+    if (a.dataset.id === b.dataset.id){
+      setTimeout(function(){ a.classList.add('is-ok'); b.classList.add('is-ok'); left--; $('left').textContent = left; lock = false; if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} } if (!left) setTimeout(finish, 700); }, 350);
+    } else {
+      setTimeout(function(){ a.classList.add('is-bad'); b.classList.add('is-bad'); }, 350);
+      setTimeout(function(){ a.classList.remove('is-up', 'is-bad'); b.classList.remove('is-up', 'is-bad'); lock = false; }, 900);
+    }
+  }
+
+  function rankOf(m, p){
+    var par = p;                        // 最少の手数 = ペア数
+    return m <= par + 1 ? 'しぃ級の記憶力👑' : m <= par * 1.6 ? 'めいじん' : m <= par * 2.4 ? 'なれてきたね' : 'ゆっくりさん';
+  }
+  function finish(){
+    clearInterval(timer);
+    var sec = (Date.now() - t0) / 1000, b = bests(), prev = b[cur.k], isNew = !prev || moves < prev.m || (moves === prev.m && sec < prev.s);
+    if (isNew){ b[cur.k] = { m: moves, s: Math.round(sec) }; SHP.wr(BEST, b); }
+    var r = rankOf(moves, cur.pairs), tk = SHP.reward('memory', 1);
+    $('f-rank').textContent = r; $('f-mv').textContent = moves; $('f-new').hidden = !isNew;
+    $('f-detail').innerHTML = cur.name + '（' + (cur.pairs * 2) + 'まい）・タイム <b>' + fmt(sec) + '</b><br>ベスト：' + b[cur.k].m + '手';
+    $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！（今日の1回目）';
+    var msg = 'しぃのスイーツ神経衰弱（' + cur.name + '）を ' + moves + '手でクリアしたよ！（' + r.replace('👑', '') + '）\n#しぃの部屋';
+    $('f-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
+    $('fin').hidden = false; $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  $('lv').addEventListener('click', function(e){ var b = e.target.closest('button[data-k]'); if (b) start(b.dataset.k); });
+  $('giveup').addEventListener('click', function(){ clearInterval(timer); menu(); });
+  $('f-again').addEventListener('click', function(){ start(cur.k); });
+  $('f-back').addEventListener('click', menu);
+  menu();
+  // 画像を先に読み込んでおく（めくったときに待たない）
+  SHP.preload(SHP.ownedList().concat(SHP.all().filter(function(s){ return s.t === 'n'; })), function(){});
+})();
+</script>
+</body></html>

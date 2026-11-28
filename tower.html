@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="canonical" href="https://shii-room.github.io/tower.html">
+<title>スイーツタワー｜しぃの部屋</title>
+<meta name="description" content="しぃが運ぶケーキをタイミングよく落として、高い高いスイーツタワーを作ろう！">
+<meta name="theme-color" content="#F3DDE3">
+<meta property="og:title" content="しぃのスイーツタワー"><meta property="og:description" content="ケーキをぴったり積んで、どこまで高くできる？"><meta property="og:type" content="website"><meta property="og:image" content="https://shii-room.github.io/img/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="play.css">
+<style>
+  .combo { position: absolute; left: 50%; top: 64px; transform: translateX(-50%) scale(.8); opacity: 0; font-family: var(--en); font-weight: 500; font-size: 20px; color: #fff; text-shadow: 0 2px 0 var(--rose), 0 0 8px rgba(224,116,150,.6); pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; }
+  .combo.is-on { opacity: 1; transform: translateX(-50%) scale(1); }
+  .hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-sub); pointer-events: none; animation: bob 1.2s ease-in-out infinite; }
+</style>
+</head>
+<body class="fixed">
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <a class="bar__home" href="./">公式HPへ ↗</a>
+</div>
+
+<div class="stage">
+  <div class="frame" id="frame">
+    <canvas id="cv" aria-label="スイーツタワーのゲーム画面"></canvas>
+    <div class="hud">
+      <div class="hud__box"><small>だん</small><b id="hud-h">0</b></div>
+      <div class="hud__box"><small>BEST</small><b id="hud-b">0</b></div>
+    </div>
+    <div class="combo" id="combo"></div>
+    <p class="hint" id="hint" hidden>タップでケーキを落とす！</p>
+
+    <div class="ov" id="ov-start">
+      <p class="ov__en">SWEETS TOWER</p>
+      <h1 class="ov__ttl">しぃの<br>スイーツタワー</h1>
+      <img class="ov__chibi" src="img/chibi-a.webp" alt="" width="84" height="150">
+      <p class="ov__txt">しぃが運ぶケーキを、<b>タップ</b>で落として積もう！<br>はみ出した分は<b>切れちゃう</b>よ。<br>ぴったり重ねると <b>PERFECT</b>、<br>つづけると幅がもどるよ✨</p>
+      <button class="btn" id="btn-start" type="button">はじめる</button>
+      <p class="ov__txt" id="best-line"></p>
+    </div>
+
+    <div class="ov" id="ov-end" hidden>
+      <p class="ov__en">RESULT</p>
+      <p class="score"><span id="end-h">0</span><small>だん</small></p>
+      <span class="new" id="end-new" hidden>NEW RECORD!</span>
+      <span class="rank" id="end-rank"></span>
+      <p class="ov__txt" id="end-detail"></p>
+      <p class="tk" id="end-tk" hidden></p>
+      <button class="btn" id="btn-again" type="button">もう一度あそぶ</button>
+      <div class="row">
+        <a class="btn btn--sub" id="btn-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
+        <a class="btn btn--sub" id="btn-gacha" href="gacha.html">ガチャへ 🎟</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="sweets-data.js"></script>
+<script src="play.js"></script>
+<script>
+(function(){
+  'use strict';
+  var W = 360, H = 560, BH = 26, INIT_W = 190, GROUND = H - 58, GAME_URL = 'https://shii-room.github.io/tower.html', BK = 'shii_tower_best';
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d'), $ = function(id){ return document.getElementById(id); };
+  var IM = { a: new Image(), b: new Image() }; IM.a.src = 'img/chibi-a.webp'; IM.b.src = 'img/chibi-b.webp';
+  var COL = [['#FBE3B4', '#EDC17B'], ['#F8AFC7', '#E4789D'], ['#A8765F', '#744B39'], ['#C8E3A8', '#8FBF6C'], ['#D6C4F3', '#A98BD9']];
+
+  function fit(){ var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); }
+  window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit);
+
+  var S, raf = 0, last = 0, stars = [], clouds = [];
+  for (var i = 0; i < 40; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .6, p: Math.random() * 6 });
+  for (var j = 0; j < 5; j++) clouds.push({ x: Math.random() * W, y: 60 + j * 100, s: .6 + Math.random() * .7, v: 6 + Math.random() * 8 });
+
+  function reset(){
+    S = { run: false, over: false, blocks: [{ x: (W - INIT_W) / 2, w: INIT_W, c: 0 }], cur: null, cuts: [], fx: [], cam: 0, camT: 0, combo: 0, perfect: 0, el: 0, hop: 0, fall: null, endT: 0, dir: 1 };
+    spawn();
+  }
+  function top(){ return S.blocks[S.blocks.length - 1]; }
+  function spawn(){
+    var t = top(), n = S.blocks.length;
+    S.dir = (n % 2) ? 1 : -1;
+    S.cur = { x: S.dir > 0 ? -t.w * .6 : W - t.w * .4, w: t.w, c: n % COL.length, v: Math.min(120 + n * 7, 330) };
+  }
+  function blockY(i){ return GROUND - (i + 1) * BH; }          // i番目の上面のy（ワールド）
+  function sy(wy){ return wy + S.cam; }
+
+  function drop(){
+    if (!S.run || S.over) return;
+    var t = top(), c = S.cur, n = S.blocks.length;
+    var l = Math.max(c.x, t.x), r = Math.min(c.x + c.w, t.x + t.w), ov = r - l;
+    if (ov <= 2){ // はずれ：ゲームオーバー
+      S.over = true; S.run = false; S.fall = { x: c.x, w: c.w, c: c.c, y: blockY(n), vy: 0, rot: 0, vr: (c.x < t.x ? -1 : 1) * 2.4, cx: 0 }; S.endT = 0; if (navigator.vibrate) { try { navigator.vibrate([30, 30, 30]); } catch (e) {} }
+      return;
+    }
+    var perfect = Math.abs(c.x - t.x) <= 5, nb;
+    if (perfect){
+      S.combo++; S.perfect++;
+      nb = { x: t.x, w: Math.min(INIT_W, t.w + (S.combo >= 3 ? 8 : 0)), c: c.c };
+      if (nb.w > t.w) nb.x = t.x - (nb.w - t.w) / 2;
+      pop(W / 2, sy(blockY(n)) - 30, S.combo >= 2 ? 'PERFECT ×' + S.combo : 'PERFECT!', '#E07496');
+      burst(nb.x + nb.w / 2, blockY(n) + BH / 2, 14);
+      S.hop = 1; if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+    } else {
+      S.combo = 0;
+      nb = { x: l, w: ov, c: c.c };
+      var cutW = c.w - ov, cx = c.x < t.x ? c.x : r;
+      S.cuts.push({ x: cx, w: cutW, c: c.c, y: blockY(n), vy: 0, rot: 0, vr: (c.x < t.x ? -1 : 1) * 1.6 });
+    }
+    S.blocks.push(nb);
+    S.camT = Math.max(0, S.blocks.length * BH - (GROUND - H * 0.5));
+    setHud(); setCombo(); spawn();
+  }
+
+  function pop(x, y, text, col){ S.fx.push({ k: 't', x: x, y: y, wy: y - S.cam, t: 0, text: text, col: col }); }
+  function burst(x, wy, n){ for (var i = 0; i < n; i++){ var a = Math.random() * 6.28, sp = 50 + Math.random() * 110; S.fx.push({ k: 'p', x: x, wy: wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, t: 0, life: .5 + Math.random() * .3, r: 2 + Math.random() * 2.5, col: i % 2 ? '#FFD46B' : '#F7A6C0' }); } }
+
+  var comboEl = $('combo');
+  function setCombo(){ if (S.combo >= 2){ comboEl.textContent = S.combo + ' COMBO!'; comboEl.classList.add('is-on'); } else comboEl.classList.remove('is-on'); }
+  function height(){ return S.blocks.length - 1; }
+  function setHud(){ $('hud-h').textContent = height(); }
+  function best(){ var v = SHP.rd(BK); return Math.max(0, Math.floor(+v || 0)); }
+
+  function update(dt){
+    S.el += dt;
+    S.cam += (S.camT - S.cam) * (1 - Math.exp(-6 * dt));
+    S.hop = Math.max(0, S.hop - dt * 3.2);
+    if (S.run){
+      var c = S.cur; c.x += S.dir * c.v * dt;
+      if (c.x + c.w > W - 4 + c.w * .5){ c.x = W - 4 - c.w * .5; S.dir = -1; }
+      if (c.x < 4 - c.w * .5){ c.x = 4 - c.w * .5; S.dir = 1; }
+    }
+    S.cuts.forEach(function(p){ p.vy += 900 * dt; p.y += p.vy * dt; p.rot += p.vr * dt; });
+    S.cuts = S.cuts.filter(function(p){ return p.y < GROUND + 900; });
+    S.fx.forEach(function(f){ f.t += dt; if (f.k === 'p'){ f.x += f.vx * dt; f.wy += f.vy * dt; f.vy += 280 * dt; } else { f.wy -= 34 * dt; } });
+    S.fx = S.fx.filter(function(f){ return f.t < (f.k === 'p' ? f.life : .9); });
+    if (S.over){
+      S.endT += dt; var f = S.fall; f.vy += 900 * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
+      if (S.endT > 1.1 && !S.done) finish();
+    }
+  }
+
+  function mix(a, b, t){ return Math.round(a + (b - a) * t); }
+  function sky(t){ // 0:ピンク → 1:よぞら
+    var A = [[253, 238, 244], [246, 198, 216]], B = [[70, 50, 120], [28, 20, 70]], o = [];
+    for (var k = 0; k < 2; k++) o.push('rgb(' + mix(A[k][0], B[k][0], t) + ',' + mix(A[k][1], B[k][1], t) + ',' + mix(A[k][2], B[k][2], t) + ')');
+    return o;
+  }
+  function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function drawBlock(b, y, a){
+    var c = COL[b.c % COL.length], g = ctx.createLinearGradient(0, y, 0, y + BH);
+    g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
+    ctx.globalAlpha = a == null ? 1 : a;
+    rr(b.x, y, b.w, BH, 6); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    // 上のクリーム
+    rr(b.x + 2, y + 1, b.w - 4, 7, 3.5); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(b.x + 6, y + 12, Math.max(0, b.w - 12), 3);
+    ctx.globalAlpha = 1;
+  }
+
+  function draw(){
+    var t = Math.min(1, height() / 40), c = sky(t), g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (t > .25){ ctx.fillStyle = '#fff'; stars.forEach(function(s){ ctx.globalAlpha = Math.min(1, (t - .25) * 2) * (.5 + .5 * Math.sin(S.el * 2 + s.p)); ctx.beginPath(); ctx.arc(s.x, (s.y + S.cam * .2) % H, s.r, 0, 6.28); ctx.fill(); }); ctx.globalAlpha = 1; }
+    // くも
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.75 - t * .5) + ')';
+    clouds.forEach(function(cl){ cl.x += cl.v * .016; if (cl.x > W + 60) cl.x = -60; var y = (cl.y + S.cam * .35) % (H + 60) - 30; ctx.beginPath(); ctx.ellipse(cl.x, y, 34 * cl.s, 12 * cl.s, 0, 0, 6.28); ctx.ellipse(cl.x + 18 * cl.s, y - 7 * cl.s, 20 * cl.s, 11 * cl.s, 0, 0, 6.28); ctx.ellipse(cl.x - 16 * cl.s, y - 5 * cl.s, 18 * cl.s, 10 * cl.s, 0, 0, 6.28); ctx.fill(); });
+
+    // おさら
+    var gy = sy(GROUND);
+    if (gy < H + 40){ ctx.fillStyle = 'rgba(201,85,123,.2)'; ctx.beginPath(); ctx.ellipse(W / 2, gy + 14, 160, 16, 0, 0, 6.28); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#F2B8CB'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(W / 2, gy + 8, 156, 15, 0, 0, 6.28); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FBDCE7'; ctx.beginPath(); ctx.ellipse(W / 2, gy + 7, 124, 10, 0, 0, 6.28); ctx.fill(); }
+
+    // つんだケーキ
+    S.blocks.forEach(function(b, i){ var y = sy(blockY(i)); if (y > -BH && y < H + BH) drawBlock(b, y); });
+    // 切れたかけら
+    S.cuts.forEach(function(p){ ctx.save(); ctx.translate(p.x + p.w / 2, sy(p.y) + BH / 2); ctx.rotate(p.rot); ctx.translate(-(p.x + p.w / 2), -(sy(p.y) + BH / 2)); drawBlock({ x: p.x, w: p.w, c: p.c }, sy(p.y), .95); ctx.restore(); });
+
+    // はこぶケーキ＋しぃ
+    var chibiH = 60, chibiW = chibiH * 320 / 569;
+    if (S.cur && !S.over){
+      var cb = S.cur, cy = sy(blockY(S.blocks.length));
+      drawBlock(cb, cy);
+      var hop = Math.sin(S.hop * Math.PI) * 14;
+      ctx.drawImage(IM.a, cb.x + cb.w / 2 - chibiW / 2, cy - chibiH + 4 - hop, chibiW, chibiH);
+    }
+    if (S.fall){
+      var f = S.fall, fyy = sy(f.y);
+      ctx.save(); ctx.translate(f.x + f.w / 2, fyy + BH / 2); ctx.rotate(f.rot); ctx.translate(-(f.x + f.w / 2), -(fyy + BH / 2));
+      drawBlock({ x: f.x, w: f.w, c: f.c }, fyy); ctx.drawImage(IM.b, f.x + f.w / 2 - chibiW / 2, fyy - chibiH + 4, chibiW, chibiH); ctx.restore();
+    }
+
+    // エフェクト
+    S.fx.forEach(function(f){
+      var y = sy(f.wy);
+      if (f.k === 'p'){ ctx.globalAlpha = Math.max(0, 1 - f.t / f.life); ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(f.x, y, f.r, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
+      else { ctx.globalAlpha = Math.max(0, 1 - f.t / .9); ctx.font = '700 20px "Quicksand","Zen Maru Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, y); ctx.globalAlpha = 1; }
+    });
+  }
+
+  function loop(ts){ raf = requestAnimationFrame(loop); var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; if (S) update(dt); if (S) draw(); }
+
+  // ---- 操作 ----
+  var frame = $('frame');
+  frame.addEventListener('pointerdown', function(e){ if (e.target.closest('.ov')) return; e.preventDefault(); drop(); });
+  frame.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive: false });
+  window.addEventListener('keydown', function(e){
+    if (e.key === ' ' || e.key === 'Enter'){
+      if (S.run){ e.preventDefault(); drop(); }
+      else { var b = !$('ov-end').hidden ? $('btn-again') : !$('ov-start').hidden ? $('btn-start') : null; if (b && document.activeElement !== b){ e.preventDefault(); b.click(); } }
+    }
+  });
+  document.addEventListener('visibilitychange', function(){ last = performance.now(); });
+
+  // ---- 開始・終了 ----
+  function rankOf(h){ return h >= 40 ? 'しぃの専属パティシエ👑' : h >= 28 ? 'タワーマスター' : h >= 18 ? 'つみあげ名人' : h >= 10 ? 'なれてきた見習いさん' : h >= 5 ? 'はじめの一歩' : 'のんびり見守り隊'; }
+  function showBest(){ var b = best(); $('best-line').textContent = b ? 'ベスト：' + b + 'だん' : ''; $('hud-b').textContent = b; }
+  function start(){ reset(); S.run = true; S.done = false; S.camT = 0; $('ov-start').hidden = true; $('ov-end').hidden = true; $('hint').hidden = false; setHud(); setCombo(); showBest(); last = performance.now(); setTimeout(function(){ $('hint').hidden = true; }, 3500); }
+  function finish(){
+    S.done = true; $('hint').hidden = true; comboEl.classList.remove('is-on');
+    var h = height(), prev = best(), isNew = h > prev && h > 0;
+    if (isNew) SHP.wr(BK, h);
+    var tk = 0; if (h >= 10) tk += SHP.reward('tower', 1); if (h >= 25) tk += SHP.reward('tower2', 1);
+    $('end-h').textContent = h; $('end-new').hidden = !isNew; $('end-rank').textContent = rankOf(h);
+    $('end-detail').innerHTML = 'PERFECT <b>' + S.perfect + '</b> かい<br>ベスト：' + Math.max(h, prev) + 'だん';
+    $('end-tk').hidden = !tk; if (tk) $('end-tk').textContent = '🎟 ガチャチケット +' + tk + '！';
+    var msg = 'しぃのスイーツタワーを ' + h + 'だん まで積んだよ！（' + rankOf(h).replace('👑', '') + '）\n君は何だん積める？ #しぃの部屋';
+    $('btn-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
+    showBest(); $('ov-end').hidden = false;
+  }
+  $('btn-start').addEventListener('click', start);
+  $('btn-again').addEventListener('click', start);
+
+  reset(); S.cur = null; showBest(); fit(); requestAnimationFrame(function(t){ last = t; loop(t); });
+})();
+</script>
+</body></html>

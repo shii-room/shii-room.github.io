@@ -1,0 +1,71 @@
+/* しぃの部屋：ミニゲーム・ガチャ共通のデザイン */
+:root {
+  color-scheme: light;
+  --bg-top: #F6E4E9; --bg: #ECCDD6; --bg-low: #E2B9C6;
+  --rose: #E07496; --rose-deep: #C9557B; --ink: #5E3540; --ink-sub: #8E5C69;
+  --white: #FFFFFF; --rule: rgba(255,255,255,.7);
+  --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --maru: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", var(--sans);
+  --en: "Quicksand", "Avenir Next", "Helvetica Neue", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body { min-height: 100%; }
+body {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.55) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 40%, var(--bg-low) 100%);
+  background-color: var(--bg); background-attachment: fixed; color: var(--ink); font-family: var(--maru); line-height: 1.7;
+  -webkit-font-smoothing: antialiased; overscroll-behavior: none;
+  display: flex; flex-direction: column; align-items: center;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+body.fixed { height: 100%; overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 8px; }
+[hidden] { display: none !important; }
+
+.bar { width: min(420px, 100%); height: 52px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+.bar__logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: .08em; }
+.bar__logo img { width: 30px; height: 30px; }
+.bar__home { font-size: 12px; font-weight: 700; color: var(--ink-sub); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.55); border: 1.5px solid #fff; }
+
+.page { width: min(420px, 100%); padding: 0 14px 40px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ttl { text-align: center; }
+.ttl__en { font-family: var(--en); font-weight: 500; font-size: 13px; letter-spacing: .24em; color: var(--rose); }
+.ttl__ja { font-weight: 700; font-size: 26px; letter-spacing: .06em; line-height: 1.3; }
+.lead { font-size: 13px; color: var(--ink-sub); font-weight: 500; text-align: center; line-height: 1.9; }
+.lead b { color: var(--rose-deep); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 16px; border-radius: 999px; background: #fff; border: 1.5px solid #F2B8CB; font-weight: 700; font-size: 14px; color: var(--rose-deep); }
+.chip b { font-family: var(--en); font-weight: 500; font-size: 20px; }
+.card { width: 100%; padding: 14px; border-radius: 22px; background: rgba(255,255,255,.55); border: 2px solid #fff; box-shadow: 0 4px 0 rgba(230,166,190,.6); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 190px; padding: 12px 22px; font-weight: 700; font-size: 16px; letter-spacing: .06em; color: #fff; background: linear-gradient(145deg, #EC86A6, var(--rose)); border: 2px solid #fff; border-radius: 999px; box-shadow: 0 4px 0 var(--rose-deep); transition: transform .12s, box-shadow .12s; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rose-deep); }
+.btn[disabled] { filter: grayscale(.6) opacity(.6); pointer-events: none; }
+.btn--sub { color: var(--ink); background: #fff; box-shadow: 0 4px 0 #E6A6BE; min-width: 150px; padding: 9px 18px; font-size: 14px; }
+.btn--sub:active { box-shadow: 0 1px 0 #E6A6BE; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* ゲーム枠（キャンバス用） */
+.stage { position: relative; flex: 1 1 auto; min-height: 0; width: min(420px, 100%); display: flex; align-items: center; justify-content: center; padding: 0 10px 12px; }
+.frame { position: relative; height: 100%; max-height: 100%; aspect-ratio: 360 / 560; max-width: 100%; border-radius: 26px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 6px 0 #E6A6BE, 0 14px 30px rgba(201,85,123,.22); background: linear-gradient(180deg, #FFF4F8 0%, #FBDCE7 70%, #F6C6D8 100%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 12px; pointer-events: none; font-family: var(--en); font-weight: 500; }
+.hud__box { background: rgba(255,255,255,.7); border: 1.5px solid #fff; border-radius: 14px; padding: 2px 12px 4px; text-align: center; min-width: 78px; }
+.hud__box small { display: block; font-family: var(--maru); font-weight: 700; font-size: 10px; letter-spacing: .1em; color: var(--ink-sub); line-height: 1.5; }
+.hud__box b { font-size: 22px; line-height: 1.1; color: var(--rose-deep); font-weight: 500; }
+.ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; background: rgba(246,228,233,.82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); z-index: 5; }
+.ov__en { font-family: var(--en); font-weight: 500; font-size: 13px; letter-spacing: .24em; color: var(--rose); }
+.ov__ttl { font-weight: 700; font-size: 26px; letter-spacing: .06em; color: var(--ink); line-height: 1.3; }
+.ov__txt { font-size: 13px; color: var(--ink-sub); font-weight: 500; line-height: 1.9; }
+.ov__txt b { color: var(--rose-deep); }
+.ov img.ov__chibi { height: 150px; width: auto; filter: drop-shadow(0 4px 6px rgba(201,85,123,.25)); animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.score { font-family: var(--en); font-weight: 500; font-size: 54px; line-height: 1.1; color: var(--rose-deep); }
+.score small { font-family: var(--maru); font-weight: 700; font-size: 14px; color: var(--ink-sub); margin-left: 4px; }
+.rank { display: inline-block; padding: 3px 16px; border-radius: 999px; background: #fff; border: 1.5px solid #F2B8CB; font-weight: 700; font-size: 14px; color: var(--rose-deep); }
+.new { font-family: var(--en); font-weight: 500; letter-spacing: .12em; color: #fff; background: var(--rose); padding: 1px 12px; border-radius: 999px; font-size: 13px; animation: bob 1s ease-in-out infinite; }
+.xp { font-size: 12px; font-weight: 700; color: #916DB0; }
+.tk { font-size: 12px; font-weight: 700; color: #D8861F; }

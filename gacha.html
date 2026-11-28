@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://shii-room.github.io/gacha.html">
+<title>スイーツガチャ｜しぃの部屋</title>
+<meta name="description" content="1日1枚もらえるチケットでスイーツガチャ！あたったスイーツはスイーツ図鑑に仲間入り。">
+<meta name="theme-color" content="#F3DDE3">
+<meta property="og:title" content="しぃのスイーツガチャ"><meta property="og:description" content="スイーツ図鑑をうめよう！1日1回、無料でまわせるよ。"><meta property="og:type" content="website"><meta property="og:image" content="https://shii-room.github.io/img/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="play.css">
+<style>
+  .machine { position: relative; width: min(260px, 70vw); margin: 4px auto 0; }
+  .machine svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 8px 10px rgba(201,85,123,.25)); }
+  .machine.is-spin svg { animation: shake .9s ease-in-out; }
+  .machine.is-spin .knob { animation: knob .9s ease-in-out; transform-origin: 120px 205px; }
+  @keyframes shake { 0%,100% { transform: translate(0,0) rotate(0); } 12% { transform: translate(-5px,0) rotate(-1.5deg); } 28% { transform: translate(5px,1px) rotate(1.5deg); } 44% { transform: translate(-5px,0) rotate(-1.2deg); } 60% { transform: translate(5px,0) rotate(1.2deg); } 78% { transform: translate(-3px,0) rotate(-.6deg); } }
+  @keyframes knob { to { transform: rotate(540deg); } }
+  .balls circle { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .balls circle:nth-child(2n) { animation-delay: -1s; } .balls circle:nth-child(3n) { animation-delay: -2s; }
+  .cap { position: absolute; left: 50%; bottom: 8%; width: 74px; height: 74px; margin-left: -37px; border-radius: 50%; border: 0; padding: 0; background: none; z-index: 4; transform-origin: 50% 100%; }
+  .cap__a, .cap__b { position: absolute; left: 0; width: 100%; height: 50%; transition: transform .5s cubic-bezier(.3,1.5,.6,1), opacity .5s; }
+  .cap__a { top: 0; border-radius: 74px 74px 0 0; background: linear-gradient(160deg, var(--c1, #FFB3CB), var(--c2, #EE7DA3)); border: 2.5px solid #fff; border-bottom: 0; box-shadow: inset -6px -4px 8px rgba(255,255,255,.35); }
+  .cap__b { bottom: 0; border-radius: 0 0 74px 74px; background: linear-gradient(180deg, #fff, #F6E4EB); border: 2.5px solid #fff; border-top: 0; }
+  .cap.is-drop { animation: drop 1s cubic-bezier(.4,0,.6,1) both; }
+  .cap.is-wait { animation: pulse 1s ease-in-out infinite; }
+  .cap.is-open .cap__a { transform: translate(-30px,-60px) rotate(-40deg); opacity: 0; }
+  .cap.is-open .cap__b { transform: translate(30px,60px) rotate(35deg); opacity: 0; }
+  .cap--lux { --c1: #FFE9A1; --c2: #F2B93B; filter: drop-shadow(0 0 10px rgba(255,214,107,.95)); }
+  @keyframes drop { 0% { transform: translateY(-170px) scale(.6); opacity: 0; } 40% { opacity: 1; } 70% { transform: translateY(8px) scale(1,.9); } 85% { transform: translateY(-12px); } 100% { transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  .tap { font-size: 12px; font-weight: 700; color: var(--rose-deep); animation: bob 1s ease-in-out infinite; text-align: center; min-height: 20px; }
+  .msg { min-height: 22px; font-size: 13px; font-weight: 700; color: var(--rose-deep); text-align: center; }
+
+  .res { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(94,53,64,.35); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: fade .25s both; }
+  @keyframes fade { from { opacity: 0; } }
+  .res__in { position: relative; width: min(340px, 100%); max-height: 100%; overflow: auto; padding: 22px 18px 18px; text-align: center; border-radius: 26px; background: linear-gradient(180deg, #FFF8FA, #FCE5EE); border: 3px solid #fff; box-shadow: 0 6px 0 #E6A6BE, 0 18px 40px rgba(94,53,64,.3); animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+  .res__in.is-lux { background: linear-gradient(180deg, #FFFBEA, #FFEFC2); box-shadow: 0 6px 0 #E3B450, 0 0 30px rgba(255,214,107,.8), 0 18px 40px rgba(94,53,64,.3); }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+  .res__rar { font-family: var(--en); font-weight: 500; letter-spacing: .2em; font-size: 13px; color: var(--rose); }
+  .res__in.is-lux .res__rar { color: #C98A12; }
+  .res__img { height: 130px; width: auto; max-width: 100%; margin: 6px auto 0; display: block; animation: bob 2.4s ease-in-out infinite; filter: drop-shadow(0 6px 6px rgba(201,85,123,.25)); }
+  .res__nm { font-weight: 700; font-size: 20px; line-height: 1.4; margin-top: 6px; }
+  .res__th { font-size: 11px; font-weight: 700; color: #916DB0; }
+  .res__tip { margin: 8px 0 12px; padding: 8px 12px; font-size: 12px; font-weight: 500; line-height: 1.8; color: var(--ink-sub); text-align: left; background: rgba(255,255,255,.7); border-radius: 14px; }
+  .res__dup { font-size: 12px; font-weight: 700; color: var(--ink-sub); }
+  .res .new { display: inline-block; margin-top: 4px; }
+  .fx { position: fixed; z-index: 21; pointer-events: none; font-size: 20px; animation: up 1.4s ease-out forwards; }
+  @keyframes up { to { transform: translate(var(--dx), -220px) rotate(var(--rot)); opacity: 0; } }
+
+  .prog { width: 100%; }
+  .prog__bar { height: 12px; border-radius: 99px; background: rgba(255,255,255,.8); border: 1.5px solid #fff; overflow: hidden; margin-top: 4px; }
+  .prog__bar i { display: block; height: 100%; background: linear-gradient(90deg, #F7A6C0, var(--rose)); border-radius: 99px; transition: width .6s; }
+  .prog__t { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink-sub); }
+  .ways { list-style: none; display: grid; gap: 6px; }
+  .ways li { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+  .ways li b { color: var(--rose-deep); }
+  .ways li a { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--rose-deep); padding: 2px 12px; border-radius: 99px; background: #fff; border: 1.5px solid #F2B8CB; white-space: nowrap; }
+  .card h2 { font-size: 14px; letter-spacing: .06em; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <a class="bar__home" href="./">公式HPへ ↗</a>
+</div>
+
+<main class="page">
+  <div class="ttl"><p class="ttl__en">SWEETS GACHA</p><h1 class="ttl__ja">スイーツガチャ</h1></div>
+  <p class="lead">あたったスイーツは<b>スイーツ図鑑</b>に仲間入り！<br>きらきらカプセルは <b>レア</b> だよ✨</p>
+  <span class="chip">🎟 チケット <b id="tk">0</b> 枚</span>
+  <p class="msg" id="msg"></p>
+
+  <div class="machine" id="machine">
+    <svg viewBox="0 0 240 330" aria-label="ガチャマシン">
+      <defs>
+        <linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFB9D0"/><stop offset="1" stop-color="#EE7DA3"/></linearGradient>
+        <linearGradient id="gd" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#FCE1EB" stop-opacity=".7"/></linearGradient>
+        <clipPath id="dome"><circle cx="120" cy="100" r="78"/></clipPath>
+      </defs>
+      <rect x="34" y="150" width="172" height="165" rx="26" fill="url(#gb)" stroke="#fff" stroke-width="5"/>
+      <rect x="44" y="160" width="152" height="12" rx="6" fill="#fff" opacity=".35"/>
+      <circle cx="120" cy="100" r="82" fill="url(#gd)" stroke="#fff" stroke-width="5"/>
+      <g clip-path="url(#dome)" class="balls">
+        <circle cx="78" cy="132" r="22" fill="#FFB3CB" stroke="#fff" stroke-width="3"/>
+        <circle cx="122" cy="140" r="22" fill="#FFE18A" stroke="#fff" stroke-width="3"/>
+        <circle cx="162" cy="130" r="22" fill="#BDE7D2" stroke="#fff" stroke-width="3"/>
+        <circle cx="98" cy="102" r="22" fill="#CDB8F0" stroke="#fff" stroke-width="3"/>
+        <circle cx="142" cy="100" r="22" fill="#FFC9A8" stroke="#fff" stroke-width="3"/>
+        <circle cx="120" cy="66" r="22" fill="#EE7DA3" stroke="#fff" stroke-width="3"/>
+        <circle cx="78" cy="78" r="20" fill="#A9D8F2" stroke="#fff" stroke-width="3"/>
+        <circle cx="166" cy="76" r="20" fill="#FFB3CB" stroke="#fff" stroke-width="3"/>
+      </g>
+      <path d="M62 62 Q70 38 96 28" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>
+      <ellipse cx="120" cy="20" rx="24" ry="9" fill="#fff" stroke="#F2B8CB" stroke-width="3"/>
+      <g class="knob"><circle cx="120" cy="205" r="30" fill="#fff" stroke="#F2B8CB" stroke-width="4"/><rect x="104" y="201" width="32" height="8" rx="4" fill="#EE7DA3"/><path d="M120 189 l3.4 6 h-6.8z" fill="#EE7DA3" opacity="0"/></g>
+      <path d="M112 247 h16 M104 255 h32" stroke="#fff" stroke-width="0" />
+      <rect x="76" y="252" width="88" height="54" rx="14" fill="#C9557B" stroke="#fff" stroke-width="4"/>
+      <rect x="84" y="260" width="72" height="38" rx="10" fill="#8F3556"/>
+    </svg>
+    <button class="cap" id="cap" type="button" hidden aria-label="カプセルをひらく"><span class="cap__a"></span><span class="cap__b"></span></button>
+  </div>
+  <p class="tap" id="tap"></p>
+
+  <button class="btn" id="spin" type="button">ガチャをまわす（🎟 1枚）</button>
+
+  <div class="card prog">
+    <div class="prog__t"><span>スイーツ図鑑</span><span id="pg-t">0 / 0</span></div>
+    <div class="prog__bar"><i id="pg-b" style="width:0"></i></div>
+  </div>
+
+  <div class="card">
+    <h2>🎟 チケットのふやしかた</h2>
+    <ul class="ways">
+      <li><span>まいにち遊びに来る <b>+1</b></span></li>
+      <li><span>スイーツキャッチで高得点 <b>+1〜3</b></span><a href="game.html">あそぶ</a></li>
+      <li><span>神経衰弱をクリア <b>+1</b>（1日1回）</span><a href="memory.html">あそぶ</a></li>
+      <li><span>スイーツタワーを高く積む <b>+1〜2</b></span><a href="tower.html">あそぶ</a></li>
+    </ul>
+  </div>
+</main>
+
+<div class="res" id="res" hidden>
+  <div class="res__in" id="res-in">
+    <p class="res__rar" id="res-rar"></p>
+    <img class="res__img" id="res-img" alt="">
+    <span class="new" id="res-new" hidden>NEW!</span>
+    <p class="res__nm" id="res-nm"></p>
+    <p class="res__th" id="res-th"></p>
+    <p class="res__dup" id="res-dup" hidden>もう持ってるスイーツだったよ（ダブり）</p>
+    <p class="res__tip" id="res-tip"></p>
+    <div class="row">
+      <button class="btn" id="res-again" type="button">もう1回</button>
+      <a class="btn btn--sub" id="res-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
+      <button class="btn btn--sub" id="res-close" type="button">とじる</button>
+    </div>
+  </div>
+</div>
+
+<script src="sweets-data.js"></script>
+<script src="play.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var busy = false, pick = null, GAME_URL = 'https://shii-room.github.io/gacha.html';
+
+  function refresh(){
+    var n = SHP.tickets(), all = SHP.all(), have = all.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
+    $('tk').textContent = n; $('spin').disabled = busy || n < 1;
+    $('pg-t').textContent = have + ' / ' + all.length; $('pg-b').style.width = (all.length ? have / all.length * 100 : 0) + '%';
+    if (!busy) $('msg').textContent = n < 1 ? 'チケットがないよ。あしたまた1枚もらえるよ。ゲームでもふやせるよ！' : '';
+  }
+
+  // 1日1枚のチケット
+  var got = SHP.daily(); refresh();
+  if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
+
+  function roll(){
+    var all = SHP.all(), luxAll = all.filter(function(s){ return s.lux; }), norm = all.filter(function(s){ return !s.lux; });
+    var pool = (Math.random() < 0.15 && luxAll.length) ? luxAll : norm;
+    var unseen = pool.filter(function(s){ return !SHP.owned(s.t, s.i); });
+    if (unseen.length && Math.random() < 0.75) pool = unseen;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function fx(x, y, lux){
+    var set = lux ? ['✨', '⭐', '💛', '✨'] : ['💗', '✨', '🍰', '🎀'];
+    for (var i = 0; i < 14; i++){ var s = document.createElement('span'); s.className = 'fx'; s.textContent = set[i % set.length];
+      s.style.left = (x + (Math.random() * 60 - 30)) + 'px'; s.style.top = y + 'px'; s.style.setProperty('--dx', (Math.random() * 240 - 120) + 'px'); s.style.setProperty('--rot', (Math.random() * 120 - 60) + 'deg'); s.style.animationDelay = (Math.random() * .3) + 's';
+      document.body.appendChild(s); setTimeout(function(e){ e.remove(); }.bind(null, s), 1900); }
+  }
+
+  function spin(){
+    if (busy || !SHP.use()) { refresh(); return; }
+    busy = true; refresh(); $('msg').textContent = ''; $('tap').textContent = '';
+    pick = roll();
+    var m = $('machine'), cap = $('cap');
+    m.classList.add('is-spin');
+    setTimeout(function(){
+      m.classList.remove('is-spin');
+      cap.className = 'cap' + (pick.lux ? ' cap--lux' : ''); cap.hidden = false; void cap.offsetWidth; cap.classList.add('is-drop');
+      setTimeout(function(){ cap.classList.remove('is-drop'); cap.classList.add('is-wait'); $('tap').textContent = 'カプセルをタップしてね！'; }, 1000);
+    }, 950);
+  }
+
+  function open(){
+    var cap = $('cap'); if (!pick || !cap.classList.contains('is-wait')) return;
+    cap.classList.remove('is-wait'); cap.classList.add('is-open'); $('tap').textContent = '';
+    var r = cap.getBoundingClientRect(); fx(r.left + r.width / 2, r.top, pick.lux);
+    var isNew = SHP.add(pick.t, pick.i), s = pick;
+    if (navigator.vibrate) { try { navigator.vibrate(pick.lux ? [20, 40, 20] : 15); } catch (e) {} }
+    setTimeout(function(){
+      $('res-in').className = 'res__in' + (s.lux ? ' is-lux' : '');
+      $('res-rar').textContent = s.lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ');
+      $('res-img').src = s.img; $('res-img').alt = s.name; $('res-img').style.height = s.lux ? '150px' : '120px';
+      $('res-new').hidden = !isNew; $('res-dup').hidden = isNew;
+      $('res-nm').textContent = s.name; $('res-th').textContent = '';
+      $('res-tip').textContent = s.tip ? '📖 ' + s.tip : ''; $('res-tip').hidden = !s.tip;
+      var msg = 'しぃのスイーツガチャで「' + s.name + '」が出たよ！' + (s.lux ? '✨レア✨' : '') + '\n#しぃの部屋';
+      $('res-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
+      $('res').hidden = false; refresh();
+      $('res-again').hidden = SHP.tickets() < 1;
+    }, 520);
+  }
+
+  function closeRes(){ $('res').hidden = true; $('cap').hidden = true; $('cap').className = 'cap'; busy = false; pick = null; refresh(); }
+  $('spin').addEventListener('click', spin);
+  $('cap').addEventListener('click', open);
+  $('res-close').addEventListener('click', closeRes);
+  $('res-again').addEventListener('click', function(){ closeRes(); setTimeout(spin, 120); });
+  $('res').addEventListener('click', function(e){ if (e.target === $('res')) closeRes(); });
+})();
+</script>
+</body></html>

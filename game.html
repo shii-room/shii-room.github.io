@@ -67,6 +67,7 @@
   .rank { display: inline-block; padding: 3px 16px; border-radius: 999px; background: #fff; border: 1.5px solid #F2B8CB; font-weight: 700; font-size: 14px; color: var(--rose-deep); }
   .new { font-family: var(--en); font-weight: 500; letter-spacing: .12em; color: #fff; background: var(--rose); padding: 1px 12px; border-radius: 999px; font-size: 13px; animation: bob 1s ease-in-out infinite; }
   .xp { font-size: 12px; font-weight: 700; color: #916DB0; }
+  .tk { font-size: 12px; font-weight: 700; color: #D8861F; }
 </style>
 </head>
 <body>
@@ -90,6 +91,7 @@
       <img class="ov__chibi" src="img/chibi-a.webp" alt="" width="84" height="150">
       <p class="ov__txt">ゆびで しぃを左右に動かして、<br>空から降るスイーツを<b>30秒</b>キャッチ！<br>つづけて取ると<b>コンボ</b>でスコアUP。<br>💗は <b>+3秒</b>、きらきらケーキは <b>5倍</b>！<br>でも <b>ピーマン</b>や<b>こげクッキー</b>は <b>マイナス</b>…よけてね💦</p>
       <p class="ov__txt" id="pool-line"></p>
+      <p class="ov__txt">高得点で 🎟ガチャチケット <b>+1〜3</b>！</p>
       <button class="btn" id="btn-start" type="button">はじめる</button>
       <p class="ov__txt" id="best-line"></p>
     </div>
@@ -101,15 +103,18 @@
       <span class="rank" id="end-rank"></span>
       <p class="ov__txt" id="end-detail"></p>
       <p class="xp" id="end-xp" hidden></p>
+      <p class="tk" id="end-tk" hidden></p>
       <button class="btn" id="btn-again" type="button">もう一度あそぶ</button>
       <div class="row">
         <a class="btn btn--sub" id="btn-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
-        <a class="btn btn--sub" href="./">公式HPへ</a>
+        <a class="btn btn--sub" href="gacha.html">ガチャへ 🎟</a>
       </div>
     </div>
   </div>
 </div>
 
+<script src="sweets-data.js"></script>
+<script src="play.js"></script>
 <script>
 (function(){
   'use strict';
@@ -394,6 +399,7 @@
     $('end-score').textContent = sc; $('end-new').hidden = !isNew; $('end-rank').textContent = rankOf(sc);
     $('end-detail').innerHTML = 'キャッチ <b>' + S.caught + '</b> こ・さいだいコンボ <b>' + S.maxCombo + '</b>' + (S.hit ? '・マイナス <b>' + S.hit + '</b> かい' : '') + (S.lux ? '・きらきら <b>' + S.lux + '</b> こ' : '') + '<br>ベスト：' + Math.max(sc, prev) + 'てん';
     var xp = giveXp(); var xe = $('end-xp'); xe.hidden = !xp; if (xp) xe.textContent = '見守り隊ランク +' + xp + ' EXP（今日の1回目）';
+    var tn = sc >= 1400 ? 3 : sc >= 800 ? 2 : sc >= 300 ? 1 : 0, tk = tn ? SHP.earn(tn, 5) : 0; var te = $('end-tk'); te.hidden = !tk; if (tk) te.textContent = '🎟 ガチャチケット +' + tk + '！';
     var msg = 'しぃのスイーツキャッチで ' + sc + 'てん とったよ！（' + rankOf(sc).replace('👑', '') + '）\n君は何点とれる？ #しぃの部屋';
     $('btn-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
     showBest(); showPool(); $('ov-end').hidden = false; hud();
