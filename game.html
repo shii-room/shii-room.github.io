@@ -88,7 +88,8 @@
       <p class="ov__en">SWEETS CATCH</p>
       <h1 class="ov__ttl">しぃの<br>スイーツキャッチ</h1>
       <img class="ov__chibi" src="img/chibi-a.webp" alt="" width="84" height="150">
-      <p class="ov__txt">ゆびで しぃを左右に動かして、<br>空から降るスイーツを<b>30秒</b>キャッチ！<br>つづけて取ると<b>コンボ</b>でスコアUP。<br>💗を取ると <b>+3秒</b>、きらきらケーキは <b>5倍</b>！</p>
+      <p class="ov__txt">ゆびで しぃを左右に動かして、<br>空から降るスイーツを<b>30秒</b>キャッチ！<br>つづけて取ると<b>コンボ</b>でスコアUP。<br>💗は <b>+3秒</b>、きらきらケーキは <b>5倍</b>！<br>でも <b>ピーマン</b>や<b>こげクッキー</b>は <b>マイナス</b>…よけてね💦</p>
+      <p class="ov__txt" id="pool-line"></p>
       <button class="btn" id="btn-start" type="button">はじめる</button>
       <p class="ov__txt" id="best-line"></p>
     </div>
@@ -121,9 +122,28 @@
   var IMGS = {}, pending = 0;
   function load(key, src){ pending++; var im = new Image(); im.onload = im.onerror = function(){ pending--; }; im.src = src; IMGS[key] = im; }
   load('chibi', 'img/chibi-a.webp');
-  var CAKES = [], LUX = [];
-  for (var i = 1; i <= 9; i++){ load('cake'+i, 'img/cake-'+i+'.webp'); CAKES.push('cake'+i); }
-  for (var j = 1; j <= 12; j++){ load('lux'+j, 'img/lux-'+j+'.webp'); LUX.push('lux'+j); }
+  // あつめたスイーツ（スイーツ図鑑の記録）だけが登場する
+  var CAKES = [], LUX = [], zkN = 0, zkL = 0;
+  function ensure(key, src){ if (!IMGS[key]) load(key, src); return key; }
+  function buildPool(){
+    var z = null; try { z = JSON.parse(localStorage.getItem('shii_zukan') || 'null'); } catch (e) {}
+    CAKES = []; LUX = []; zkN = 0; zkL = 0;
+    if (z && typeof z === 'object'){
+      Object.keys(z).forEach(function(k){
+        if (!Array.isArray(z[k])) return;
+        z[k].forEach(function(i){
+          i = +i; if (!(i >= 1 && i <= 30)) return;
+          if (k === 'n' && i <= 9) CAKES.push(ensure('cake' + i, 'img/cake-' + i + '.webp'));
+          else if (k === 'l' && i <= 12) LUX.push(ensure('lux' + i, 'img/lux-' + i + '.webp'));
+          else if (/^t\d{4}-\d{2}$/.test(k)) CAKES.push(ensure(k + '-' + i, 'img/th-' + k.slice(1) + '-' + i + '.webp'));
+        });
+      });
+    }
+    zkN = CAKES.length; zkL = LUX.length;
+    // まだ図鑑があつまっていない人も遊べるように、ふつうのケーキを最初の3種だけ足す
+    for (var d = 1; CAKES.length < 3 && d <= 3; d++){ var kk = ensure('cake' + d, 'img/cake-' + d + '.webp'); if (CAKES.indexOf(kk) < 0) CAKES.push(kk); }
+  }
+  buildPool();
 
   // ---- 画面サイズ（高解像度対応） ----
   function fit(){
@@ -138,7 +158,7 @@
   var PH = 118, PW = PH * 320 / 569;       // しぃの大きさ
   var TRAY_Y = H - 10 - PH + 14;           // お皿の高さ
   function reset(){
-    S = { t: DUR, score: 0, combo: 0, maxCombo: 0, caught: 0, missed: 0, lux: 0, px: W/2, tx: W/2, items: [], fx: [], spawn: 0.6, el: 0, run: false, catchPop: 0, bounce: 0 };
+    S = { t: DUR, score: 0, combo: 0, maxCombo: 0, caught: 0, missed: 0, lux: 0, px: W/2, tx: W/2, items: [], fx: [], spawn: 0.6, el: 0, run: false, catchPop: 0, bounce: 0, hit: 0, shake: 0, flash: 0 };
   }
   reset();
 
@@ -147,8 +167,10 @@
     var k = Math.random(), it;
     var prog = 1 - S.t / DUR;
     var vy = rnd(140, 190) + prog * 90;
-    if (k < 0.07){ it = { type: 'heart', w: 34, h: 32, vy: vy * 0.95 }; }
-    else if (k < 0.16){ var key = LUX[Math.floor(Math.random() * LUX.length)]; var im = IMGS[key]; var h = 62; it = { type: 'lux', key: key, h: h, w: h * (im.naturalWidth || 190) / (im.naturalHeight || 240), vy: vy * 0.9 }; }
+    var badP = 0.13 + prog * 0.08, luxP = LUX.length ? 0.09 : 0;
+    if (k < 0.06){ it = { type: 'heart', w: 34, h: 32, vy: vy * 0.95 }; }
+    else if (k < 0.06 + badP){ var pep = Math.random() < 0.6; it = { type: 'bad', kind: pep ? 'pepper' : 'cookie', pts: pep ? 30 : 50, w: 40, h: 44, vy: vy * 1.05 }; }
+    else if (k < 0.06 + badP + luxP){ var key = LUX[Math.floor(Math.random() * LUX.length)]; var im = IMGS[key]; var h = 62; it = { type: 'lux', key: key, h: h, w: h * (im.naturalWidth || 190) / (im.naturalHeight || 240), vy: vy * 0.9 }; }
     else { var kk = CAKES[Math.floor(Math.random() * CAKES.length)]; var im2 = IMGS[kk]; var w = rnd(40, 52); it = { type: 'cake', key: kk, w: w, h: w * (im2.naturalHeight || 132) / (im2.naturalWidth || 127), vy: vy }; }
     it.x = rnd(it.w / 2 + 6, W - it.w / 2 - 6); it.y = -it.h; it.rot = rnd(-.4, .4); it.vr = rnd(-1.4, 1.4); it.sway = rnd(0, 6.28);
     S.items.push(it);
@@ -189,7 +211,7 @@
       if (f.k === 'p'){ f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 260 * dt; if (f.t > f.life) S.fx.splice(k, 1); }
       else { f.y -= 36 * dt; if (f.t > .8) S.fx.splice(k, 1); }
     }
-    S.bounce = Math.max(0, S.bounce - dt * 4);
+    S.bounce = Math.max(0, S.bounce - dt * 4); S.shake = Math.max(0, S.shake - dt * 3); S.flash = Math.max(0, S.flash - dt * 2.5);
     hud();
   }
 
@@ -199,6 +221,12 @@
     if (it.type === 'heart'){
       S.t = Math.min(DUR + 10, S.t + 3);
       pop(it.x, TRAY_Y - 18, '+3秒', '#E0456F'); burst(it.x, TRAY_Y, 12, '#F58AAE');
+      return;
+    }
+    if (it.type === 'bad'){
+      S.score = Math.max(0, S.score - it.pts); S.combo = 0; S.hit++; S.shake = 1; S.flash = 1;
+      if (navigator.vibrate) { try { navigator.vibrate([30, 30, 30]); } catch (e) {} }
+      pop(it.x, TRAY_Y - 18, '-' + it.pts, '#7A5BA8'); burst(it.x, TRAY_Y, 10, '#9C86C9'); setCombo();
       return;
     }
     S.combo++; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
@@ -226,7 +254,30 @@
     ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
     ctx.restore();
   }
+  function face(y, s){
+    ctx.fillStyle = '#4A3A66'; ctx.beginPath(); ctx.arc(-6 * s, y, 1.9 * s, 0, 6.28); ctx.arc(6 * s, y, 1.9 * s, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = '#4A3A66'; ctx.lineWidth = 1.8 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-5 * s, y + 8 * s); ctx.quadraticCurveTo(0, y + 3 * s, 5 * s, y + 8 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-10 * s, y - 6 * s); ctx.lineTo(-3 * s, y - 4 * s); ctx.moveTo(10 * s, y - 6 * s); ctx.lineTo(3 * s, y - 4 * s); ctx.stroke();
+  }
+  function drawBad(it){
+    var rg = ctx.createRadialGradient(0, 0, 4, 0, 0, 34); rg.addColorStop(0, 'rgba(122,91,168,.35)'); rg.addColorStop(1, 'rgba(122,91,168,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 6.28); ctx.fill();
+    if (it.kind === 'pepper'){
+      ctx.beginPath(); ctx.moveTo(-16, -10); ctx.bezierCurveTo(-22, 6, -14, 20, -4, 20); ctx.bezierCurveTo(0, 22, 4, 22, 8, 20); ctx.bezierCurveTo(18, 18, 22, 4, 16, -10); ctx.bezierCurveTo(8, -16, -8, -16, -16, -10); ctx.closePath();
+      var g = ctx.createLinearGradient(-16, -12, 16, 20); g.addColorStop(0, '#8BD16B'); g.addColorStop(1, '#4FA64A'); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.fillStyle = '#3F8A3E'; ctx.beginPath(); ctx.ellipse(0, -15, 8, 5, 0, 0, 6.28); ctx.fill(); ctx.fillRect(-1.8, -25, 3.6, 10);
+      face(3, 1);
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, 19, 0, 6.28); var c = ctx.createRadialGradient(-5, -6, 3, 0, 0, 20); c.addColorStop(0, '#6B4A3A'); c.addColorStop(1, '#2F2018'); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.fillStyle = '#1B120C'; [[-8, -8], [9, -3], [-3, 9], [8, 10]].forEach(function(q){ ctx.beginPath(); ctx.arc(q[0], q[1], 2, 0, 6.28); ctx.fill(); });
+      ctx.save(); ctx.translate(0, -2); ctx.fillStyle = '#E9DDF7'; ctx.beginPath(); ctx.arc(-6, 0, 2.4, 0, 6.28); ctx.arc(6, 0, 2.4, 0, 6.28); ctx.fill();
+      ctx.strokeStyle = '#E9DDF7'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-5, 8); ctx.quadraticCurveTo(0, 3, 5, 8); ctx.stroke(); ctx.restore();
+    }
+  }
   function draw(){
+    ctx.save();
+    if (S.shake > 0) ctx.translate(Math.sin(S.el * 90) * 5 * S.shake, 0);
     ctx.clearRect(0, 0, W, H);
     // 背景のきらきら
     for (var i = 0; i < 14; i++){
@@ -242,6 +293,7 @@
     S.items.forEach(function(it){
       ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot * .5);
       if (it.type === 'heart'){ drawHeart(0, 0, it.w + Math.sin(S.el * 8) * 2); }
+      else if (it.type === 'bad'){ drawBad(it); }
       else {
         if (it.type === 'lux'){ ctx.save(); ctx.globalAlpha = .55 + Math.sin(S.el * 8) * .2; var rg = ctx.createRadialGradient(0, 0, 4, 0, 0, it.h * .85); rg.addColorStop(0, 'rgba(255,230,140,.9)'); rg.addColorStop(1, 'rgba(255,230,140,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, it.h * .85, 0, 6.28); ctx.fill(); ctx.restore(); }
         ctx.drawImage(IMGS[it.key], -it.w / 2, -it.h / 2, it.w, it.h);
@@ -270,6 +322,8 @@
         ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); ctx.globalAlpha = 1;
       }
     });
+    ctx.restore();
+    if (S.flash > 0){ ctx.fillStyle = 'rgba(122,91,168,' + (.28 * S.flash) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
   function loop(ts){
@@ -297,11 +351,12 @@
   // ---- 開始・終了 ----
   var BK = 'shii_game_best';
   function best(){ try { return Math.max(0, Math.floor(+localStorage.getItem(BK) || 0)); } catch (e) { return 0; } }
+  function showPool(){ var e = $('pool-line'); if (e) e.innerHTML = '登場するスイーツ：<b>' + zkN + '</b>しゅるい' + (zkL ? ' ＋ きらきら<b>' + zkL + '</b>しゅるい' : '') + '<br><small>スイーツ図鑑であつめるほど、ふえるよ♡</small>'; }
   function showBest(){ var b = best(); $('best-line').textContent = b ? 'ベストスコア：' + b + 'てん' : ''; }
-  showBest();
+  showBest(); showPool();
 
   function start(){
-    reset(); S.run = true; comboEl.classList.remove('is-on'); lastComboTxt = '';
+    buildPool(); reset(); S.run = true; comboEl.classList.remove('is-on'); lastComboTxt = '';
     $('ov-start').hidden = true; $('ov-end').hidden = true; hud(); last = performance.now();
   }
   function rankOf(s){
@@ -323,11 +378,11 @@
     var sc = S.score, prev = best(), isNew = sc > prev && sc > 0;
     if (isNew){ try { localStorage.setItem(BK, String(sc)); } catch (e) {} }
     $('end-score').textContent = sc; $('end-new').hidden = !isNew; $('end-rank').textContent = rankOf(sc);
-    $('end-detail').innerHTML = 'キャッチ <b>' + S.caught + '</b> こ・さいだいコンボ <b>' + S.maxCombo + '</b>' + (S.lux ? '・きらきら <b>' + S.lux + '</b> こ' : '') + '<br>ベスト：' + Math.max(sc, prev) + 'てん';
+    $('end-detail').innerHTML = 'キャッチ <b>' + S.caught + '</b> こ・さいだいコンボ <b>' + S.maxCombo + '</b>' + (S.hit ? '・マイナス <b>' + S.hit + '</b> かい' : '') + (S.lux ? '・きらきら <b>' + S.lux + '</b> こ' : '') + '<br>ベスト：' + Math.max(sc, prev) + 'てん';
     var xp = giveXp(); var xe = $('end-xp'); xe.hidden = !xp; if (xp) xe.textContent = '見守り隊ランク +' + xp + ' EXP（今日の1回目）';
     var msg = 'しぃのスイーツキャッチで ' + sc + 'てん とったよ！（' + rankOf(sc).replace('👑', '') + '）\n君は何点とれる？ #しぃの部屋';
     $('btn-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
-    showBest(); $('ov-end').hidden = false; hud();
+    showBest(); showPool(); $('ov-end').hidden = false; hud();
   }
   $('btn-start').addEventListener('click', start);
   $('btn-again').addEventListener('click', start);
