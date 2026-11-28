@@ -26,6 +26,8 @@
   .target__t { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.6; } .target__t b { display: block; font-size: 17px; color: var(--rose-deep); }
   .cell.is-bad { animation: no .35s; }
   @keyframes no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .chibi { height: 120px; width: auto; filter: drop-shadow(0 4px 6px rgba(201,85,123,.25)); animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   .fin { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
   .fin .score { font-size: 48px; }
 </style>
@@ -40,6 +42,7 @@
   <div class="ttl"><p class="ttl__en">SWEETS REFLEX</p><h1 class="ttl__ja">スイーツ早押し</h1></div>
 
   <section class="page" id="sel" style="padding:0">
+    <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
     <p class="lead">上に出たスイーツと<b>同じもの</b>を、下の9つから見つけてタップ！<br>全部で8回。スイーツは図鑑からランダムに出るよ。<br>出る前にさわるとお手つき、ちがうスイーツは +1びょうのペナルティ。</p>
     <button class="btn" id="start" type="button">スタート</button>
     <p class="lead" id="best"></p>
@@ -60,6 +63,7 @@
 
   <section class="card fin" id="fin" hidden>
     <p class="ttl__en">FINISH!</p>
+    <img class="chibi" id="f-chibi" src="img/chibi-a.webp" alt="" width="68" height="120" style="height:96px">
     <span class="rank" id="f-rank"></span>
     <p class="score"><span id="f-ms">0</span><small>びょう（へいきん）</small></p>
     <span class="new" id="f-new" hidden>NEW RECORD!</span>
@@ -147,7 +151,7 @@
     var a = Math.round(avgNow()), prev = bestMs(), isNew = !prev || a < prev;
     if (isNew) SHP.wr(BEST, { ms: a });
     var r = rankOf(a), tk = SHP.reward('reflex', 1) + (a <= 1400 ? SHP.reward('reflex2', 1) : 0);
-    $('f-rank').textContent = r; $('f-ms').textContent = sec(a); $('f-new').hidden = !isNew;
+    $('f-rank').textContent = r; $('f-chibi').src = a <= 1400 ? 'img/chibi-a.webp' : 'img/chibi-b.webp'; $('f-ms').textContent = sec(a); $('f-new').hidden = !isNew;
     $('f-detail').innerHTML = 'いちばん速い：<b>' + sec(Math.min.apply(null, times)) + '</b>びょう' + (miss || early ? '<br>ちがうスイーツ ' + miss + '回・お手つき ' + early + '回' : '<br>ミスなし！✨') + '<br>ベスト：' + sec(Math.min(prev || a, a)) + 'びょう';
     $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！';
     var msg = 'しぃのスイーツ早押しで へいきん ' + sec(a) + 'びょう だったよ！（' + r.replace('👑', '') + '）\n#しぃの部屋';
