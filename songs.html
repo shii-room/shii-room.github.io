@@ -99,6 +99,8 @@
   .menu__sns a { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: linear-gradient(145deg, #FFFCFD, #FBEAF0); border: 1.5px solid var(--white); box-shadow: 0 3px 0 #E6A6BE; font-family: var(--maru); font-weight: 700; font-size: 13px; letter-spacing: .06em; transition: transform .15s, box-shadow .15s; }
   .menu__sns a::before { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(255,255,255,.9); border-radius: inherit; pointer-events: none; }
   .menu__sns a:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(224,116,150,.45); }
+  .menu__upd { display: block; margin: 18px auto 4px; padding: 10px 22px; border-radius: 999px; border: 1.5px solid #fff; background: rgba(255,255,255,.75); box-shadow: 0 3px 0 #E6A6BE; font-family: var(--maru); font-weight: 700; font-size: 13px; letter-spacing: .06em; color: var(--ink-sub); cursor: pointer; }
+  .menu__upd:active { transform: translateY(2px); box-shadow: 0 1px 0 #E6A6BE; }
   .menu__top { display: inline-block; margin-top: 26px; font-family: var(--maru); font-weight: 700; font-size: 13px; letter-spacing: .08em; color: var(--ink-sub); border-bottom: 1.5px solid var(--rose); }
   body.menu-open { overflow: hidden; }
   @media (min-width: 768px) { .header .nav { display: flex; } }
@@ -916,6 +918,7 @@
       <a class="btn btn--main" href="https://www.mirrativ.com/user/150505157" target="_blank" rel="noopener">配信を見にいく</a>
     </div>
     <a class="menu__top" href="./">↑ 公式HPのトップへ</a>
+    <button class="menu__upd" id="menu-upd" type="button">🔄 最新版に更新</button>
   </div>
 </nav>
 <button class="tomenu" id="tomenu" type="button" aria-label="メニューを開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12M6 12h12M6 17h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><small>MENU</small></button>
@@ -1306,6 +1309,20 @@
   function guard(e){ var t=e.target; if(!t||!t.closest) return; var el=t.closest('img,picture,canvas,svg'); if(!el) return; if(el.hasAttribute&&el.hasAttribute('data-save')) return; e.preventDefault(); }
   document.addEventListener('contextmenu',guard,true);
   document.addEventListener('dragstart',guard,true);
+})();
+</script>
+<script>
+(function(){
+  // メニュー一番下の「最新版に更新」：キャッシュを消して読み込み直す
+  var b=document.getElementById('menu-upd'); if(!b) return;
+  b.addEventListener('click',function(){
+    b.disabled=true; b.textContent='🔄 更新しています…';
+    var go=function(){ location.reload(); };
+    var p=[];
+    try{ if('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
+    try{ if('caches' in window) p.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }catch(e){}
+    Promise.all(p).then(go,go); setTimeout(go,2500);
+  });
 })();
 </script>
 </body></html>

@@ -689,6 +689,8 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   .mv__b button { flex: 1 1 0; padding: 10px 4px; border: 0; border-radius: 999px; background: var(--rose); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
   .mv__b button:last-child { background: #fff; color: var(--rose-deep); border: 2px solid var(--rose); }
   .mv__m { margin: 8px 0 0; min-height: 1.4em; font-size: 12.5px; font-weight: 700; color: var(--rose-deep); }
+  .menu__upd { display: block; margin: 18px auto 4px; padding: 10px 22px; border-radius: 999px; border: 1.5px solid #fff; background: rgba(255,255,255,.75); box-shadow: 0 3px 0 #E6A6BE; font-family: var(--maru); font-weight: 700; font-size: 13px; letter-spacing: .06em; color: var(--ink-sub); cursor: pointer; }
+  .menu__upd:active { transform: translateY(2px); box-shadow: 0 1px 0 #E6A6BE; }
   .menu__mv { margin-left: 18px; padding: 0; border: 0; border-bottom: 1.5px solid var(--rose); background: none; cursor: pointer; }
   .zk__x { flex: none; display: block; margin: 12px auto 0; padding: 8px 26px; border-radius: 999px; border: 0; background: var(--rose); color: #fff; font-weight: 700; cursor: pointer; }
   .clap__zoom { position: absolute; left: 50%; top: 46%; z-index: 4; width: min(78%, 280px); transform: translate(-50%,-50%) scale(.3); opacity: 0; padding: 14px 14px 10px; border-radius: 28px; background: rgba(255,255,255,.93); border: 2px solid var(--white); box-shadow: 0 10px 30px rgba(174,92,120,.35); text-align: center; font-family: var(--maru); font-weight: 700; font-size: 13px; color: var(--ink); cursor: pointer; transition: transform .28s cubic-bezier(.2,1.4,.4,1), opacity .2s; }
@@ -1787,6 +1789,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       <a class="watch" href="https://www.mirrativ.com/user/150505157" target="_blank" rel="noopener"><span class="watch__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.2 7.2v9.6l8-4.8z"/></svg></span><span class="watch__t">配信を見にいく<small class="watch__sub">Mirrativ・夜22時からほぼ毎日</small></span><span class="watch__go" aria-hidden="true">›</span></a>
     </div>
     <a class="menu__top" href="#top">↑ トップへ戻る</a><button class="menu__top menu__mv" id="menu-mv" type="button">📲 引き継ぎ（機種変更）</button>
+    <button class="menu__upd" id="menu-upd" type="button">🔄 最新版に更新</button>
   </div>
 </nav>
 
@@ -3903,6 +3906,20 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     .then(function(r){ return r.ok?r.json():null; })
     .then(function(d){ if(d&&typeof d==='object'){ apply(d); try{ localStorage.setItem(CK,JSON.stringify(d)); }catch(e){} } })
     .catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  // メニュー一番下の「最新版に更新」：キャッシュを消して読み込み直す
+  var b=document.getElementById('menu-upd'); if(!b) return;
+  b.addEventListener('click',function(){
+    b.disabled=true; b.textContent='🔄 更新しています…';
+    var go=function(){ location.reload(); };
+    var p=[];
+    try{ if('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
+    try{ if('caches' in window) p.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }catch(e){}
+    Promise.all(p).then(go,go); setTimeout(go,2500);
+  });
 })();
 </script>
 </body>
