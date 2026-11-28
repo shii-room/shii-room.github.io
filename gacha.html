@@ -60,6 +60,9 @@
   @keyframes newpop { from { transform: scale(0); } }
   .cap.is-open .cap__a { transform: translate(-30px,-60px) rotate(-40deg); opacity: 0; }
   .cap.is-open .cap__b { transform: translate(30px,60px) rotate(35deg); opacity: 0; }
+  .ex[hidden] { display:none; }
+  .ex h2 { margin:0 0 8px; } .ex__g { display:flex; gap:12px; justify-content:center; } .ex__i { width:88px; text-align:center; font-size:11px; font-weight:700; }
+  .ex__i img { width:76px; height:76px; object-fit:contain; display:block; margin:0 auto 4px; } .ex__i.is-no img { filter:brightness(0) opacity(.55); } .ex__n { margin:8px 0 0; font-size:12px; text-align:center; }
   .cap--rainbow { animation: rb 2.4s linear infinite; } @keyframes rb { to { filter: hue-rotate(360deg) drop-shadow(0 0 14px rgba(255,214,107,.95)); } }
   .cap--lux { --c1: #FFE9A1; --c2: #F2B93B; filter: drop-shadow(0 0 10px rgba(255,214,107,.95)); }
   @keyframes drop { 0% { transform: translateY(-6px) scale(.3); opacity: 0; } 25% { transform: translateY(-4px) scale(.55); opacity: 1; } 55% { transform: translateY(30px) scale(1,.92); opacity: 1; } 72% { transform: translateY(10px) scale(1); } 86% { transform: translateY(22px); } 100% { transform: translateY(0); opacity: 1; } }
@@ -117,6 +120,12 @@
 
   <button class="btn" id="spin" type="button">ガチャをまわす（🎟 1枚）</button>
 
+  <div class="card ex" id="ex" hidden>
+    <h2>🌈 今月のガチャ限定</h2>
+    <div class="ex__g" id="ex-g"></div>
+    <p class="ex__n" id="ex-n"></p>
+  </div>
+
   <div class="card prog">
     <div class="prog__t"><span>スイーツ図鑑</span><span id="pg-t">0 / 0</span></div>
     <div class="prog__bar"><i id="pg-b" style="width:0"></i></div>
@@ -163,6 +172,13 @@
     var n = SHP.tickets(), all = SHP.all(), have = all.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
     $('tk').textContent = n; $('spin').disabled = busy || n < 1;
     $('pg-t').textContent = have + ' / ' + all.length; $('pg-b').style.width = (all.length ? have / all.length * 100 : 0) + '%';
+    var ym = SHP.today().slice(0, 7), cur = all.filter(function(s){ return s.excl && s.t === 'x' + ym; });
+    $('ex').hidden = !cur.length;
+    if (cur.length){
+      var got = cur.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
+      $('ex-g').innerHTML = cur.map(function(s){ var on = SHP.owned(s.t, s.i); return '<div class="ex__i' + (on ? '' : ' is-no') + '"><img src="' + s.img + '" alt="">' + (on ? s.name : '？？？') + '</div>'; }).join('');
+      $('ex-n').textContent = got >= cur.length ? 'ぜんぶ集めたよ！コンプリート✨' : 'ガチャでだけ出会えるよ（あと ' + (cur.length - got) + ' つ）';
+    }
     if (!busy) $('msg').textContent = n < 1 ? 'チケットがないよ。あしたまた1枚もらえるよ。ゲームでもふやせるよ！' : '';
   }
 
