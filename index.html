@@ -498,6 +498,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   .quick a:hover, .quick a:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(224,116,150,.45); background: var(--white); }
   .quick a::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(255,255,255,.9); border-radius: 12px; pointer-events: none; }
   .quick a::after { content: "♡"; position: absolute; top: 7px; right: 10px; font-size: 12px; line-height: 1; color: var(--rose); opacity: .5; pointer-events: none; }
+  .quick a.quick__game { white-space: nowrap; overflow-wrap: normal; font-size: clamp(10.5px, 3vw, 12.5px); letter-spacing: -.02em; padding-inline: 4px; }
   .quick a.quick__omikuji::after { color: #916DB0; }
   .quick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .quick a { grid-column: span 2; }
@@ -1770,7 +1771,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       <a href="#message"><span class="quick__i"><svg><use href="#mail"/></svg></span>メッセージ</a>
       <a href="songs.html"><span class="quick__i"><svg><use href="#note2"/></svg></span>歌えるリスト</a>
       <a href="#present"><span class="quick__i"><svg><use href="#gift"/></svg></span>プレゼント</a>
-      <a href="game.html"><span class="quick__i"><svg><use href="#cake"/></svg></span>スイーツキャッチ</a>
+      <a class="quick__game" href="game.html"><span class="quick__i"><svg><use href="#cake"/></svg></span>スイーツキャッチ</a>
       <span class="quick__soon" aria-hidden="true"><b>𝐜𝐨𝐦𝐢𝐧𝐠 𝐬𝐨𝐨𝐧…</b></span>
       <a class="quick__clap" href="#clap"><span class="quick__i"><svg><use href="#heart"/></svg></span>拍手　みんなでスイーツを作ろう！</a>
       <a class="quick__omikuji" href="#omikuji"><span class="quick__i"><svg><use href="#omi"/></svg></span>しぃおみくじ</a>
@@ -1829,7 +1830,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
           <a href="#message"><span class="quick__i"><svg><use href="#mail"/></svg></span>メッセージ</a>
           <a href="songs.html"><span class="quick__i"><svg><use href="#note2"/></svg></span>歌えるリスト</a>
           <a href="#present"><span class="quick__i"><svg><use href="#gift"/></svg></span>プレゼント</a>
-          <a href="game.html"><span class="quick__i"><svg><use href="#cake"/></svg></span>スイーツキャッチ</a>
+          <a class="quick__game" href="game.html"><span class="quick__i"><svg><use href="#cake"/></svg></span>スイーツキャッチ</a>
           <span class="quick__soon" aria-hidden="true"><b>𝐜𝐨𝐦𝐢𝐧𝐠 𝐬𝐨𝐨𝐧…</b></span>
           <a class="quick__clap" href="#clap"><span class="quick__i"><svg><use href="#heart"/></svg></span>拍手　みんなでスイーツを作ろう！</a>
           <a class="quick__omikuji" href="#omikuji"><span class="quick__i"><svg><use href="#omi"/></svg></span>しぃおみくじ</a>
