@@ -60,6 +60,7 @@
   @keyframes newpop { from { transform: scale(0); } }
   .cap.is-open .cap__a { transform: translate(-30px,-60px) rotate(-40deg); opacity: 0; }
   .cap.is-open .cap__b { transform: translate(30px,60px) rotate(35deg); opacity: 0; }
+  .cap--rainbow { animation: rb 2.4s linear infinite; } @keyframes rb { to { filter: hue-rotate(360deg) drop-shadow(0 0 14px rgba(255,214,107,.95)); } }
   .cap--lux { --c1: #FFE9A1; --c2: #F2B93B; filter: drop-shadow(0 0 10px rgba(255,214,107,.95)); }
   @keyframes drop { 0% { transform: translateY(-6px) scale(.3); opacity: 0; } 25% { transform: translateY(-4px) scale(.55); opacity: 1; } 55% { transform: translateY(30px) scale(1,.92); opacity: 1; } 72% { transform: translateY(10px) scale(1); } 86% { transform: translateY(22px); } 100% { transform: translateY(0); opacity: 1; } }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
@@ -170,8 +171,9 @@
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
   function roll(){
-    var all = SHP.all(), luxAll = all.filter(function(s){ return s.lux; }), norm = all.filter(function(s){ return !s.lux; });
-    var pool = (Math.random() < 0.15 && luxAll.length) ? luxAll : norm;
+    var all = SHP.all(), exAll = all.filter(function(s){ return s.excl; });
+    var luxAll = all.filter(function(s){ return s.lux && !s.excl; }), norm = all.filter(function(s){ return !s.lux && !s.excl; });
+    var pool = (Math.random() < 0.05 && exAll.length) ? exAll : (Math.random() < 0.15 && luxAll.length) ? luxAll : norm;
     var unseen = pool.filter(function(s){ return !SHP.owned(s.t, s.i); });
     if (unseen.length && Math.random() < 0.75) pool = unseen;
     return pool[Math.floor(Math.random() * pool.length)];
@@ -245,7 +247,7 @@
     m.classList.add('is-spin');
     setTimeout(function(){
       m.classList.remove('is-spin');
-      cap.className = 'cap cap--' + (pick.lux ? 'orange cap--lux' : ['red','green','pink','blue','purple'][Math.floor(Math.random()*5)]); cap.hidden = false; void cap.offsetWidth; cap.classList.add('is-drop'); sfxDrop();
+      cap.className = 'cap cap--' + (pick.excl ? 'orange cap--lux cap--rainbow' : pick.lux ? 'orange cap--lux' : ['red','green','pink','blue','purple'][Math.floor(Math.random()*5)]); cap.hidden = false; void cap.offsetWidth; cap.classList.add('is-drop'); sfxDrop();
       setTimeout(function(){
         cap.classList.remove('is-drop'); cap.classList.add('is-wait'); $('dim').classList.add('is-on');
         $('tap').textContent = pick.lux ? '✨ なんだかキラキラしてる…！タップしてね ✨' : 'カプセルをタップしてね！'; $('tap').classList.add('is-on');
@@ -266,7 +268,7 @@
     setTimeout(function(){
       $('res-in').className = 'res__in' + (lux ? ' is-lux' : '');
       var rar = $('res-rar'); rar.className = 'res__rar' + (lux ? ' shine' : '');
-      rar.textContent = lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ');
+      rar.textContent = s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ');
       var im = $('res-img'); im.src = s.img; im.alt = s.name; im.style.height = lux ? '150px' : '120px'; im.className = 'res__img'; void im.offsetWidth; im.className = 'res__img pop';
       $('res-new').hidden = !isNew; $('res-dup').hidden = isNew;
       $('res-nm').textContent = s.name; $('res-th').textContent = '';

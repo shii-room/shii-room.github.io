@@ -22,6 +22,9 @@
     for (i = 0; i < SW.LN.length; i++) out.push({ t: 'l', i: i + 1, name: SW.LN[i], img: 'img/lux-' + (i + 1) + '.webp', lux: true, tip: SW.LT[i] || '' });
     for (j = 0; j < SW.THEMES.length; j++){ var th = SW.THEMES[j]; if (th.ym > ym) continue;
       for (i = 0; i < th.items.length; i++) out.push({ t: 't' + th.ym, i: i + 1, name: th.items[i][0], img: 'img/' + th.items[i][1], lux: false, theme: th.name, tip: th.items[i][2] || '' }); }
+    var EX = SW.EXCL || [];
+    for (j = 0; j < EX.length; j++){ var ex = EX[j]; if (ex.ym > ym) continue;
+      for (i = 0; i < ex.items.length; i++) out.push({ t: 'x' + ex.ym, i: i + 1, name: ex.items[i][0], img: 'img/' + ex.items[i][1], lux: true, excl: true, theme: 'ガチャ限定', tip: ex.items[i][2] || '' }); }
     return out;
   }
   function ownedList(){ return all().filter(function(s){ return owned(s.t, s.i); }); }
