@@ -2727,6 +2727,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   if(location.hash==='#message') openAcc(true);
 })();
 </script>
+<script src="sweets-data.js"></script>
 <script>
 (function(){
   // ---- 拍手カウンター：しぃをタップ → ぱちぱち。押した数をまとめて送り、みんなの合計を表示する ----
@@ -2788,41 +2789,8 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   // 豪華ケーキ：今月のケーキが10個たまったら、10個を豪華ケーキ1個に交換できる（飾りかえ。この端末だけ・月がかわるとリセット。数字は減らない）
   var LUXK='shii_clap_lux', LUXN=12, lux=0;
   function loadLux(){ try{ var v=JSON.parse(localStorage.getItem(LUXK)||'null'); lux=(v&&v.ym===ym)?Math.max(0,Math.floor(+v.n||0)):0; }catch(e){ lux=0; } }
-  var NN=['ショートケーキ','ストロベリームース','スポンジケーキ','ミルクレープ','ティラミス','ガトーショコラ','ベリームース','抹茶ケーキ','オペラ'];
-  var LN=['2段ホールケーキ','クリスマスケーキ','ブッシュドノエル','チェリーロール','ラズベリーカップケーキ','ベリーソースのパンケーキ','クルミ入りブラウニー','パウンドケーキ','ラズベリーと抹茶のカップケーキ','ブルーベリーマフィン','フルーツのタルト','グラスデザート'];
-  // 月がわりテーマ：ym の月だけ、ふつうのケーキの代わりにテーマのスイーツが並ぶ（図鑑には残る）
-  var THEMES=[  // {ym, name, emoji, items:[[名前, 画像, 豆知識],...]}。その月は、ふつうのケーキの代わりにこのスイーツが並ぶ
-    {ym:'2026-12',name:'クリスマス',emoji:'🎄',items:[
-      ['クッキーいろいろ','th-2026-12-1.webp','クッキーの語源は、オランダ語の「koekje（小さなケーキ）」だといわれているよ。クリスマスには、型抜きクッキーを家族で焼く国も多いんだ。'],
-      ['ストロベリードーナッツ','th-2026-12-2.webp','ドーナツの真ん中に穴があるのは、生地の中まで均一に火を通すためという説が有名だよ。'],
-      ['プリンアラモード','th-2026-12-3.webp','「アラモード」はフランス語で「流行の」という意味。横浜のホテルで、戦後まもない頃に生まれたといわれているよ。'],
-      ['チョコレートいろいろ','th-2026-12-4.webp','丸いトリュフチョコの名前は、高級食材のキノコ「トリュフ」に形が似ていることから付いたんだよ。'],
-      ['オランジェット','th-2026-12-5.webp','オレンジの皮を砂糖漬けにして、チョコをかけたフランス生まれのお菓子。ほろ苦さと甘酸っぱさが相性ばつぐんだよ。'],
-      ['マンディアン','th-2026-12-6.webp','ナッツやドライフルーツをチョコにのせたお菓子。もとは修道会の服の色にちなんで、4種類の具をのせたといわれているよ。']
-    ]}
-  ];
+  var NN=SW.NN, LN=SW.LN, THEMES=SW.THEMES, NT=SW.NT, LT=SW.LT;  // スイーツのデータは sweets-data.js（ガチャ・神経衰弱と共通）
   function themeOf(m){ for(var j=0;j<THEMES.length;j++) if(THEMES[j].ym===m) return THEMES[j]; return null; }
-  var NT=['日本のショートケーキは、スポンジ・生クリーム・いちごが定番。本場アメリカのショートケーキはビスケット生地が基本で、いまの形は日本で育ったスタイルなんだよ。',
-'ムース(mousse)はフランス語で「泡」のこと。泡立てた生クリームやメレンゲを混ぜて、ふわふわ・とろける口どけにしているよ。',
-'名前の「スポンジ」は海綿のこと。卵をしっかり泡立てて、そのたくさんの小さな気泡でふくらませるから、あの穴だらけのふんわり生地になるんだ。',
-'「ミルクレープ」はフランス語の「千(ミル)」＋「クレープ」で、千枚のクレープという意味。薄く焼いたクレープを何十枚も重ねているよ。',
-'ティラミスはイタリア語で「私を引っぱり上げて」、つまり「元気にして」という意味。エスプレッソとマスカルポーネチーズが入っているよ。',
-'ガトー・ショコラはフランス語で「チョコレートのお菓子」。小麦粉が少なめで、しっとり濃厚な口あたりが特徴だよ。',
-'植物学では、いちごやラズベリーは実はベリー(液果)じゃなくて、バナナやトマト、ぶどうのほうが本当のベリーなんだって。ふしぎだね。',
-'抹茶は、日よけをして育てた茶葉(てん茶)を粉にしたもの。お茶の葉をまるごと食べるから、お茶の香りがしっかり楽しめるよ。',
-'オペラは、チョコレートとコーヒー味のクリームを重ねたフランスのケーキ。パリのオペラ座にちなんで名づけられたという説があるよ。'];
-  var LT=['ホール(whole)は「まるごと」という意味。切り分ける前の、丸い1台ぶんのケーキのことを「ホールケーキ」と呼ぶよ。',
-'日本のクリスマスケーキは、白いクリームにいちごをのせた形が定番。洋菓子店がクリスマスに売り出して広まり、戦後に定着したといわれているよ。',
-'ブッシュ・ド・ノエルは、フランス語で「クリスマスの薪(まき)」。昔、クリスマスに大きな薪を暖炉で燃やした風習から、丸太の形になったんだって。',
-'さくらんぼの収穫量は、山形県が日本一。全国のさくらんぼの、およそ7割が山形県でとれているよ。',
-'カップケーキの名前は、小さなカップで焼くから、または材料をカップで量って作ったから、という説があるよ。',
-'パンケーキがふくらむのは、ベーキングパウダーなどが生地の中で炭酸ガスを出すから。そのガスの小さな泡で、ふっくら焼けるんだ。',
-'ブラウニーは、19世紀末のアメリカで生まれたといわれるよ。ふくらし粉を入れ忘れて、しっとり重たい生地になったのが始まり、という逸話もあるんだ。',
-'パウンドケーキは、小麦粉・バター・砂糖・卵をそれぞれ1ポンド(pound)ずつ使って作ったのが名前の由来。材料の量が覚えやすいね。',
-'赤とみどりは色の輪で向かい合う「反対色(補色)」。いっしょに並べると、おたがいを引き立てて、あざやかに見えるんだよ。',
-'マフィンは甘さ控えめで朝ごはん向き。カップケーキは、クリームなどでデコレーションするおやつ向き、というのが一般的な違いだよ。',
-'タルトは、焼いた台(タルト生地)の上にフルーツやクリームをのせたお菓子。台がさくっとかたいのが特徴で、パイとは生地の作り方がちがうんだ。',
-'「パフェ(parfait)」はフランス語で「完全な」という意味。グラスの中に、アイスやクリーム、フルーツを何層にも重ねているよ。'];
   var ZK=(function(){ var z={n:[],l:[],d:{}}; try{ var v=JSON.parse(localStorage.getItem('shii_zukan')||'null'); if(v&&typeof v==='object'){ for(var k in v) if(Array.isArray(v[k])) z[k]=v[k]; if(v.d&&typeof v.d==='object') z.d=v.d; } }catch(e){} return z; })();
   function zkGet(t,i){ return !!ZK[t]&&ZK[t].indexOf(i)>=0; }
   function zkTotal(){ var c=ZK.n.length+ZK.l.length,all=NN.length+LN.length,j; for(j=0;j<THEMES.length;j++){ if(THEMES[j].ym>(ym||THEMES[j].ym)) continue; all+=THEMES[j].items.length; c+=(ZK['t'+THEMES[j].ym]||[]).length; } return [c,all]; }
@@ -3847,6 +3815,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if(xp&&typeof xp.xp==='number'){ o.x={p:int(xp.xp,1e7),g:xp.got&&typeof xp.got==='object'?xp.got:{}}; }
     if(st&&Array.isArray(st.d)){ o.s={m:st.m||'',d:st.d.filter(function(d){return DATE.test(d);}).map(c6),t:int(st.total,1e6),l:st.last||'',r:!!st.reward}; }
     if(zk&&typeof zk==='object'){ var z={}, d={}; for(k in zk) if(Array.isArray(zk[k])) z[k]=zk[k]; if(zk.d) for(k in zk.d) d[k]=c6(zk.d[k]); o.z=z; o.zd=d; }
+    // ガチャチケットとミニゲームのベスト
+    var gc=rd('shii_gacha'); if(gc&&typeof gc.t==='number'){ var gr={}, rk; if(gc.r&&typeof gc.r==='object') for(rk in gc.r) if(/^[a-z0-9_]{1,12}$/.test(rk)&&DATE.test(String(gc.r[rk]))) gr[rk]=c6(gc.r[rk]);
+      o.g={t:int(gc.t,9999),f:DATE.test(String(gc.free))?c6(gc.free):'',d:DATE.test(String(gc.gd))?c6(gc.gd):'',n:int(gc.gn,99),r:gr}; }
+    var bg=int(LS.getItem('shii_game_best'),1e6), bt=int(LS.getItem('shii_tower_best'),9999), bm=rd('shii_memory_best'), bmo={};
+    ['easy','mid','hard'].forEach(function(q){ if(bm&&bm[q]&&int(bm[q].m,999)) bmo[q]={m:int(bm[q].m,999),s:int(bm[q].s,99999)}; });
+    if(bg||bt||Object.keys(bmo).length) o.b={g:bg,t:bt,m:bmo};
     if(cs) o.c=cs;
     if(cl&&YM.test(String(cl.ym))) o.cl={y:cl.ym,n:int(cl.n,999)};
     var b=btoa(JSON.stringify(o)); return 'SHII2.'+b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -3873,6 +3847,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
           for(i=0;i<o.z[k].length;i++){ v=o.z[k][i]; if(typeof v==='number'&&v>=1&&v<=99&&v%1===0&&Z[k].indexOf(v)<0) Z[k].push(v); } }
         if(o.zd&&typeof o.zd==='object') for(k in o.zd){ if(!ZDK.test(k)||!/^\d{6}$/.test(String(o.zd[k]))) continue; var f=u6(String(o.zd[k])); if(!Z.d[k]||f<Z.d[k]) Z.d[k]=f; }
         wr('shii_zukan',Z); }
+      if(o.g&&typeof o.g==='object'){ var G=rd('shii_gacha')||{t:0,free:'',gd:'',gn:0,r:{}}; if(typeof G.t!=='number') G.t=0; if(!G.r||typeof G.r!=='object') G.r={};
+        G.t=Math.max(Math.floor(G.t),int(o.g.t,9999));
+        var of=/^\d{6}$/.test(String(o.g.f))?u6(String(o.g.f)):'', od=/^\d{6}$/.test(String(o.g.d))?u6(String(o.g.d)):'';
+        if(of>(G.free||'')) G.free=of;
+        if(od>(G.gd||'')){ G.gd=od; G.gn=int(o.g.n,99); } else if(od&&od===G.gd) G.gn=Math.max(int(G.gn,99),int(o.g.n,99));
+        if(o.g.r&&typeof o.g.r==='object') for(k in o.g.r){ if(!/^[a-z0-9_]{1,12}$/.test(k)||!/^\d{6}$/.test(String(o.g.r[k]))) continue; var rv=u6(String(o.g.r[k])); if(rv>(G.r[k]||'')) G.r[k]=rv; }
+        wr('shii_gacha',G); }
+      if(o.b&&typeof o.b==='object'){
+        var bg2=int(o.b.g,1e6); if(bg2>int(LS.getItem('shii_game_best'),1e6)) wr('shii_game_best',String(bg2));
+        var bt2=int(o.b.t,9999); if(bt2>int(LS.getItem('shii_tower_best'),9999)) wr('shii_tower_best',String(bt2));
+        if(o.b.m&&typeof o.b.m==='object'){ var BM=rd('shii_memory_best')||{}; ['easy','mid','hard'].forEach(function(q){ var c2=o.b.m[q]; if(!c2||!int(c2.m,999)) return; var m2=int(c2.m,999), s2=int(c2.s,99999), cu=BM[q]; if(!cu||m2<cu.m||(m2===cu.m&&s2<cu.s)) BM[q]={m:m2,s:s2}; }); wr('shii_memory_best',BM); } }
       if(o.c) wr('shii_clap_sent',String(Math.max(int(LS.getItem('shii_clap_sent'),1e9),int(o.c,1e9))));
       if(o.cl&&YM.test(String(o.cl.y))){ var cur=rd('shii_clap_lux')||{ym:'',n:0}, n2=int(o.cl.n,999);
         if(String(o.cl.y)>String(cur.ym)||(o.cl.y===cur.ym&&n2>(+cur.n||0))) wr('shii_clap_lux',{ym:o.cl.y,n:n2}); }
