@@ -238,9 +238,21 @@
   #spin10 { color:#7A4310; background:linear-gradient(145deg,#FFF3C4,#FFD36B 60%,#F5B53A); border:2px solid #fff; box-shadow:0 4px 0 #D98A1F, 0 0 14px rgba(255,200,80,.7); }
   #spin10:active { box-shadow:0 1px 0 #D98A1F; }
   @media (prefers-reduced-motion: reduce) { .fx, .hero12::before { display:none; } .led__in, #spin { animation:none; } }
+
+  /* ---- ガチャ選択画面 ---- */
+  body.sel .gv { display:none !important; } body:not(.sel) .sel { display:none; }
+  .sel { width:100%; display:grid; gap:12px; } .sel__h { margin:0; text-align:center; font-size:14px; font-weight:800; color:var(--ink-sub); }
+  .sel__b { position:relative; display:grid; gap:2px; width:100%; padding:16px 12px 14px; border:2.5px solid #fff; border-radius:20px; text-align:center; font:inherit; color:#fff; overflow:hidden; cursor:pointer; }
+  .sel__b:active { transform:translateY(3px); }
+  .sel__b b { font-size:21px; letter-spacing:.05em; text-shadow:0 2px 0 rgba(0,0,0,.22); } .sel__b small { font-size:12px; font-weight:700; } .sel__b em { font-style:normal; font-size:12px; font-weight:700; opacity:.95; }
+  .sel__tag { justify-self:center; font-family:var(--en); font-size:11px; letter-spacing:.3em; opacity:.95; } .sel__b u { text-decoration:none; justify-self:center; margin-top:4px; padding:1px 12px; border-radius:99px; background:#fff; color:#D13A74; font-size:12px; font-weight:800; }
+  .sel__b--pk { padding-block:22px 18px; background:linear-gradient(135deg,#F2709C,#E0467F 45%,#F59A3B); box-shadow:0 4px 0 #C23C6D, 0 0 0 3px #FFD76A, 0 0 18px rgba(255,200,80,.75); }
+  .sel__b--pk::before { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0)); transform:skewX(-18deg); animation:hshine 3.4s ease-in-out infinite; }
+  .sel__b--all { background:linear-gradient(135deg,#6FB8E8,#7A8FE0 55%,#9A7AD8); box-shadow:0 4px 0 #4B5FB0; }
+  .hero12--all { background:linear-gradient(135deg,#6FB8E8,#7A8FE0 55%,#9A7AD8); box-shadow:0 4px 0 #4B5FB0, 0 0 0 3px #CFE6FF, 0 0 18px rgba(130,160,255,.7); }
 </style>
 </head>
-<body>
+<body class="sel">
 <div class="bar">
   <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
   <span class="bar__r"><a class="bar__home" href="games.html">← しぃゲームズ</a><a class="bar__home" href="./">HP ↗</a></span>
@@ -251,28 +263,34 @@
 <div class="dim" id="dim"></div><div class="flash" id="flash"></div>
 <main class="page">
   <div class="ttl"><p class="ttl__en">SWEETS GACHA</p><h1 class="ttl__ja">スイーツガチャ</h1></div>
-  <div class="hero12" id="hero" hidden><p class="hero12__s">MONTHLY LIMITED</p><p class="hero12__t" id="hero-t"></p><p class="hero12__d" id="hero-d"></p></div>
-  <div class="led" id="led" aria-label="お知らせ"><span class="led__win"><span class="led__in" id="led-in"></span></span></div>
-  <p class="lead">あたったスイーツは<b>スイーツ図鑑</b>に仲間入り！<br>きらきらカプセルは <b>レア</b> だよ✨</p>
-  <button class="btn btn--sub rt__open" id="rt-open" type="button">📊 提供割合を見る</button>
-  <p class="lead" style="font-size:12px">📅 毎月、<b>見守り隊の拍手</b>で月ごとにちがうスイーツが手に入るよ。<br>このガチャでは、<b>過去の月のスイーツ</b>も手に入るかも！</p>
+  <button class="btn btn--sub gv" id="back" type="button" style="min-width:0;padding:6px 16px;font-size:12px;align-self:flex-start">← ガチャ選択にもどる</button>
+  <div class="hero12 gv" id="hero" hidden><p class="hero12__s" id="hero-s">MONTHLY LIMITED</p><p class="hero12__t" id="hero-t"></p><p class="hero12__d" id="hero-d"></p></div>
+  <div class="led gv" id="led" aria-label="お知らせ"><span class="led__win"><span class="led__in" id="led-in"></span></span></div>
+  <p class="lead gv">あたったスイーツは<b>スイーツ図鑑</b>に仲間入り！<br>きらきらカプセルは <b>レア</b> だよ✨</p>
+  <button class="btn btn--sub rt__open gv" id="rt-open" type="button">📊 提供割合を見る</button>
+  <p class="lead gv" style="font-size:12px;text-wrap:balance">📅 毎月、<b>見守り隊の拍手</b>で月ごとにちがうスイーツが手に入るよ。<br>このガチャでは、<b>過去の月のスイーツ</b>も手に入るかも！</p>
+  <section class="sel" id="sel">
+    <p class="sel__h">どのガチャをまわす？</p>
+    <button class="sel__b sel__b--pk" id="sel-pk" type="button"><span class="sel__tag">PICK UP</span><b id="sel-pk-t">12月ピックアップガチャ</b><small id="sel-pk-d"></small><em>その月だけのガチャ限定スイーツが出る！</em><u id="sel-pk-s"></u></button>
+    <button class="sel__b sel__b--all" id="sel-all" type="button"><span class="sel__tag">ALL SEASON</span><b>オールシーズンガチャ</b><small>これまでの月のスイーツが出る</small><em>図鑑をうめたい人におすすめ！</em></button>
+  </section>
   <span class="chip">🎟 チケット <b id="tk">0</b> 枚</span>
-  <p class="msg" id="msg"></p>
+  <p class="msg gv" id="msg"></p>
 
-  <div class="machine" id="machine">
+  <div class="machine gv" id="machine">
     <img class="mc" src="img/gacha-machine.webp" alt="ガチャマシン" width="520" height="891">
     <button class="cap" id="cap" type="button" hidden aria-label="カプセルをひらく"><span class="cap__a"></span><span class="cap__b"></span></button>
   </div>
-  <p class="tap" id="tap"></p>
+  <p class="tap gv" id="tap"></p>
 
-  <button class="btn" id="spin" type="button">ガチャをまわす（🎟 1枚）</button>
-  <button class="btn btn--sub" id="spin10" type="button">🎰 10連ガチャ（🎟 10枚）</button>
+  <button class="btn gv" id="spin" type="button">ガチャをまわす（🎟 1枚）</button>
+  <button class="btn btn--sub gv" id="spin10" type="button">🎰 10連ガチャ（🎟 10枚）</button>
 
-  <div class="card ex" id="ex" hidden>
+  <div class="card ex gv" id="ex" hidden>
     <h2>🌈 今月のガチャ限定 <small class="ex__p" id="ex-p"></small></h2>
     <div class="ex__g" id="ex-g"></div>
     <p class="ex__n" id="ex-n"></p>
-    <p class="ex__s">毎月、その月にしか出ないスイーツが登場するよ！出る確率は合わせて <b>5%</b>（この中のどれかが出るよ）。月がかわると出なくなって、来年のその月にまた会えるよ。<br>クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。</p>
+    <p class="ex__s">毎月、その月にしか出ないスイーツが登場するよ！出る確率は合わせて <b id="ex-pr">8%</b>（この中のどれかが出るよ）。月がかわると出なくなって、来年のその月にまた会えるよ。<br>クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。</p>
     <p class="ex__s">✨ 月限定スイーツを持っていると、スイーツキャッチのてんが少しふえるよ！</p>
   </div>
 
@@ -391,10 +409,10 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
       e.className = 'ws' + (n >= mx ? ' is-done' : n > 0 ? ' is-ok' : ''); e.textContent = n >= mx ? '✅ 今日はゲット済み' : n > 0 ? '今日 ' + n + '/' + mx + '（まだもらえる）' : '今日はまだもらえるよ'; });
     var gv = SHP.gauge(); $('gg-b').style.width = (gv.g / SHP.GMAX * 100) + '%'; $('gg-g').textContent = gv.g; $('gg-m').textContent = SHP.GMAX; $('gg-c').textContent = gv.c; $('gg-ex').disabled = gv.c < 1;
     var ym = SHP.ymNow(), cur = all.filter(function(s){ return s.excl && (s.t === 'x' + ym || s.season); });
-    $('ex').hidden = !cur.length;
+    $('ex').hidden = !cur.length || mode !== 'pk';
     (function(){ var y = +ym.slice(0, 4), mo = +ym.slice(5, 7), td = SHP.today(), st = td.slice(0, 7) === ym ? 1 : (+td.slice(5, 7) + '/' + (+td.slice(8, 10))), en = mo + '/' + new Date(y, mo, 0).getDate();
       $('ex-p').textContent = '(' + (st === 1 ? mo + '/1' : st) + '～' + en + ')'; })();
-    heroDraw(ym, cur.length, $('ex-p').textContent);
+    heroDraw(ym, mode === 'all' ? 0 : cur.length, $('ex-p').textContent); selDraw(ym, cur.length);
     if (cur.length){
       var got = cur.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
       $('ex-g').innerHTML = cur.map(function(s){ var on = SHP.owned(s.t, s.i); return '<div class="ex__i' + (on ? '' : ' is-no') + '"><img src="' + s.img + '" alt=""><span class="nmf">' + (on ? s.name : '？？？') + '</span></div>'; }).join(''); fitNames($('ex-g'));
@@ -413,12 +431,14 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   var FRI = ['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎁'];
 
   // ---------- 限定バナー・電光掲示板・季節のふりもの ----------
-  function fxDraw(mo){ var FXS = { 1: ['🎍','✨'], 2: ['🍫','💝'], 3: ['🌸','🎎'], 4: ['🌸','🌷'], 5: ['🎏','🌿'], 6: ['💧','☔'], 7: ['🎋','✨'], 8: ['🍉','🌻'], 9: ['🎑','🍂'], 10: ['🎃','🦇'], 11: ['🍁','🍂'], 12: ['❄️','✨'] }, f = $('fx'); if (!f || f.childNodes.length) return; var sy = FXS[mo] || ['✨'], h = ''; for (var i = 0; i < 16; i++){ h += '<i style="left:' + Math.round(Math.random() * 96) + '%;font-size:' + (10 + Math.round(Math.random() * 12)) + 'px;animation-duration:' + (9 + Math.round(Math.random() * 9)) + 's;animation-delay:-' + Math.round(Math.random() * 14) + 's;--dx:' + (Math.round(Math.random() * 60) - 30) + 'px;--rot:' + (Math.round(Math.random() * 360) - 180) + 'deg">' + sy[i % sy.length] + '</i>'; } f.innerHTML = h; }
+  function fxDraw(mo){ var FXS = { 1: ['🎍','✨'], 2: ['🍫','💝'], 3: ['🌸','🎎'], 4: ['🌸','🌷'], 5: ['🎏','🌿'], 6: ['💧','☔'], 7: ['🎋','✨'], 8: ['🍉','🌻'], 9: ['🎑','🍂'], 10: ['🎃','🦇'], 11: ['🍁','🍂'], 12: ['❄️','✨'] }, f = $('fx'); if (!f || f.getAttribute('data-m') === String(mo)) return; f.setAttribute('data-m', mo); var sy = FXS[mo] || ['✨','🍰','⭐'], h = ''; for (var i = 0; i < 16; i++){ h += '<i style="left:' + Math.round(Math.random() * 96) + '%;font-size:' + (10 + Math.round(Math.random() * 12)) + 'px;animation-duration:' + (9 + Math.round(Math.random() * 9)) + 's;animation-delay:-' + Math.round(Math.random() * 14) + 's;--dx:' + (Math.round(Math.random() * 60) - 30) + 'px;--rot:' + (Math.round(Math.random() * 360) - 180) + 'deg">' + sy[i % sy.length] + '</i>'; } f.innerHTML = h; }
   function heroDraw(ym, n, period){
     var FRI = ['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎁'], mo = +ym.slice(5, 7), y = +ym.slice(0, 4), td = SHP.today(), tu = Date.UTC(+td.slice(0, 4), +td.slice(5, 7) - 1, +td.slice(8, 10)), eu = Date.UTC(y, mo, 0), left = Math.round((eu - tu) / 86400000) + 1;
-    fxDraw(mo);
-    var msgs = [];
-    if (n){ var hd = $('hero'); hd.hidden = false; $('hero-t').textContent = (FRI[mo] || '🍰') + ' ' + mo + '月 限定ガチャ ' + (FRI[mo] || '🍰'); $('hero-d').innerHTML = period + (left > 1 ? '　あと<b>' + left + '日</b>' : '　<b>ラスト1日！</b>');
+    fxDraw(mode === 'all' ? 0 : mo);
+    var msgs = [], hd = $('hero'); hd.className = 'hero12 gv' + (mode === 'all' ? ' hero12--all' : '');
+    $('hero-s').textContent = mode === 'all' ? 'ALL SEASON' : 'MONTHLY LIMITED';
+    if (mode === 'all'){ hd.hidden = false; $('hero-t').textContent = '🌈 オールシーズンガチャ 🌈'; $('hero-d').textContent = 'これまでの月のスイーツが出るよ'; msgs.push('🌈 オールシーズンガチャ！ これまでの月のスイーツが出るよ'); }
+    if (n){ hd.hidden = false; $('hero-t').textContent = (FRI[mo] || '🍰') + ' ' + mo + '月 限定ガチャ ' + (FRI[mo] || '🍰'); $('hero-d').innerHTML = period + (left > 1 ? '　あと<b>' + left + '日</b>' : '　<b>ラスト1日！</b>');
       msgs.push((FRI[mo] || '🍰') + ' ' + mo + '月の限定ガチャ 開催中！' + period); msgs.push('🌈 ガチャ限定は ' + n + '種類！ 毎月、その月にしか出ないよ'); }
     msgs.push('🎟 チケットは毎日1枚！ ゲームで遊ぶともっともらえるよ'); msgs.push('✨ 月限定スイーツを持っていると、スイーツキャッチのてんがアップ！'); msgs.push('📖 ダブりが' + SHP.GMAX + 'たまると、スイーツ交換券がもらえるよ'); msgs.push('🍰 あつめたスイーツは、スイーツ図鑑でみられるよ');
     var one = msgs.map(function(t){ return '<span>' + t + '</span>'; }).join(''); $('led-in').innerHTML = one + one;
@@ -427,9 +447,9 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   function frSet(el, m){ var e = m === 'L' ? '✨' : m === 'N' ? '🍰' : (FRI[+m] || '🍰'); [].forEach.call(el.querySelectorAll('.fr b'), function(b){ b.textContent = e; }); }
   function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
   function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
-  var P_EX = 0.05, P_LUX = 0.15, P_UNSEEN = 0.75;  // 提供割合（排出率表もここを参照）
+  var P_EX = 0.08, P_LUX = 0.15, P_UNSEEN = 0.75, mode = null;  // mode: 'pk'=ピックアップ / 'all'=オールシーズン  // 提供割合（排出率表もここを参照）
   function roll(){
-    var all = SHP.all(), exAll = all.filter(function(s){ return s.excl; });
+    var all = SHP.all(), exAll = mode === 'all' ? [] : all.filter(function(s){ return s.excl; });
     var luxAll = all.filter(function(s){ return s.lux && !s.excl; }), norm = all.filter(function(s){ return !s.lux && !s.excl; });
     var pool = (Math.random() < P_EX && exAll.length) ? exAll : (Math.random() < P_LUX && luxAll.length) ? luxAll : norm;
     var unseen = pool.filter(function(s){ return !SHP.owned(s.t, s.i); });
@@ -628,11 +648,20 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   $('ten-x').addEventListener('click', function(){ $('ten').hidden = true; busy = false; refresh(); });
   $('ten').addEventListener('click', function(e){ if (e.target.id === 'ten' && !$('ten-end').hidden){ $('ten').hidden = true; busy = false; refresh(); } });
   $('ten-again').addEventListener('click', function(){ $('ten').hidden = true; busy = false; refresh(); setTimeout(ten, 120); });
+  function selDraw(ym, n){
+    var mo = +ym.slice(5, 7); $('sel-pk').hidden = !n; if (!n) return;
+    $('sel-pk-t').textContent = mo + '月ピックアップガチャ'; $('sel-pk-d').textContent = $('ex-p').textContent + '　ガチャ限定 ' + n + '種が登場中';
+    var td = SHP.today(), left = Math.round((Date.UTC(+ym.slice(0, 4), mo, 0) - Date.UTC(+td.slice(0, 4), +td.slice(5, 7) - 1, +td.slice(8, 10))) / 86400000) + 1; $('sel-pk-s').textContent = left > 1 ? 'あと' + left + '日' : 'ラスト1日！';
+  }
+  function setMode(m){ mode = m; document.body.classList.toggle('sel', !m); $('ex-pr').textContent = Math.round(P_EX * 100) + '%'; refresh(); window.scrollTo(0, 0); }
+  $('sel-pk').addEventListener('click', function(){ setMode('pk'); });
+  $('sel-all').addEventListener('click', function(){ setMode('all'); });
+  $('back').addEventListener('click', function(){ if (!busy) setMode(null); });
   // ---------- 提供割合（ソシャゲの「提供割合」みたいな表） ----------
   function pct(x){ var v = x * 100; return (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, ''); }
   var rtTab = 'rate';
   function rtDraw(){
-    var all = SHP.all(), ex = all.filter(function(s){ return s.excl; }), lx = all.filter(function(s){ return s.lux && !s.excl; }), nm = all.filter(function(s){ return !s.lux && !s.excl; });
+    var all = SHP.all(), ex = mode === 'all' ? [] : all.filter(function(s){ return s.excl; }), lx = all.filter(function(s){ return s.lux && !s.excl; }), nm = all.filter(function(s){ return !s.lux && !s.excl; });
     var pe = ex.length ? P_EX : 0, pl = (1 - pe) * P_LUX, pn = 1 - pe - pl, th = nm.filter(function(s){ return s.theme; }), yy = SHP.ymNow(), d = { getFullYear: function(){ return +yy.slice(0, 4); }, getMonth: function(){ return +yy.slice(5, 7) - 1; } };
     var have = function(l){ return l.filter(function(s){ return SHP.owned(s.t, s.i); }).length; };
     $('rt-d').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月のラインナップ（全 ' + all.length + ' 種）';
