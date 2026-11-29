@@ -2842,7 +2842,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   var LUXK='shii_clap_lux', LUXN=12, lux=0;
   function loadLux(){ try{ var v=JSON.parse(localStorage.getItem(LUXK)||'null'); lux=(v&&v.ym===ym)?Math.max(0,Math.floor(+v.n||0)):0; }catch(e){ lux=0; } }
   var NN=SW.NN, LN=SW.LN, THEMES=SW.THEMES, NT=SW.NT, LT=SW.LT, EXCL=SW.EXCL||[], EVENTS=SW.EVENTS||[], LUXS=SW.LUXS||{};  // スイーツのデータは sweets-data.js（ガチャ・神経衰弱と共通）
-  function LYM(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2); }
+  function LYM(){ return SW.ym?SW.ym():(function(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2); })(); }
   function themeOf(m){ for(var j=0;j<THEMES.length;j++) if(THEMES[j].ym===m) return THEMES[j]; return null; }
   var ZK=(function(){ var z={n:[],l:[],d:{}}; try{ var v=JSON.parse(localStorage.getItem('shii_zukan')||'null'); if(v&&typeof v==='object'){ for(var k in v) if(Array.isArray(v[k])) z[k]=v[k]; if(v.d&&typeof v.d==='object') z.d=v.d; } }catch(e){} return z; })();
   function zkGet(t,i){ return !!ZK[t]&&ZK[t].indexOf(i)>=0; }
@@ -2928,15 +2928,16 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   // 2026年12月から、拍手でもらえるスイーツの順番は人ごとにランダム（1周するまで同じものは出ない）。11月までは今までどおり順番。
   function seedU(){ var s=parseInt(localStorage.getItem('shii_seed'),10); if(!s){ s=((Math.random()*4294967295)>>>0)||1; try{ localStorage.setItem('shii_seed',String(s)); }catch(e){} } return s; }
   function rng32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  function rndOn(){ return !!ym && (ym>='2026-12' || LYM()>='2026-12'); }   // 2026-11-30 は12月仕様を先行導入
   function pickI(kind,n,idx){
-    if(!n) return 0; if(!ym||ym<'2026-12') return idx%n;
-    var c=Math.floor(idx/n), p=idx%n, key=seedU()+kind+ym+c, h=2166136261, j, a=[], r;
+    if(!n) return 0; if(!rndOn()) return idx%n;
+    var c=Math.floor(idx/n), p=idx%n, key=seedU()+kind+(ym<'2026-12'?'2026-12':ym)+c, h=2166136261, j, a=[], r;
     for(j=0;j<key.length;j++){ h^=key.charCodeAt(j); h=Math.imul(h,16777619); }
     for(j=0;j<n;j++) a.push(j); r=rng32(h);
     for(j=n-1;j>0;j--){ var q=Math.floor(r()*(j+1)), tmp=a[j]; a[j]=a[q]; a[q]=tmp; }
     return a[p];
   }
-  function luxIdx(idx){ if(!ym||ym<'2026-12') return idx%LUXN; var pool=[],k; for(k=1;k<=LUXN;k++) if(!LUXS[k]) pool.push(k-1); return pool[pickI('l',pool.length,idx)]; }   // 12月から：ガチャ限定の豪華(クリスマスケーキ・ブッシュドノエル)は拍手では出ない
+  function luxIdx(idx){ if(!rndOn()) return idx%LUXN; var pool=[],k; for(k=1;k<=LUXN;k++) if(!LUXS[k]) pool.push(k-1); return pool[pickI('l',pool.length,idx)]; }   // 12月から：ガチャ限定の豪華(クリスマスケーキ・ブッシュドノエル)は拍手では出ない
   var SLOTS=[[3,14],[16,28],[3,42],[16,56],[3,70],[16,84]];
   function aroundHTML(k){
     var L=Math.min(lux,Math.floor(k/10)), norm=k-L*10, n=Math.min(L+norm,12), h='', i, isL, src, side, ht, top, x, H=($('clap-around')&&$('clap-around').offsetHeight)||370, cur=[4,4];

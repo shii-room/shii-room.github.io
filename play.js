@@ -3,7 +3,7 @@
   var SW = window.SW, LS = window.localStorage;
   function pad(n){ return ('0' + n).slice(-2); }
   function today(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function ymNow(){ return today().slice(0, 7); }
+  function ymNow(){ return SW.ym ? SW.ym() : today().slice(0, 7); }
   function rd(k){ try { return JSON.parse(LS.getItem(k) || 'null'); } catch (e) { return null; } }
   function wr(k, v){ try { LS.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
@@ -86,5 +86,5 @@
   function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function preload(list, cb){ var n = list.length, done = 0, map = {}; if (!n) return cb(map); list.forEach(function(s){ var im = new Image(); im.onload = im.onerror = function(){ if (++done === n) cb(map); }; im.src = s.img; map[s.img] = im; }); }
 
-  window.SHP = { todayStatus: todayStatus, gauge: gg, gaugeAdd: gaugeAdd, GMAX: GMAX, coupons: coupons, useCoupon: useCoupon, today: today, zk: zk, owned: owned, add: add, all: all, ownedList: ownedList, tickets: tickets, daily: daily, bonusRate: bonusRate, earn: earn, reward: reward, use: use, rd: rd, wr: wr, shuffle: shuffle, preload: preload };
+  window.SHP = { todayStatus: todayStatus, gauge: gg, gaugeAdd: gaugeAdd, GMAX: GMAX, coupons: coupons, useCoupon: useCoupon, today: today, zk: zk, owned: owned, add: add, all: all, ownedList: ownedList, tickets: tickets, ymNow: ymNow, daily: daily, bonusRate: bonusRate, earn: earn, reward: reward, use: use, rd: rd, wr: wr, shuffle: shuffle, preload: preload };
 })();

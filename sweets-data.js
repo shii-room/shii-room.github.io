@@ -66,5 +66,7 @@
   ];
   // 豪華スイーツ枠のうち「毎年その月だけ出るガチャ限定(★4)」にしたもの（番号は LN の1始まり）：クリスマスケーキ・ブッシュドノエル＝12月
   var LUXS={2:12,3:12};
-  window.SW={NN:NN,LN:LN,THEMES:THEMES,NT:NT,LT:LT,EXCL:EXCL,EVENTS:EVENTS,LUXS:LUXS};
+  // スイーツまわりの「いまの月」。2026-11-30 だけ12月仕様を先行導入（12月のガチャ限定・拍手のランダム順を前倒し）
+  function ymNow(){ var d=new Date(), y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), dd=('0'+d.getDate()).slice(-2); return (y+'-'+m+'-'+dd)==='2026-11-30' ? '2026-12' : y+'-'+m; }
+  window.SW={ym:ymNow,NN:NN,LN:LN,THEMES:THEMES,NT:NT,LT:LT,EXCL:EXCL,EVENTS:EVENTS,LUXS:LUXS};
 })();

@@ -356,7 +356,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
       var e = $(a[0]); if (!e) return; var n = a[1], mx = a[2];
       e.className = 'ws' + (n >= mx ? ' is-done' : n > 0 ? ' is-ok' : ''); e.textContent = n >= mx ? '✅ 今日はゲット済み' : n > 0 ? '今日 ' + n + '/' + mx + '（まだもらえる）' : '今日はまだもらえるよ'; });
     var gv = SHP.gauge(); $('gg-b').style.width = (gv.g / SHP.GMAX * 100) + '%'; $('gg-g').textContent = gv.g; $('gg-m').textContent = SHP.GMAX; $('gg-c').textContent = gv.c; $('gg-ex').disabled = gv.c < 1;
-    var ym = SHP.today().slice(0, 7), cur = all.filter(function(s){ return s.excl && (s.t === 'x' + ym || s.season); });
+    var ym = SHP.ymNow(), cur = all.filter(function(s){ return s.excl && (s.t === 'x' + ym || s.season); });
     $('ex').hidden = !cur.length;
     if (cur.length){
       var got = cur.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
@@ -374,7 +374,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); if (!m && s.season) return s.season; return m ? +m[1] : 0; }
   function moHtml(s, big){ var m = moOf(s); return m ? '<span class="mo' + (big ? ' mo--l' : '') + (s.excl ? ' mo--ex' : '') + '" data-m="' + m + '"><b>' + m + '</b><i>月</i></span>' : ''; }
   var FRI = ['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎁'];
-  function curMo(){ return +SHP.today().slice(5, 7); }
+  function curMo(){ return +SHP.ymNow().slice(5, 7); }
   function frSet(el, m){ var e = m === 'L' ? '✨' : m === 'N' ? '🍰' : (FRI[+m] || '🍰'); [].forEach.call(el.querySelectorAll('.fr b'), function(b){ b.textContent = e; }); }
   function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
   function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
@@ -579,7 +579,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   var rtTab = 'rate';
   function rtDraw(){
     var all = SHP.all(), ex = all.filter(function(s){ return s.excl; }), lx = all.filter(function(s){ return s.lux && !s.excl; }), nm = all.filter(function(s){ return !s.lux && !s.excl; });
-    var pe = ex.length ? P_EX : 0, pl = (1 - pe) * P_LUX, pn = 1 - pe - pl, th = nm.filter(function(s){ return s.theme; }), d = new Date();
+    var pe = ex.length ? P_EX : 0, pl = (1 - pe) * P_LUX, pn = 1 - pe - pl, th = nm.filter(function(s){ return s.theme; }), yy = SHP.ymNow(), d = { getFullYear: function(){ return +yy.slice(0, 4); }, getMonth: function(){ return +yy.slice(5, 7) - 1; } };
     var have = function(l){ return l.filter(function(s){ return SHP.owned(s.t, s.i); }).length; };
     $('rt-d').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月のラインナップ（全 ' + all.length + ' 種）';
     var tabs = [['rate', '割合'], ['list', 'ラインナップ'], ['rule', 'ルール']];
