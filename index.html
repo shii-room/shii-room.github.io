@@ -2866,10 +2866,11 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   function loadLux(){ try{ var v=JSON.parse(localStorage.getItem(LUXK)||'null'); lux=(v&&v.ym===ym)?Math.max(0,Math.floor(+v.n||0)):0; }catch(e){ lux=0; } }
   var NN=SW.NN, LN=SW.LN, THEMES=SW.THEMES, NT=SW.NT, LT=SW.LT, EXCL=SW.EXCL||[], EVENTS=SW.EVENTS||[], LUXS=SW.LUXS||{};  // スイーツのデータは sweets-data.js（ガチャ・神経衰弱と共通）
   function LYM(){ return SW.ym?SW.ym():(function(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2); })(); }
+  function ZYM(){ var l=LYM(); return ym&&ym>l?ym:l; }   // 図鑑に載せる月：サーバーの月と端末の月の新しいほう（先行導入の日も12月ぶんを出す）
   function themeOf(m){ for(var j=0;j<THEMES.length;j++) if(THEMES[j].ym===m) return THEMES[j]; return null; }
   var ZK=(function(){ var z={n:[],l:[],d:{}}; try{ var v=JSON.parse(localStorage.getItem('shii_zukan')||'null'); if(v&&typeof v==='object'){ for(var k in v) if(Array.isArray(v[k])) z[k]=v[k]; if(v.d&&typeof v.d==='object') z.d=v.d; } }catch(e){} return z; })();
   function zkGet(t,i){ return !!ZK[t]&&ZK[t].indexOf(i)>=0; }
-  function zkTotal(){ var c=ZK.n.length+ZK.l.length,all=NN.length+LN.length,j; for(j=0;j<THEMES.length;j++){ if(THEMES[j].ym>(ym||LYM())) continue; all+=THEMES[j].items.length; c+=(ZK['t'+THEMES[j].ym]||[]).length; } for(j=0;j<EXCL.length;j++){ if(EXCL[j].ym>(ym||LYM())) continue; all+=EXCL[j].items.length; c+=(ZK['x'+EXCL[j].ym]||[]).length; } for(j=0;j<EVENTS.length;j++){ if(ZK.e&&ZK.e.indexOf(j+1)>=0){ all++; c++; } } return [c,all]; }
+  function zkTotal(){ var c=ZK.n.length+ZK.l.length,all=NN.length+LN.length,j; for(j=0;j<THEMES.length;j++){ if(THEMES[j].ym>ZYM()) continue; all+=THEMES[j].items.length; c+=(ZK['t'+THEMES[j].ym]||[]).length; } for(j=0;j<EXCL.length;j++){ if(EXCL[j].ym>ZYM()) continue; all+=EXCL[j].items.length; c+=(ZK['x'+EXCL[j].ym]||[]).length; } for(j=0;j<EVENTS.length;j++){ if(ZK.e&&ZK.e.indexOf(j+1)>=0){ all++; c++; } } return [c,all]; }
   var SHARE_TAG='#しぃの見守り隊', SHARE_URL='https://shii-room.github.io/#clap', chipT=0;
   function xurl(t){ return 'https://x.com/intent/tweet?text='+encodeURIComponent(t+'\n'+SHARE_TAG)+'&url='+encodeURIComponent(SHARE_URL); }
   function offerShare(t){
@@ -2897,11 +2898,11 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     document.getElementById('zk-n').innerHTML=h('n',NN,'cake-','webp','');
     document.getElementById('zk-l').innerHTML=h('l',LN,'lux-','webp','is-lux');
     var tz=document.getElementById('zk-th'), th='', j, it, o, q, ta=zkTotal();
-    for(j=THEMES.length-1;j>=0;j--){ q=THEMES[j]; if(q.ym>(ym||LYM())) continue; o='';
+    for(j=THEMES.length-1;j>=0;j--){ q=THEMES[j]; if(q.ym>ZYM()) continue; o='';
       for(it=0;it<q.items.length;it++){ var on=zkGet('t'+q.ym,it+1); o+='<div class="zk__it is-th'+(on?' is-on2':' is-no')+'" data-t="t'+q.ym+'" data-i="'+(it+1)+'">'+moS(+q.ym.slice(5),'')+'<img src="img/'+q.items[it][1]+'" alt="" loading="lazy"><span>'+(on?q.items[it][0]:'？？？')+'</span>'+zkSt(2)+'</div>'; }
       th+='<p class="zk__h">'+q.emoji+' '+(+q.ym.slice(5))+'月のテーマ「'+q.name+'」</p><div class="zk__grid">'+o+'</div>'; }
     tz.innerHTML=th;
-    var ex='', xo, xi, xq; for(j=EXCL.length-1;j>=0;j--){ xq=EXCL[j]; if(xq.ym>(ym||LYM())) continue; xo='';
+    var ex='', xo, xi, xq; for(j=EXCL.length-1;j>=0;j--){ xq=EXCL[j]; if(xq.ym>ZYM()) continue; xo='';
       if(xq.yearly){ for(var lk in LUXS){ if(LUXS[lk]!==xq.yearly) continue; var lon=zkGet('l',+lk); xo+='<div class="zk__it is-th is-lux r4'+(lon?' is-on2':' is-no')+'" data-t="l" data-i="'+lk+'">'+moS(LUXS[lk],' mo--ex')+'<img src="img/lux-'+lk+'.webp" alt="" loading="lazy"><span>'+(lon?LN[lk-1]:'？？？')+'</span>'+zkSt(4)+'</div>'; } }
       for(xi=0;xi<xq.items.length;xi++){ var xon=zkGet('x'+xq.ym,xi+1); xo+='<div class="zk__it is-th is-lux r4'+(xon?' is-on2':' is-no')+'" data-t="x'+xq.ym+'" data-i="'+(xi+1)+'">'+moS(+xq.ym.slice(5),' mo--ex')+'<img src="img/'+xq.items[xi][1]+'" alt="" loading="lazy"><span>'+(xon?xq.items[xi][0]:'？？？')+'</span>'+zkSt(4)+'</div>'; }
       ex+='<p class="zk__h">🌈 '+(+xq.ym.slice(5))+'月のガチャ限定</p><div class="zk__grid">'+xo+'</div>'; }
