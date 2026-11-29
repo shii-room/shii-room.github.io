@@ -16,8 +16,8 @@
     z[t].push(i); z.d[t + ':' + i] = today(); wr('shii_zukan', z); return true;
   }
   // 全スイーツ（いまの月までのテーマぶんを含む）
-  function all(){
-    var out = [], i, j, ym = ymNow();
+  function all(ymArg){
+    var out = [], i, j, ym = ymArg || ymNow();
     for (i = 0; i < SW.NN.length; i++) out.push({ t: 'n', i: i + 1, name: SW.NN[i], img: 'img/cake-' + (i + 1) + '.webp', lux: false, tip: SW.NT[i] || '' });
     for (i = 0; i < SW.LN.length; i++) out.push({ t: 'l', i: i + 1, name: SW.LN[i], img: 'img/lux-' + (i + 1) + '.webp', lux: true, tip: SW.LT[i] || '' });
     for (j = 0; j < SW.THEMES.length; j++){ var th = SW.THEMES[j]; if (th.ym > ym) continue;
