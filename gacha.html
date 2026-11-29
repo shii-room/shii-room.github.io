@@ -122,14 +122,27 @@
   .ten__cap.cap--rainbow .ten__ci { animation:tpulse 1s ease-in-out infinite, rbi2 2.4s steps(1,end) infinite; }
   @keyframes tpulse { 50% { transform:scale(1.12); } } @keyframes rbi2 { 0% { background-image:url(img/capsule-red.webp); } 17% { background-image:url(img/capsule-orange.webp); } 33% { background-image:url(img/capsule-green.webp); } 50% { background-image:url(img/capsule-blue.webp); } 67% { background-image:url(img/capsule-purple.webp); } 83% { background-image:url(img/capsule-pink.webp); } }
   .ten__c.is-open:not(.is-in) { animation:topen .25s ease-in forwards; } @keyframes topen { to { transform:scale(1.5) rotate(20deg); opacity:0; } }
-  .ten__c .mo { left:-3px; top:-5px; min-width:20px; height:20px; font-size:8px; line-height:20px; } .ten__t { left:auto; right:-3px; }
+  .ten__c .mo { left:-5px; top:-7px; width:26px; height:26px; border-width:2px; } .ten__c .mo b { font-size:11px; } .ten__c .mo i { font-size:5.5px; } .ten__t { left:auto; right:-3px; }
   #td { z-index:40; } .td__in { position:relative; width:min(340px,100%); text-align:center; align-items:center; overflow-y:auto; }
   .td__in img { width:150px; height:130px; object-fit:contain; } .td__r { margin:0; font-size:12px; font-weight:800; color:var(--rose-deep); } .td__n { margin:0; font-size:18px; font-weight:800; } .td__t { margin:0; padding:10px 12px; border-radius:12px; background:#fff; font-size:12px; line-height:1.7; text-align:left; }
   .ten__c.is-in { cursor:pointer; }
   .ten__t { position:absolute; top:-5px; right:-3px; padding:0 4px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#FF4F6E; } .ten__t.is-dup { background:#9AA; }
   .ten__d { margin:0; font-size:11px; font-weight:700; text-align:center; white-space:pre-line; line-height:1.6; color:var(--rose-deep); }
-  .mo { position:absolute; left:4px; top:4px; z-index:3; min-width:24px; height:24px; box-sizing:border-box; border-radius:50%; background:linear-gradient(180deg,#FF9DBF,#F06A98); color:#fff; font:800 9.5px/24px var(--en,sans-serif); text-align:center; box-shadow:0 2px 0 #C94A78, 0 0 0 2px #fff; }
-  .mo--l { left:14px; top:14px; min-width:40px; height:40px; font-size:14px; line-height:40px; box-shadow:0 3px 0 #C94A78, 0 0 0 3px #fff; }
+  /* 月アイコン（ソシャゲ風メダル） */
+  .mo { position:absolute; left:3px; top:3px; z-index:3; width:30px; height:30px; box-sizing:border-box; border:2.5px solid transparent; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; line-height:1; pointer-events:none;
+    --c1:#FF9DBF; --c2:#E8508A; --c3:#A82C5E;
+    background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.8) 0 11%, rgba(255,255,255,0) 13%) padding-box, radial-gradient(circle at 50% 30%, var(--c1), var(--c2) 68%, var(--c3)) padding-box, linear-gradient(135deg,#FFF6C4,#E9AE2E 55%,#FFF0A8) border-box;
+    box-shadow:0 2px 0 var(--c3), 0 3px 6px rgba(80,30,50,.3); text-shadow:0 1px 0 var(--c3), 1px 0 0 var(--c3), -1px 0 0 var(--c3), 0 -1px 0 var(--c3); }
+  .mo b { font:900 13px/1 var(--en,sans-serif); letter-spacing:-.5px; } .mo i { margin-top:1px; font:800 6.5px/1 sans-serif; font-style:normal; letter-spacing:0; }
+  .mo--l { left:12px; top:12px; width:46px; height:46px; border-width:3px; } .mo--l b { font-size:21px; } .mo--l i { font-size:9px; }
+  .mo[data-m="1"] { --c1:#FF8F8F; --c2:#E0343F; --c3:#8E1626; } .mo[data-m="2"] { --c1:#B98062; --c2:#7A4A33; --c3:#43241A; } .mo[data-m="3"] { --c1:#B5E0FF; --c2:#5FA9E6; --c3:#2F6CA8; }
+  .mo[data-m="4"] { --c1:#FFB6D0; --c2:#F0679A; --c3:#A82C5E; } .mo[data-m="5"] { --c1:#A8E59A; --c2:#4FB45F; --c3:#2B7A3A; } .mo[data-m="6"] { --c1:#9AD7FF; --c2:#4B97E0; --c3:#25609F; }
+  .mo[data-m="7"] { --c1:#8FEAF2; --c2:#27B5C9; --c3:#12788A; } .mo[data-m="8"] { --c1:#FFD08A; --c2:#F59A2B; --c3:#A8600A; } .mo[data-m="9"] { --c1:#FFE08A; --c2:#E5A526; --c3:#8F5F08; }
+  .mo[data-m="10"] { --c1:#D7A8F5; --c2:#8E4FC9; --c3:#52247F; } .mo[data-m="11"] { --c1:#FFB08A; --c2:#D9602B; --c3:#80300F; } .mo[data-m="12"] { --c1:#FF8F8F; --c2:#D32F3C; --c3:#7C1220; }
+  .mo--ex { background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.8) 0 11%, rgba(255,255,255,0) 13%) padding-box, radial-gradient(circle at 50% 30%, var(--c1), var(--c2) 68%, var(--c3)) padding-box, conic-gradient(#FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8) border-box; }
+  .mo--ex::after { content:'✦'; position:absolute; right:-5px; top:-6px; font-size:11px; color:#FFF3B0; text-shadow:0 0 5px #FFC400; animation:mospk 1.2s ease-in-out infinite; } .mo--l.mo--ex::after { font-size:16px; right:-6px; top:-8px; }
+  @keyframes mospk { 0%,100% { opacity:.2; transform:scale(.6); } 50% { opacity:1; transform:scale(1.2); } }
+  .mo--ev { --c1:#FFE88A !important; --c2:#F2B93B !important; --c3:#9A640A !important; }
   .zkf { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:90; background:transparent; }
   .prog__zk { width:100%; display:block; margin-top:12px; text-align:center; text-decoration:none; }
   .ex__s { margin:6px 0 0; font-size:11px; line-height:1.6; color:var(--ink-sub); text-align:center; } .ex__s b { color:var(--rose-deep); }
@@ -313,7 +326,7 @@
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
   function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); return m ? +m[1] : 0; }
-  function moHtml(s, big){ var m = moOf(s); return m ? '<span class="mo' + (big ? ' mo--l' : '') + '">' + m + '月</span>' : ''; }
+  function moHtml(s, big){ var m = moOf(s); return m ? '<span class="mo' + (big ? ' mo--l' : '') + (s.excl ? ' mo--ex' : '') + '" data-m="' + m + '"><b>' + m + '</b><i>月</i></span>' : ''; }
   function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
   function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
   var P_EX = 0.05, P_LUX = 0.15, P_UNSEEN = 0.75;  // 提供割合（排出率表もここを参照）
@@ -419,7 +432,7 @@
       var rar = $('res-rar'); rar.className = 'res__rar' + (lux ? ' shine' : '');
       rar.textContent = (s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ')) + '\n' + stars(starN(s));
       var im = $('res-img'); im.src = s.img; im.alt = s.name; im.style.height = lux ? '150px' : '120px'; im.className = 'res__img'; void im.offsetWidth; im.className = 'res__img pop';
-      var mm = moOf(s); $('res-mo').hidden = !mm; $('res-mo').textContent = mm + '月'; $('res-new').hidden = !isNew; $('res-dup').hidden = isNew; $('res-dup').textContent = dupTx; $('res-dup').style.whiteSpace = 'pre-line';
+      var mm = moOf(s); $('res-mo').hidden = !mm; $('res-mo').className = 'mo mo--l' + (s.excl ? ' mo--ex' : ''); $('res-mo').setAttribute('data-m', mm); $('res-mo').innerHTML = '<b>' + mm + '</b><i>月</i>'; $('res-new').hidden = !isNew; $('res-dup').hidden = isNew; $('res-dup').textContent = dupTx; $('res-dup').style.whiteSpace = 'pre-line';
       $('res-nm').textContent = s.name; $('res-th').textContent = '';
       $('res-tip').textContent = s.tip ? '📖 ' + s.tip : ''; $('res-tip').hidden = !s.tip;
       var msg = 'しぃのスイーツガチャで「' + s.name + '」が出たよ！' + (lux ? '✨レア✨' : '') + '\n#しぃの部屋';
@@ -500,7 +513,7 @@
   }
   function showDetail(s){
     var m = moOf(s), r = s.excl ? '🌈 ガチャ限定' : s.lux ? '✨ きらきら レア' : (s.theme ? s.theme + 'のスイーツ' : 'ふつうのスイーツ');
-    $('td-in').innerHTML = (m ? '<span class="mo mo--l">' + m + '月</span>' : '') + '<p class="td__r">' + r + '</p><p class="td__r">' + stars(starN(s)) + '</p><img src="' + s.img + '" alt=""><p class="td__n">' + s.name + '</p>' + (s.tip ? '<p class="td__t">📖 ' + s.tip + '</p>' : '') + '<button class="btn btn--sub" id="td-x" type="button">とじる</button>';
+    $('td-in').innerHTML = moHtml(s, true) + '<p class="td__r">' + r + '</p><p class="td__r">' + stars(starN(s)) + '</p><img src="' + s.img + '" alt=""><p class="td__n">' + s.name + '</p>' + (s.tip ? '<p class="td__t">📖 ' + s.tip + '</p>' : '') + '<button class="btn btn--sub" id="td-x" type="button">とじる</button>';
     $('td').hidden = false; $('td-x').addEventListener('click', function(){ $('td').hidden = true; });
   }
   $('td').addEventListener('click', function(e){ if (e.target.id === 'td') $('td').hidden = true; });
