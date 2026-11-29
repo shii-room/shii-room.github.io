@@ -374,7 +374,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   function moHtml(s, big){ var m = moOf(s); return m ? '<span class="mo' + (big ? ' mo--l' : '') + (s.excl ? ' mo--ex' : '') + '" data-m="' + m + '"><b>' + m + '</b><i>月</i></span>' : ''; }
   var FRI = ['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎁'];
   function curMo(){ return +SHP.today().slice(5, 7); }
-  function frSet(el, m){ var e = FRI[+m] || '🍰'; [].forEach.call(el.querySelectorAll('.fr b'), function(b){ b.textContent = e; }); }
+  function frSet(el, m){ var e = m === 'L' ? '✨' : m === 'N' ? '🍰' : (FRI[+m] || '🍰'); [].forEach.call(el.querySelectorAll('.fr b'), function(b){ b.textContent = e; }); }
   function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
   function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
   var P_EX = 0.05, P_LUX = 0.15, P_UNSEEN = 0.75;  // 提供割合（排出率表もここを参照）
@@ -476,7 +476,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
     if (!isNew){ var pt = s.excl ? 3 : s.lux ? 2 : 1; gotC = SHP.gaugeAdd(pt); var gv = SHP.gauge();
       dupTx = 'もう持ってるスイーツだったよ（ダブり）\n🍬 ダブりゲージ +' + pt + (gotC ? '\n🎫 スイーツ交換券をゲット！' : '（あと ' + (SHP.GMAX - gv.g) + ' で交換券）'); }
     setTimeout(function(){
-      $('res-in').className = 'res__in' + (lux ? ' is-lux' : '') + (s.excl ? ' is-ex' : ''); frSet($('res-in'), moOf(s) || curMo());
+      $('res-in').className = 'res__in' + (lux ? ' is-lux' : '') + (s.excl ? ' is-ex' : ''); frSet($('res-in'), moOf(s) || (lux ? 'L' : 'N'));
       var rar = $('res-rar'); rar.className = 'res__rar' + (lux ? ' shine' : '');
       rar.textContent = (s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ')) + '\n' + stars(starN(s));
       var im = $('res-img'); im.src = s.img; im.alt = s.name; im.style.height = lux ? '150px' : '120px'; im.className = 'res__img'; void im.offsetWidth; im.className = 'res__img pop';
