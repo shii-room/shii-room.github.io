@@ -188,6 +188,7 @@
   .res__in.is-ex .fr b, .ten__in.is-ex .fr b { background:#fff; width:24px; height:24px; box-shadow:0 0 8px rgba(255,200,255,.9); }
   .res__in.is-ex .fr b, .ten__in.is-ex .fr b { font-size:15px; line-height:24px; }
   .ten__in { position:relative; isolation:isolate; } .ten__in > .fr { position:absolute; display:block; } .ten__in > *:not(.fr) { position:relative; z-index:2; }
+  .td__in > .mo { position:absolute; }
   .ten__in.is-lux { background:linear-gradient(180deg,#FFFBEA,#FFEFC2); box-shadow:0 6px 0 #E3B450, 0 0 30px rgba(255,214,107,.8), 0 18px 40px rgba(94,53,64,.3); }
   .ten__in.is-ex { background:linear-gradient(180deg,#FFF3FA,#EDF5FF 55%,#FFF7DA); box-shadow:0 6px 0 #D78BD2, 0 0 34px rgba(150,190,255,.85), 0 18px 40px rgba(94,53,64,.3); }
   /* 10連カード */
@@ -545,8 +546,9 @@
   }
   function showDetail(s){
     var m = moOf(s), r = s.excl ? '🌈 ガチャ限定' : s.lux ? '✨ きらきら レア' : (s.theme ? s.theme + 'のスイーツ' : 'ふつうのスイーツ');
-    $('td-in').innerHTML = moHtml(s, true) + '<p class="td__r">' + r + '</p><p class="td__r">' + stars(starN(s)) + '</p><img src="' + s.img + '" alt=""><p class="td__n">' + s.name + '</p>' + (s.tip ? '<p class="td__t">📖 ' + s.tip + '</p>' : '') + '<button class="btn btn--sub" id="td-x" type="button">とじる</button>';
-    $('td').hidden = false; $('td-x').addEventListener('click', function(){ $('td').hidden = true; });
+    $('td-in').className = 'xc__in td__in ten__in' + (s.excl ? ' is-ex' : s.lux ? ' is-lux' : '');
+    $('td-in').innerHTML = '<i class="fr" aria-hidden="true"><b></b><b></b><b></b><b></b></i>' + moHtml(s, true) + '<p class="td__r">' + r + '</p><p class="td__r">' + stars(starN(s)) + '</p><img src="' + s.img + '" alt=""><p class="td__n">' + s.name + '</p>' + (s.tip ? '<p class="td__t">📖 ' + s.tip + '</p>' : '') + '<button class="btn btn--sub" id="td-x" type="button">とじる</button>';
+    frSet($('td-in'), m || (s.lux ? 'L' : 'N')); $('td').hidden = false; $('td-x').addEventListener('click', function(){ $('td').hidden = true; });
   }
   $('td').addEventListener('click', function(e){ if (e.target.id === 'td') $('td').hidden = true; });
   $('ten-g').addEventListener('click', function(e){ var c = e.target.closest('.ten__c.is-in'); if (c){ showDetail(tenRes[[].indexOf.call($('ten-g').children, c)].s); return; } var b = e.target.closest('.ten__cap'); if (b && !b.classList.contains('is-open')) tenOpenOne(+b.dataset.k, 0); });

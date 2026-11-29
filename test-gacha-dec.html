@@ -188,6 +188,7 @@
   .res__in.is-ex .fr b, .ten__in.is-ex .fr b { background:#fff; width:24px; height:24px; box-shadow:0 0 8px rgba(255,200,255,.9); }
   .res__in.is-ex .fr b, .ten__in.is-ex .fr b { font-size:15px; line-height:24px; }
   .ten__in { position:relative; isolation:isolate; } .ten__in > .fr { position:absolute; display:block; } .ten__in > *:not(.fr) { position:relative; z-index:2; }
+  .td__in > .mo { position:absolute; }
   .ten__in.is-lux { background:linear-gradient(180deg,#FFFBEA,#FFEFC2); box-shadow:0 6px 0 #E3B450, 0 0 30px rgba(255,214,107,.8), 0 18px 40px rgba(94,53,64,.3); }
   .ten__in.is-ex { background:linear-gradient(180deg,#FFF3FA,#EDF5FF 55%,#FFF7DA); box-shadow:0 6px 0 #D78BD2, 0 0 34px rgba(150,190,255,.85), 0 18px 40px rgba(94,53,64,.3); }
   /* 10連カード */
@@ -326,7 +327,7 @@
 <script>
 /* 🧪 12月版お試し: 日付を2026-12-01にして、記録は保存せず(メモリのみ)、チケットは無限 */
 (function(){
-  var mem={}; var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null;},setItem:function(k,v){mem[k]=String(v);},removeItem:function(k){delete mem[k];},clear:function(){mem={};},key:function(i){return Object.keys(mem)[i]||null;},get length(){return Object.keys(mem).length;}};
+  var SS=window.sessionStorage, P='TD:'; function ks(){var a=[],i,k;for(i=0;i<SS.length;i++){k=SS.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length));}return a;} var st={getItem:function(k){return SS.getItem(P+k);},setItem:function(k,v){SS.setItem(P+k,String(v));},removeItem:function(k){SS.removeItem(P+k);},clear:function(){ks().forEach(function(k){SS.removeItem(P+k);});},key:function(i){return ks()[i]||null;},get length(){return ks().length;}};
   try{ Object.defineProperty(window,'localStorage',{value:st,configurable:true}); }catch(e){}
   var RD=Date, off=new RD(2026,11,1,12,0,0).getTime()-RD.now();
   function D(){ var a=arguments; if(!a.length) return new RD(RD.now()+off); return new (Function.prototype.bind.apply(RD,[null].concat([].slice.call(a))))(); }
@@ -340,7 +341,6 @@
 SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=function(){return false;};
 </script>
 <div style="position:fixed;left:0;right:0;bottom:0;z-index:99;padding:6px 10px;background:#5B3A4A;color:#fff;font-size:11px;text-align:center;line-height:1.4">🧪 12月版お試し（仮データ）・チケット無限・記録は保存されません</div>
-<style>#zk-open{display:none!important}</style>
 
 <script>
 (function(){
@@ -562,8 +562,9 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   }
   function showDetail(s){
     var m = moOf(s), r = s.excl ? '🌈 ガチャ限定' : s.lux ? '✨ きらきら レア' : (s.theme ? s.theme + 'のスイーツ' : 'ふつうのスイーツ');
-    $('td-in').innerHTML = moHtml(s, true) + '<p class="td__r">' + r + '</p><p class="td__r">' + stars(starN(s)) + '</p><img src="' + s.img + '" alt=""><p class="td__n">' + s.name + '</p>' + (s.tip ? '<p class="td__t">📖 ' + s.tip + '</p>' : '') + '<button class="btn btn--sub" id="td-x" type="button">とじる</button>';
-    $('td').hidden = false; $('td-x').addEventListener('click', function(){ $('td').hidden = true; });
+    $('td-in').className = 'xc__in td__in ten__in' + (s.excl ? ' is-ex' : s.lux ? ' is-lux' : '');
+    $('td-in').innerHTML = '<i class="fr" aria-hidden="true"><b></b><b></b><b></b><b></b></i>' + moHtml(s, true) + '<p class="td__r">' + r + '</p><p class="td__r">' + stars(starN(s)) + '</p><img src="' + s.img + '" alt=""><p class="td__n">' + s.name + '</p>' + (s.tip ? '<p class="td__t">📖 ' + s.tip + '</p>' : '') + '<button class="btn btn--sub" id="td-x" type="button">とじる</button>';
+    frSet($('td-in'), m || (s.lux ? 'L' : 'N')); $('td').hidden = false; $('td-x').addEventListener('click', function(){ $('td').hidden = true; });
   }
   $('td').addEventListener('click', function(e){ if (e.target.id === 'td') $('td').hidden = true; });
   $('ten-g').addEventListener('click', function(e){ var c = e.target.closest('.ten__c.is-in'); if (c){ showDetail(tenRes[[].indexOf.call($('ten-g').children, c)].s); return; } var b = e.target.closest('.ten__cap'); if (b && !b.classList.contains('is-open')) tenOpenOne(+b.dataset.k, 0); });
@@ -613,7 +614,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   (function(){ var f=null;
     function close(){ if(f){ f.remove(); f=null; document.body.style.overflow=''; try{ refresh(); }catch(e){} } }
     var b=document.getElementById('zk-open');
-    if(b) b.addEventListener('click',function(){ if(f) return; f=document.createElement('iframe'); f.className='zkf'; f.setAttribute('allowtransparency','true'); f.title='スイーツ図鑑'; f.src='index.html?zukan=1&embed=1&_='+Date.now(); document.body.appendChild(f); document.body.style.overflow='hidden'; });
+    if(b) b.addEventListener('click',function(){ if(f) return; f=document.createElement('iframe'); f.className='zkf'; f.setAttribute('allowtransparency','true'); f.title='スイーツ図鑑'; f.src='test-zukan-dec.html?zukan=1&embed=1&_='+Date.now(); document.body.appendChild(f); document.body.style.overflow='hidden'; });
     window.addEventListener('message',function(e){ if(e.origin===location.origin && e.data==='shii-zk-close') close(); });
   })();
 </script>
