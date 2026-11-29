@@ -2110,8 +2110,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     <div class="zk__box">
       <p class="zk__ttl">📖 スイーツ図鑑</p>
       <p class="zk__cnt" id="zk-cnt"></p>
-      <div class="zk__sc"><div id="zk-ex"></div><div id="zk-th"></div><p class="zk__h">🍰 ふつうのケーキ</p><div class="zk__grid" id="zk-n"></div>
-      <p class="zk__h">✨ 豪華スイーツ</p><div class="zk__grid" id="zk-l"></div>
+      <div class="zk__sc"><div id="zk-ex"></div><p class="zk__h">✨ 豪華スイーツ</p><div class="zk__grid" id="zk-l"></div><div id="zk-th"></div><p class="zk__h">🍰 ふつうのケーキ</p><div class="zk__grid" id="zk-n"></div>
       <p class="zk__h">📲 機種変更のとき</p><button class="zk__mvo" id="zk-mvo" type="button">引き継ぎコードを作る／復元する</button></div>
       <button class="zk__x" id="zk-x" type="button">とじる</button>
     </div>
@@ -2904,7 +2903,8 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     document.getElementById('zk-l').innerHTML=h('l',LN,'lux-','webp','is-lux');
     var tz=document.getElementById('zk-th'), th='', j, it, o, q, ta=zkTotal();
     for(j=THEMES.length-1;j>=0;j--){ q=THEMES[j]; if(q.ym>ZYM()) continue; o='';
-      for(it=0;it<q.items.length;it++){ var on=zkGet('t'+q.ym,it+1), r3=q.items[it][3]===3; o+='<div class="zk__it is-th'+(r3?' is-lux r3':'')+(on?' is-on2':' is-no')+'" data-t="t'+q.ym+'" data-i="'+(it+1)+'">'+moS(+q.ym.slice(5),'')+'<img src="img/'+q.items[it][1]+'" alt="" loading="lazy"><span>'+(on?q.items[it][0]:'？？？')+'</span>'+zkSt(r3?3:2)+'</div>'; }
+      var ord=q.items.map(function(x,k){ return k; }).sort(function(a,b){ return (q.items[b][3]===3?1:0)-(q.items[a][3]===3?1:0) || a-b; });   // レア(★3)を先頭に
+      for(var oi=0;oi<ord.length;oi++){ it=ord[oi]; var on=zkGet('t'+q.ym,it+1), r3=q.items[it][3]===3; o+='<div class="zk__it is-th'+(r3?' is-lux r3':'')+(on?' is-on2':' is-no')+'" data-t="t'+q.ym+'" data-i="'+(it+1)+'">'+moS(+q.ym.slice(5),'')+'<img src="img/'+q.items[it][1]+'" alt="" loading="lazy"><span>'+(on?q.items[it][0]:'？？？')+'</span>'+zkSt(r3?3:2)+'</div>'; }
       th+='<p class="zk__h">'+q.emoji+' '+(+q.ym.slice(5))+'月のテーマ「'+q.name+'」</p><div class="zk__grid">'+o+'</div>'; }
     tz.innerHTML=th;
     var ex='', xo, xi, xq; for(j=EXCL.length-1;j>=0;j--){ xq=EXCL[j]; if(xq.ym>ZYM()) continue; xo='';
