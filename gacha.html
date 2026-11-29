@@ -145,7 +145,7 @@
   .mo--ev { --c1:#FFE88A !important; --c2:#F2B93B !important; --c3:#9A640A !important; }
   .zkf { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:90; background:transparent; }
   .prog__zk { width:100%; display:block; margin-top:12px; text-align:center; text-decoration:none; }
-  .ex__s { margin:6px 0 0; font-size:11px; line-height:1.6; color:var(--ink-sub); text-align:center; } .ex__s b { color:var(--rose-deep); }
+  .ex__s { margin:6px 0 0; font-size:11px; line-height:1.6; color:var(--ink-sub); text-align:center; text-wrap:pretty; } .ex__s b { color:var(--rose-deep); }
   .ex[hidden] { display:none; }
   .ex h2 { margin:0 0 8px; } .ex__g { display:flex; gap:12px; justify-content:center; } .ex__i { width:88px; text-align:center; font-size:11px; font-weight:700; }
   .ex__i img { width:76px; height:76px; object-fit:contain; display:block; margin:0 auto 4px; } .ex__i.is-no img { filter:brightness(0) opacity(.55); } .ex__n { white-space:pre-line; line-height:1.7; margin:8px 0 0; font-size:12px; text-align:center; }
@@ -239,7 +239,7 @@
     <h2>🌈 今月のガチャ限定</h2>
     <div class="ex__g" id="ex-g"></div>
     <p class="ex__n" id="ex-n"></p>
-    <p class="ex__s">毎月、その月にしか出ないスイーツが登場するよ！出る確率は合わせて <b>5%</b>（この中のどれかが出るよ）。月がかわると出なくなって、来年のその月にまた会えるよ。<br>クリスマスケーキとブッシュドノエルは、これまで拍手でもらった分もそのまま図鑑に残るよ。12月からは、ガチャ限定の★4になります。</p>
+    <p class="ex__s">毎月、その月にしか出ないスイーツが登場するよ！出る確率は合わせて <b>5%</b>（この中のどれかが出るよ）。月がかわると出なくなって、来年のその月にまた会えるよ。<br>クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。</p>
   </div>
 
   <div class="card gg">
@@ -577,7 +577,7 @@
       h += '<div class="rt__hero"><small>' + (d.getMonth() + 1) + '月のガチャ</small><b>' + (pe ? '限定スイーツ 登場中！' : 'レアが出るとキラキラ✨') + '</b></div>';
       h += '<div class="rt__bar">' + seg.map(function(x){ return '<i style="width:' + x[1] * 100 + '%;background:' + x[2] + '"></i>'; }).join('') + '</div>';
       h += '<div class="rt__cards">' + seg.map(function(x, k){ var cls = ['rt__c--ex', 'rt__c--lux', 'rt__c'][k + (pe ? 0 : 1)] ; return '<div class="rt__c ' + cls + '"><span>' + x[0] + '</span><b>' + pct(x[1]) + '<em>%</em></b><small>' + x[3].length + '種 ・ 1種あたり ' + pct(x[1] / x[3].length) + '%</small><u>持ってる ' + have(x[3]) + ' / ' + x[3].length + '</u></div>'; }).join('') + '</div>';
-      if (pe) h += '<div class="rt__ex"><b>🌈 ガチャ限定ってなに？</b>ガチャでしか手に入らない、とくべつなスイーツ。拍手でも交換券でも手に入りません。毎月、その月にしか出ないスイーツが登場します。月がかわると出なくなり、来年のその月にまた出ます。クリスマスケーキとブッシュドノエルは、これまで拍手でもらった分もそのまま図鑑に残るよ。12月からは、ガチャ限定の★4になります。出たときはお祝い演出つき！ダブってもゲージが+3たまります。</div>'; h += '<p class="rt__fn">※ 表示は基本の割合です。未所持が出やすくなる仕組みは「ルール」を見てね。</p>';
+      if (pe) h += '<div class="rt__ex"><b>🌈 ガチャ限定ってなに？</b>ガチャでしか手に入らない、とくべつなスイーツ。拍手でも交換券でも手に入りません。毎月、その月にしか出ないスイーツが登場します。月がかわると出なくなり、来年のその月にまた出ます。クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。出たときはお祝い演出つき！ダブってもゲージが+3たまります。</div>'; h += '<p class="rt__fn">※ 表示は基本の割合です。未所持が出やすくなる仕組みは「ルール」を見てね。</p>';
     } else if (rtTab === 'list'){
       var sec = function(title, cls, list, p, mask, badge){ if (!list.length) return ''; var each = p / list.length;
         return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '%</span></div><div class="rt__g">' + list.map(function(s){
