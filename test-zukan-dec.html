@@ -2917,7 +2917,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       ex+='<p class="zk__h">🌈 '+(+xq.ym.slice(5))+'月のガチャ限定</p><div class="zk__grid">'+xo+'</div>'; }
     var ev='', ek; for(ek=EVENTS.length-1;ek>=0;ek--){ if(!zkGet('e',ek+1)) continue; ev+='<div class="zk__it is-th is-lux r5 is-on2" data-t="e" data-i="'+(ek+1)+'">'+moS(+EVENTS[ek].date.slice(5,7),' mo--ev')+'<img src="img/'+EVENTS[ek].img+'" alt="" loading="lazy"><span>'+EVENTS[ek].name+'</span>'+zkSt(5)+'</div>'; }
     if(ev) ex='<p class="zk__h">🎁 ログイン限定</p><div class="zk__grid">'+ev+'</div>'+ex;
-    document.getElementById('zk-ex').innerHTML=ex?'<p class="zk__h" style="font-size:11px;opacity:.8;line-height:1.7;text-wrap:pretty">とくべつな限定スイーツの欄だよ<br>🌈 ガチャ限定：毎月、その月だけガチャで出るよ<br>🎁 ログイン限定：その日に遊びに来るともらえるよ</p>'+ex:'';
+    document.getElementById('zk-ex').innerHTML=ex?'<p class="zk__h" style="font-size:11px;opacity:.8;line-height:1.7;text-wrap:pretty">とくべつな限定スイーツの欄だよ<br>🌈 ガチャ限定：毎月、その月だけガチャで出るよ<br>🎁 ログイン限定：特定の日に遊びに来ると、もらえることがあるよ</p>'+ex:'';
     document.getElementById('zk-cnt').textContent='あつめたスイーツ '+ta[0]+' / '+ta[1]+'（この端末の記録だよ）';
   }
   var zkY=0, zkLocked=false;
