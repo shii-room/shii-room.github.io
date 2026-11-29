@@ -31,8 +31,6 @@
 
   /* レアのカプセル: 金色に輝いて、まわりでキラキラが点滅 */
   .cap--lux { filter: drop-shadow(0 0 8px #FFE27A) drop-shadow(0 0 18px rgba(255,179,0,.85)); }
-  .cap--lux .cap__a, .cap--lux .cap__b { animation: shine 1.6s ease-in-out infinite; }
-  @keyframes shine { 0%,100% { filter: brightness(1) saturate(1.1); } 50% { filter: brightness(1.35) saturate(1.5); } }
   .cap--lux::before, .cap--lux::after { content: '✦'; position: absolute; color: #FFF3B0; text-shadow: 0 0 6px #FFC400, 0 0 12px #FFB300; pointer-events: none; z-index: 2; animation: twk 1.1s ease-in-out infinite; }
   .cap--lux::before { left: -14px; top: -10px; font-size: 20px; }
   .cap--lux::after { right: -12px; top: 6px; font-size: 15px; animation-delay: -.55s; }
@@ -41,8 +39,8 @@
   .cap--lux .cap__b::after { right: 0; bottom: -12px; animation-delay: -.8s; }
   @keyframes twk { 0%,100% { opacity: .15; transform: scale(.5) rotate(0); } 50% { opacity: 1; transform: scale(1.25) rotate(40deg); } }
   .cap--rainbow { animation: none; }
-  .cap--rainbow .cap__a, .cap--rainbow .cap__b { animation: rbc 2.2s linear infinite; }
-  @keyframes rbc { to { filter: hue-rotate(360deg) brightness(1.2) saturate(1.6); } }
+  .cap--rainbow .cap__a, .cap--rainbow .cap__b { animation: rbi 2.4s steps(1,end) infinite; }
+  @keyframes rbi { 0% { background-image: url(img/capsule-red.webp); } 16% { background-image: url(img/capsule-orange.webp); } 33% { background-image: url(img/capsule-green.webp); } 50% { background-image: url(img/capsule-blue.webp); } 66% { background-image: url(img/capsule-purple.webp); } 83% { background-image: url(img/capsule-pink.webp); } }
   .cap--lux.is-wait { filter: drop-shadow(0 0 22px #FFD46B) drop-shadow(0 0 40px #FFB300); }
   .dim { position: fixed; inset: 0; z-index: 5; background: radial-gradient(circle at 50% 62%, rgba(94,53,64,.25), rgba(40,15,32,.82)); opacity: 0; pointer-events: none; transition: opacity .4s; }
   .dim.is-on { opacity: 1; }
@@ -68,7 +66,6 @@
   .res__img.pop { animation: imgpop .8s cubic-bezier(.2,1.7,.4,1) both, bob 2.4s ease-in-out .8s infinite; }
   @keyframes imgpop { from { transform: scale(0) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.25) rotate(6deg); } to { transform: scale(1) rotate(0); opacity: 1; } }
   .res__rar.shine { background: linear-gradient(100deg, #C98A12 30%, #FFF3B0 50%, #C98A12 70%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 15px; animation: shine 1.6s linear infinite; }
-  @keyframes shine { to { background-position: -220% 0; } }
   .res__chibi { position: fixed; z-index: 0; right: max(4vw, calc(50% - 215px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); height: 120px; width: auto; pointer-events: none; animation: hop .9s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
   @keyframes hop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-16px); } }
   .snd { position: absolute; right: 14px; top: 56px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: var(--ink-sub); background: rgba(255,255,255,.7); border: 1.5px solid #fff; border-radius: 99px; }
@@ -111,6 +108,13 @@
   .rt__n ol { margin:0; padding-left:20px; } .rt__n li { margin-bottom:10px; } .rt__n li b { font-size:12px; }
   .rt__n { margin:14px 0 0; padding:10px 12px; border-radius:12px; background:#fff; font-size:11px; line-height:1.7; color:var(--ink-sub); } .rt__n b { color:var(--ink); }
   .rt__open { display:block; width:100%; margin:12px 0 0; }
+  #spin10 { margin-top:10px; } #spin10:disabled { opacity:.55; }
+  .ten__in { width:min(400px,100%); } .ten__g { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px 6px; overflow-y:auto; min-height:0; padding:8px 4px 2px; }
+  .ten__c { position:relative; background:#fff; border-radius:10px; padding:4px 2px 3px; text-align:center; font-size:8.5px; font-weight:700; line-height:1.25; box-shadow:0 2px 0 #F0C6D6; opacity:0; transform:scale(.4) rotate(-8deg); }
+  .ten__c.is-in { animation:tenin .45s cubic-bezier(.3,1.6,.5,1) forwards; } @keyframes tenin { to { opacity:1; transform:none; } }
+  .ten__c img { width:100%; height:44px; object-fit:contain; display:block; } .ten__c.is-lux { box-shadow:0 0 0 2px #F2B93B, 0 0 12px rgba(255,200,60,.8); background:#FFF9E0; } .ten__c.is-ex { box-shadow:0 0 0 2px #FF7FB8, 0 0 14px rgba(120,180,255,.9); background:linear-gradient(135deg,#FFE9F4,#E9F4FF,#FFF6D6); }
+  .ten__t { position:absolute; top:-5px; left:-3px; padding:0 4px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#FF4F6E; } .ten__t.is-dup { background:#9AA; }
+  .ten__d { margin:0; font-size:11px; font-weight:700; text-align:center; white-space:pre-line; line-height:1.6; color:var(--rose-deep); }
   .zkf { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:90; background:transparent; }
   .prog__zk { width:100%; display:block; margin-top:12px; text-align:center; text-decoration:none; }
   .ex__s { margin:6px 0 0; font-size:11px; line-height:1.6; color:var(--ink-sub); text-align:center; } .ex__s b { color:var(--rose-deep); }
@@ -174,6 +178,7 @@
   <p class="tap" id="tap"></p>
 
   <button class="btn" id="spin" type="button">ガチャをまわす（🎟 1枚）</button>
+  <button class="btn btn--sub" id="spin10" type="button">🎰 10連ガチャ（🎟 10枚）</button>
 
   <div class="card ex" id="ex" hidden>
     <h2>🌈 今月のガチャ限定</h2>
@@ -188,6 +193,16 @@
     <div class="gg__row"><span><b id="gg-g">0</b> / <span id="gg-m">30</span></span><span>🎫 交換券 <b id="gg-c">0</b> 枚</span></div>
     <button class="btn btn--sub gg__ex" id="gg-ex" type="button" disabled>スイーツ交換券で好きなスイーツと交換</button>
     <p class="gg__n">ダブりが出るとたまるよ（レア+2・ガチャ限定+3）。<br>満タンで交換券1枚！</p>
+  </div>
+
+  <div class="xc" id="ten" hidden>
+    <div class="xc__in ten__in">
+      <h2 id="ten-h">🎰 10連けっか</h2>
+      <p class="gg__n" id="ten-s"></p>
+      <div class="ten__g" id="ten-g"></div>
+      <p class="ten__d" id="ten-d"></p>
+      <div class="row"><button class="btn" id="ten-again" type="button">もう10連</button><button class="btn btn--sub" id="ten-x" type="button">とじる</button></div>
+    </div>
   </div>
 
   <div class="xc" id="rt" hidden>
@@ -272,7 +287,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
 
   function refresh(){
     var n = SHP.tickets(), all = SHP.all(), have = all.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
-    $('tk').textContent = n; $('spin').disabled = busy || n < 1;
+    $('tk').textContent = n; $('spin').disabled = busy || n < 1; $('spin10').disabled = busy || n < 10; $('spin10').textContent = n < 10 ? '🎰 10連ガチャ（🎟 あと ' + (10 - n) + ' 枚）' : '🎰 10連ガチャ（🎟 10枚）';
     $('pg-t').textContent = have + ' / ' + all.length; $('pg-b').style.width = (all.length ? have / all.length * 100 : 0) + '%';
     var ts = SHP.todayStatus();
     [['ws-d', ts.daily, 1], ['ws-g', ts.game, 5], ['ws-m', ts.memory, 1], ['ws-t', ts.tower, 2], ['ws-r', ts.reflex, 2]].forEach(function(a){
@@ -430,6 +445,34 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   $('res-close').addEventListener('click', closeRes);
   $('res-again').addEventListener('click', function(){ closeRes(); setTimeout(spin, 120); });
   $('res').addEventListener('click', function(e){ if (e.target === $('res')) closeRes(); });
+
+  // ---------- 10連 ----------
+  var tenGo = false;
+  function ten(){
+    if (busy || SHP.tickets() < 10) { refresh(); return; }
+    busy = true; for (var u = 0; u < 10; u++) SHP.use();
+    ac(); sfxCrank(); $('machine').classList.add('is-spin');
+    var res = [], dupG = 0, coupons = 0, best = 0, newN = 0, i;
+    for (i = 0; i < 10; i++){
+      var s = roll(), isNew = SHP.add(s.t, s.i), pt = 0;
+      if (!isNew){ pt = s.excl ? 3 : s.lux ? 2 : 1; dupG += pt; coupons += SHP.gaugeAdd(pt) || 0; } else newN++;
+      best = Math.max(best, s.excl ? 2 : s.lux ? 1 : 0); res.push({ s: s, isNew: isNew });
+    }
+    refresh(); $('msg').textContent = '';
+    setTimeout(function(){
+      $('machine').classList.remove('is-spin');
+      $('ten-g').innerHTML = res.map(function(r){ var s = r.s; return '<div class="ten__c' + (s.excl ? ' is-ex' : s.lux ? ' is-lux' : '') + '">' + (r.isNew ? '<span class="ten__t">NEW</span>' : '<span class="ten__t is-dup">ダブり</span>') + '<img src="' + s.img + '" alt="">' + s.name + '</div>'; }).join('');
+      $('ten-h').textContent = best === 2 ? '🌈 ガチャ限定が出たよ！！ 🌈' : best === 1 ? '✨ レアが出たよ！ ✨' : '🎰 10連けっか';
+      $('ten-s').textContent = '新しい ' + newN + ' 種 ・ ダブり ' + (10 - newN) + ' 個';
+      $('ten-d').textContent = dupG ? '🍬 ダブりゲージ +' + dupG + (coupons ? '\n🎫 スイーツ交換券 +' + coupons + ' 枚！' : '') : '';
+      $('ten-again').disabled = SHP.tickets() < 10; $('ten').hidden = false;
+      [].forEach.call($('ten-g').children, function(c, k){ setTimeout(function(){ c.classList.add('is-in'); if (res[k].s.lux) { tone(1568, 0, .1, 'triangle', .12); tone(2093, .08, .2, 'triangle', .12); } else tone(880 + k * 40, 0, .08, 'triangle', .09); }, 160 * k + 100); });
+      if (best){ setTimeout(function(){ sfxOpen(true); confetti(innerWidth / 2, innerHeight * .4, 80, true); }, 900); }
+    }, 900);
+  }
+  $('spin10').addEventListener('click', ten);
+  $('ten-x').addEventListener('click', function(){ $('ten').hidden = true; busy = false; refresh(); });
+  $('ten-again').addEventListener('click', function(){ $('ten').hidden = true; busy = false; refresh(); setTimeout(ten, 120); });
   // ---------- 提供割合（ソシャゲの「提供割合」みたいな表） ----------
   function pct(x){ var v = x * 100; return (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, ''); }
   var rtTab = 'rate';
