@@ -84,6 +84,21 @@
   .xc__in h2 { margin:0; font-size:16px; } .xc__sc { overflow-y:auto; overscroll-behavior:contain; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:2px; }
   .xc__it { border:2px solid #fff; border-radius:14px; padding:5px 3px 4px; background:#fff; box-shadow:0 3px 0 #E6A6BE; font-size:10px; font-weight:700; line-height:1.3; color:var(--ink); }
   .xc__it img { width:100%; height:64px; object-fit:contain; display:block; margin-bottom:2px; } .xc__it.is-sel { border-color:#F2A93B; background:#FFF3CC; box-shadow:0 3px 0 #D98A1F; }
+  .rt__in { width:min(400px,100%); max-height:100%; display:flex; flex-direction:column; gap:8px; padding:16px 12px 14px; border-radius:24px; background:linear-gradient(180deg,#fff,#FDEBF1); box-shadow:0 6px 0 #E6A6BE, 0 18px 40px rgba(94,53,64,.3); }
+  .rt__in h2 { margin:0; font-size:17px; text-align:center; } .rt__sc { overflow-y:auto; overscroll-behavior:contain; min-height:0; padding:2px; }
+  .rt__d { margin:0; font-size:11px; color:var(--ink-sub); text-align:center; }
+  .rt__bar { display:flex; height:18px; border-radius:9px; overflow:hidden; margin:10px 0 8px; box-shadow:inset 0 0 0 2px #fff; } .rt__bar i { display:block; height:100%; }
+  .rt__sum { width:100%; border-collapse:collapse; font-size:13px; font-weight:700; } .rt__sum td { padding:7px 6px; border-bottom:1px dashed #F0C6D6; } .rt__sum td:last-child { text-align:right; font-size:15px; color:var(--rose-deep); white-space:nowrap; }
+  .rt__dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .rt__h { display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin:14px 0 6px; padding:6px 10px; border-radius:10px; font-size:12px; font-weight:800; background:#FFE3EC; color:var(--rose-deep); }
+  .rt__h.is-ex { background:linear-gradient(90deg,#FFE0F0,#E0F0FF,#FFF3C8); } .rt__h.is-lux { background:#FFF0C2; color:#9A6A00; }
+  .rt__g { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .rt__i { position:relative; background:#fff; border-radius:12px; padding:5px 3px 4px; font-size:10px; font-weight:700; line-height:1.25; text-align:center; box-shadow:0 2px 0 #F0C6D6; }
+  .rt__i img { width:100%; height:54px; object-fit:contain; display:block; margin-bottom:2px; } .rt__i b { display:block; margin-top:2px; font-size:11px; color:var(--rose-deep); }
+  .rt__i.is-no img { filter:brightness(0) opacity(.5); } .rt__i.is-have::after { content:'✓'; position:absolute; top:2px; right:4px; font-size:11px; color:#2e9e5b; }
+  .rt__i em { display:block; font-style:normal; font-size:9px; color:var(--ink-sub); font-weight:600; }
+  .rt__n { margin:14px 0 0; padding:10px 12px; border-radius:12px; background:#fff; font-size:11px; line-height:1.7; color:var(--ink-sub); } .rt__n b { color:var(--ink); }
+  .rt__open { display:block; width:100%; margin:12px 0 0; }
   .zkf { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:90; background:transparent; }
   .prog__zk { width:100%; display:block; margin-top:12px; text-align:center; text-decoration:none; }
   .ex[hidden] { display:none; }
@@ -134,6 +149,7 @@
 <main class="page">
   <div class="ttl"><p class="ttl__en">SWEETS GACHA</p><h1 class="ttl__ja">スイーツガチャ</h1></div>
   <p class="lead">あたったスイーツは<b>スイーツ図鑑</b>に仲間入り！<br>きらきらカプセルは <b>レア</b> だよ✨</p>
+  <button class="btn btn--sub rt__open" id="rt-open" type="button">📊 提供割合を見る</button>
   <p class="lead" style="font-size:12px">📅 毎月、<b>見守り隊の拍手</b>で月ごとにちがうスイーツが手に入るよ。<br>このガチャでは、<b>過去の月のスイーツ</b>も手に入るかも！</p>
   <span class="chip">🎟 チケット <b id="tk">0</b> 枚</span>
   <p class="msg" id="msg"></p>
@@ -158,6 +174,15 @@
     <div class="gg__row"><span><b id="gg-g">0</b> / <span id="gg-m">30</span></span><span>🎫 交換券 <b id="gg-c">0</b> 枚</span></div>
     <button class="btn btn--sub gg__ex" id="gg-ex" type="button" disabled>スイーツ交換券で好きなスイーツと交換</button>
     <p class="gg__n">ダブりが出るとたまるよ（レア+2・ガチャ限定+3）。<br>満タンで交換券1枚！</p>
+  </div>
+
+  <div class="xc" id="rt" hidden>
+    <div class="rt__in" role="dialog" aria-label="提供割合">
+      <h2>📊 提供割合</h2>
+      <p class="rt__d" id="rt-d"></p>
+      <div class="rt__sc" id="rt-b"></div>
+      <div class="row"><button class="btn" id="rt-x" type="button">とじる</button></div>
+    </div>
   </div>
 
   <div class="xc" id="xc" hidden>
@@ -236,12 +261,13 @@
   var got = SHP.daily(); refresh();
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
+  var P_EX = 0.05, P_LUX = 0.15, P_UNSEEN = 0.75;  // 提供割合（排出率表もここを参照）
   function roll(){
     var all = SHP.all(), exAll = all.filter(function(s){ return s.excl; });
     var luxAll = all.filter(function(s){ return s.lux && !s.excl; }), norm = all.filter(function(s){ return !s.lux && !s.excl; });
-    var pool = (Math.random() < 0.05 && exAll.length) ? exAll : (Math.random() < 0.15 && luxAll.length) ? luxAll : norm;
+    var pool = (Math.random() < P_EX && exAll.length) ? exAll : (Math.random() < P_LUX && luxAll.length) ? luxAll : norm;
     var unseen = pool.filter(function(s){ return !SHP.owned(s.t, s.i); });
-    if (unseen.length && Math.random() < 0.75) pool = unseen;
+    if (unseen.length && Math.random() < P_UNSEEN) pool = unseen;
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
@@ -372,7 +398,29 @@
   $('res-close').addEventListener('click', closeRes);
   $('res-again').addEventListener('click', function(){ closeRes(); setTimeout(spin, 120); });
   $('res').addEventListener('click', function(e){ if (e.target === $('res')) closeRes(); });
+  // ---------- 提供割合（ソシャゲの「提供割合」みたいな表） ----------
+  function pct(x){ var v = x * 100; return (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, function(m){ return m === '.00' || m === '.0' ? '' : m; }) + '%'; }
+  function rtDraw(){
+    var all = SHP.all(), ex = all.filter(function(s){ return s.excl; }), lx = all.filter(function(s){ return s.lux && !s.excl; }), nm = all.filter(function(s){ return !s.lux && !s.excl; });
+    var pe = ex.length ? P_EX : 0, pl = (1 - pe) * P_LUX, pn = 1 - pe - pl, base = nm.filter(function(s){ return !s.theme; }), th = nm.filter(function(s){ return s.theme; });
+    var d = new Date(); $('rt-d').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月のラインナップ（全 ' + all.length + ' 種）';
+    function row(c, n, list, p){ return '<tr><td><span class="rt__dot" style="background:' + c + '"></span>' + n + '<small>（' + list.length + '種）</small></td><td>' + pct(p) + '</td></tr>'; }
+    var bar = (pe ? '<i style="width:' + pe * 100 + '%;background:linear-gradient(90deg,#FF9ECF,#8EC9FF,#FFD86B)"></i>' : '') + '<i style="width:' + pl * 100 + '%;background:#F2B93B"></i><i style="width:' + pn * 100 + '%;background:#F6A9C4"></i>';
+    var h = '<div class="rt__bar">' + bar + '</div><table class="rt__sum">' + (pe ? row('#8EC9FF', '🌈 ガチャ限定', ex, pe) : '') + row('#F2B93B', '✨ レア（豪華スイーツ）', lx, pl) + row('#F6A9C4', '🍰 ふつう' + (th.length ? '＋今月のテーマ' : ''), nm, pn) + '</table>';
+    function sec(title, cls, list, p, mask){ if (!list.length) return ''; var each = p / list.length;
+      return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '</span></div><div class="rt__g">' + list.map(function(s){
+        var on = SHP.owned(s.t, s.i), hide = mask && !on;
+        return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '"><img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '</b></div>'; }).join('') + '</div>'; }
+    h += sec('🌈 ガチャ限定', 'is-ex', ex, pe, true) + sec('✨ レア', 'is-lux', lx, pl) + sec('🍰 ふつう＋テーマ', '', nm, pn);
+    h += '<div class="rt__n"><b>■ くわしいルール</b><br>・まず「限定→レア→ふつう」の順に、上の割合で種類が決まります。その中のスイーツは、どれも同じ確率です。<br>・<b>まだ持っていないスイーツが、たまに出やすく</b>なる仕組みがあります（同じ種類の中で、約' + Math.round(P_UNSEEN * 100) + '%の確率で未所持から選ばれます）。表の数字は、この仕組みを入れる前の基本の割合です。<br>・ダブりが出ると、ダブりゲージがたまります（ふつう+1・レア+2・ガチャ限定+3）。満タンで交換券1枚、好きなスイーツと交換できます。<br>・月がかわると、ラインナップと割合が変わります。<br>・確率は、予告なく調整することがあります。</div>';
+    $('rt-b').innerHTML = h;
+  }
+  $('rt-open').addEventListener('click', function(){ rtDraw(); $('rt').hidden = false; $('rt-b').scrollTop = 0; });
+  $('rt-x').addEventListener('click', function(){ $('rt').hidden = true; });
+  $('rt').addEventListener('click', function(e){ if (e.target.id === 'rt') $('rt').hidden = true; });
+
 })();
+
 
   (function(){ var f=null;
     function close(){ if(f){ f.remove(); f=null; document.body.style.overflow=''; try{ refresh(); }catch(e){} } }
