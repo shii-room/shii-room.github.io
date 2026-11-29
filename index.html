@@ -693,6 +693,27 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   .zk__d { position: absolute; inset: 0; z-index: 2; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(90,40,60,.35); }
   .zk__d.is-on { display: flex; }
   .zk__dc { width: min(100%, 340px); max-height: 80dvh; overflow-y: auto; padding: 18px 16px 14px; border-radius: 24px; background: #fff; border: 3px solid var(--white); box-shadow: 0 8px 30px rgba(90,40,60,.35); text-align: center; animation: zkpop .25s ease-out; }
+  /* カードのフレーム（ふつう/レア/ガチャ限定） */
+  .fr b { position:absolute; width:20px; height:20px; display:block; }
+  .fr b { font:13px/20px 'Apple Color Emoji','Segoe UI Emoji',sans-serif; text-align:center; }
+  .fr b:nth-child(1){ left:-8px; top:-8px; } .fr b:nth-child(2){ right:-8px; top:-8px; } .fr b:nth-child(3){ left:-8px; bottom:-8px; } .fr b:nth-child(4){ right:-8px; bottom:-8px; }
+  .fr b { background:#FFF8FA; border-radius:50%; }
+  .zk__dc.fl-r .fr{ border:3px double #E3B450; inset:6px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.9), inset 0 0 14px rgba(255,205,90,.55); }
+  .zk__dc.fl-r .fr b { font-size:14px; line-height:22px; background:#FFF4CC; width:22px; height:22px; }
+  .zk__dc.fl-x .fr{ inset:5px; border:4px solid transparent; border-radius:21px; background:linear-gradient(#FFF3FA,#EDF5FF) padding-box, conic-gradient(from var(--fa,0deg), #FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8) border-box; animation:frspin 4s linear infinite; background:none; }
+  .zk__dc.fl-x .fr::before{ content:''; position:absolute; inset:-4px; border-radius:21px; padding:4px; background:conic-gradient(from var(--fa,0deg), #FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; animation:frspin 4s linear infinite; }
+  .zk__dc.fl-x .fr b { background:#fff; width:24px; height:24px; box-shadow:0 0 8px rgba(255,200,255,.9); }
+  .zk__dc.fl-x .fr b { font-size:15px; line-height:24px; }
+  .ten__in { position:relative; isolation:isolate; } .ten__in > .fr { position:absolute; display:block; } .ten__in > *:not(.fr) { position:relative; z-index:2; }
+  .ten__in.is-lux { background:linear-gradient(180deg,#FFFBEA,#FFEFC2); box-shadow:0 6px 0 #E3B450, 0 0 30px rgba(255,214,107,.8), 0 18px 40px rgba(94,53,64,.3); }
+  .zk__dc .fr { inset:6px; border-radius:20px; pointer-events:none; border:2px dashed #F3B4CB; }
+  .zk__dc > .fr { position:absolute; display:block; z-index:1; } .zk__dc { isolation:isolate; } .zk__dc > *:not(.fr) { position:relative; z-index:2; } .zk__dc > .mo { position:absolute; }
+  .zk__dc.fl-x { background:linear-gradient(180deg,#FFF3FA,#EDF5FF 55%,#FFF7DA); border-color:#fff; box-shadow:0 0 30px rgba(150,190,255,.85), 0 8px 30px rgba(90,40,60,.35); }
+  .zk__dc.fl-r { border-color:#fff; }
+  .zk__dc.fl-e { background:linear-gradient(180deg,#FFF6E0,#FFE3C2); border-color:#fff; box-shadow:0 0 34px rgba(255,170,60,.9), 0 8px 30px rgba(90,40,60,.35); }
+  .zk__dc.fl-e .fr { inset:5px; border:3px solid #D9962B; box-shadow:inset 0 0 0 2px #FFE9A8, inset 0 0 0 4px #C0392B, inset 0 0 18px rgba(255,190,70,.7); }
+  .zk__dc.fl-e .fr b { width:26px; height:26px; background:radial-gradient(circle,#FFF8D6,#FFD86B); box-shadow:0 0 10px #FFC400; font-size:16px; line-height:26px; animation:mospk 1.4s ease-in-out infinite; }
+  @property --fa { syntax:'<angle>'; inherits:false; initial-value:0deg; } @keyframes frspin { to { --fa:360deg; } }
   .zk__dc.is-lux { background: linear-gradient(180deg,#FFFBEA,#FFF1CC); border-color: #F2C46B; }
   .zk__dc img { display: block; width: auto; max-width: 80%; height: 150px; margin: 0 auto 8px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(174,92,120,.3)); }
   .zk__dn { margin: 0 0 8px; font-family: var(--maru); font-weight: 700; font-size: 17px; color: var(--rose-deep); }
@@ -2882,10 +2903,10 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     else if(th){ nm=th.items[i-1][0]; src='img/'+th.items[i-1][1]; tx=th.items[i-1][2]||''; mk=th.emoji+' '+(+th.ym.slice(5))+'月のテーマ　★★☆☆☆'; }
     else if(t==='l'){ nm=LN[i-1]; src='img/lux-'+i+'.webp'; tx=LT[i-1]; mk='✨ 豪華スイーツ　★★★☆☆'; }
     else { nm=NN[i-1]; src='img/cake-'+i+'.webp'; tx=NT[i-1]; mk='🍰 ふつうのケーキ　★★☆☆☆'; }
-    var c=document.getElementById('zk-dc'); c.className='zk__dc'+(lux?' is-lux':'');
+    var c=document.getElementById('zk-dc'); var fl=(t==='e')?' fl-e':xq?' fl-x':(t==='l')?' fl-r':''; c.className='zk__dc'+(lux?' is-lux':'')+fl;
     var mo=(t==='e')?+EVENTS[i-1].date.slice(5,7):(xq?+xq.ym.slice(5):(th?+th.ym.slice(5):0));
-    c.innerHTML=(mo?moS(mo,'').replace('class="mo','class="mo mo--l'+(xq?' mo--ex':(t==='e'?' mo--ev':''))).replace('mo mo--l mo--ex"','mo mo--l mo--ex"')+'':'')+'<img src="'+src+'" alt=""><p class="zk__dm">'+mk+'</p><p class="zk__dn"></p><p class="zk__dt"></p><a class="zk__xs" target="_blank" rel="noopener">𝕏 シェア</a><button class="zk__dx" type="button">とじる</button>';
-    var dd=(ZK.d[t+':'+i]||'2026-11-20').split('-'); c.querySelector('.zk__dm').textContent+='　📅 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'; c.querySelector('.zk__xs').href=xurl('スイーツ図鑑に「'+nm+'」が載ったよ📖 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'); c.querySelector('.zk__dn').textContent=nm; c.querySelector('.zk__dt').textContent=tx?'💡 豆知識　'+tx:'';
+    c.innerHTML=(mo?moS(mo,'').replace('class="mo','class="mo mo--l'+(xq?' mo--ex':(t==='e'?' mo--ev':''))).replace('mo mo--l mo--ex"','mo mo--l mo--ex"')+'':'')+'<i class="fr" aria-hidden="true"><b></b><b></b><b></b><b></b></i><img src="'+src+'" alt=""><p class="zk__dm">'+mk+'</p><p class="zk__dn"></p><p class="zk__dt"></p><a class="zk__xs" target="_blank" rel="noopener">𝕏 シェア</a><button class="zk__dx" type="button">とじる</button>';
+    var dd=(ZK.d[t+':'+i]||'2026-11-20').split('-'); var FRI=['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎁']; var fe=FRI[mo||+dd[1]]||'🍰'; [].forEach.call(c.querySelectorAll('.fr b'),function(b){b.textContent=fe;}); c.querySelector('.zk__dm').textContent+='　📅 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'; c.querySelector('.zk__xs').href=xurl('スイーツ図鑑に「'+nm+'」が載ったよ📖 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'); c.querySelector('.zk__dn').textContent=nm; c.querySelector('.zk__dt').textContent=tx?'💡 豆知識　'+tx:'';
     document.getElementById('zk-d').classList.add('is-on');
   }
   document.getElementById('zk').addEventListener('click',function(e){
