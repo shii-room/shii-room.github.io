@@ -35,6 +35,21 @@
     for (k in LS_) if (owned('l', +k) && !out.some(function(s){ return s.t === 'l' && s.i === +k; })) out.push({ t: 'l', i: +k, name: SW.LN[k - 1], img: 'img/lux-' + k + '.webp', lux: true, excl: true, season: LS_[k], theme: 'ガチャ限定', tip: SW.LT[k - 1] || '' });
     return out; }
 
+  // ---- 月限定コレクションボーナス ----
+  // 持っている月限定スイーツ1個ごとに、ゲームでもらえるチケットが +1枚おまけになる確率が上がる（上限20%）
+  // テーマ月のスイーツ +0.5% / ガチャ限定(★4) +1% / ログイン限定(★5) +1.5%
+  var BMAX = 0.2;
+  function bonusRate(){
+    var z = zk(), r = 0, k, LS_ = SW.LUXS || {};
+    for (k in z){ if (!Array.isArray(z[k])) continue;
+      if (/^t\d{4}-\d{2}$/.test(k)) r += 0.005 * z[k].length;
+      else if (/^x\d{4}-\d{2}$/.test(k)) r += 0.01 * z[k].length;
+      else if (k === 'e') r += 0.015 * z[k].length;
+      else if (k === 'l') z[k].forEach(function(i){ if (LS_[i]) r += 0.01; }); }
+    return Math.min(BMAX, r);
+  }
+  function bonusRoll(n){ var r = bonusRate(), x = 0; for (var i = 0; i < n; i++) if (Math.random() < r) x++; return x; }
+
   // ---- ガチャチケット ----
   // shii_gacha: { t: 枚数, free: 無料1枚をもらった日, gd: ゲームで増やした日, gn: その日ゲームで増やした枚数, r: {種類: もらった日} }
   function gs(){ var g = rd('shii_gacha'); if (!g || typeof g.t !== 'number') g = { t: 0, free: '', gd: '', gn: 0, r: {} }; if (!g.r) g.r = {}; return g; }
@@ -45,11 +60,11 @@
   function earn(n, cap){      // ゲームで増やす。1日の上限あり。実際に増えた枚数を返す
     var g = gs(), t = today(); if (g.gd !== t){ g.gd = t; g.gn = 0; }
     var k = Math.max(0, Math.min(n, (cap || 5) - g.gn)); if (!k) return 0;
-    g.gn += k; g.t += k; wr('shii_gacha', g); return k;
+    var x = bonusRoll(k); g.gn += k; g.t += k + x; wr('shii_gacha', g); return k + x;
   }
   function reward(kind, n){   // 種類ごとに1日1回だけ（ガチャチケット）
     var g = gs(), t = today(); if (g.r[kind] === t || n < 1) return 0;
-    g.r[kind] = t; g.t += n; wr('shii_gacha', g); return n;
+    var x = bonusRoll(n); g.r[kind] = t; g.t += n + x; wr('shii_gacha', g); return n + x;
   }
   // ---- ダブりゲージ（ダブりが溜まるとスイーツ交換券） ----
   // shii_gauge: { g: いまのゲージ(0〜GMAX-1), c: 持っている交換券, u: 使った交換券の合計 }
@@ -71,5 +86,5 @@
   function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function preload(list, cb){ var n = list.length, done = 0, map = {}; if (!n) return cb(map); list.forEach(function(s){ var im = new Image(); im.onload = im.onerror = function(){ if (++done === n) cb(map); }; im.src = s.img; map[s.img] = im; }); }
 
-  window.SHP = { todayStatus: todayStatus, gauge: gg, gaugeAdd: gaugeAdd, GMAX: GMAX, coupons: coupons, useCoupon: useCoupon, today: today, zk: zk, owned: owned, add: add, all: all, ownedList: ownedList, tickets: tickets, daily: daily, earn: earn, reward: reward, use: use, rd: rd, wr: wr, shuffle: shuffle, preload: preload };
+  window.SHP = { todayStatus: todayStatus, gauge: gg, gaugeAdd: gaugeAdd, GMAX: GMAX, coupons: coupons, useCoupon: useCoupon, today: today, zk: zk, owned: owned, add: add, all: all, ownedList: ownedList, tickets: tickets, daily: daily, bonusRate: bonusRate, earn: earn, reward: reward, use: use, rd: rd, wr: wr, shuffle: shuffle, preload: preload };
 })();

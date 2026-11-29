@@ -300,6 +300,7 @@
       <li><span>スイーツタワーを高く積む <b>+1〜2</b><em class="ws" id="ws-t"></em></span><a href="tower.html">あそぶ</a></li>
       <li><span>スイーツ早押しでクリア <b>+1〜2</b><em class="ws" id="ws-r"></em></span><a href="reflex.html">あそぶ</a></li>
     </ul>
+    <p class="note" id="bn" style="margin:10px 2px 0;font-size:.82rem;line-height:1.6;opacity:.85"></p>
   </div>
 </main>
 
@@ -367,6 +368,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
 
   // 1日1枚のチケット
   var got = SHP.daily(); refresh();
+  (function(){ var r = Math.round(SHP.bonusRate() * 1000) / 10; $('bn').textContent = '✨ 月限定スイーツを持っていると、ゲームでもらえるチケットが1枚おまけでふえることがあるよ（いまのおまけ率 ' + r + '%／最大20%）'; })();
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
   function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); if (!m && s.season) return s.season; return m ? +m[1] : 0; }
