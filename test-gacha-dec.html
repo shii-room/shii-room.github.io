@@ -176,19 +176,20 @@
   .res__in > *:not(.fr):not(.res__rays):not(.mo) { position:relative; z-index:2; }
   .res__in > .fr { position:absolute; display:block; z-index:1; } .fr { inset:6px; border-radius:20px; pointer-events:none; z-index:1; border:2px dashed #F3B4CB; }
   .fr b { position:absolute; width:20px; height:20px; display:block; }
-  .fr b::before { content:'❀'; position:absolute; inset:0; font:16px/20px sans-serif; text-align:center; color:#F08FB0; }
+  .fr b { font:13px/20px 'Apple Color Emoji','Segoe UI Emoji',sans-serif; text-align:center; }
   .fr b:nth-child(1){ left:-8px; top:-8px; } .fr b:nth-child(2){ right:-8px; top:-8px; } .fr b:nth-child(3){ left:-8px; bottom:-8px; } .fr b:nth-child(4){ right:-8px; bottom:-8px; }
   .fr b { background:#FFF8FA; border-radius:50%; }
-  .res__in.is-lux .fr { border:3px double #E3B450; inset:6px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.9), inset 0 0 14px rgba(255,205,90,.55); }
-  .res__in.is-lux .fr b { background:#FFF4CC; width:22px; height:22px; }
-  .res__in.is-lux .fr b::before { content:'◆'; color:#E0A21B; font-size:15px; line-height:22px; text-shadow:0 0 6px #FFE27A; }
+  .res__in.is-lux .fr, .ten__in.is-lux .fr { border:3px double #E3B450; inset:6px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.9), inset 0 0 14px rgba(255,205,90,.55); }
+  .res__in.is-lux .fr b, .ten__in.is-lux .fr b { font-size:14px; line-height:22px; background:#FFF4CC; width:22px; height:22px; }
   .res__in.is-ex { background:linear-gradient(180deg,#FFF3FA,#EDF5FF 55%,#FFF7DA); box-shadow:0 6px 0 #D78BD2, 0 0 34px rgba(150,190,255,.85), 0 18px 40px rgba(94,53,64,.3); }
-  .res__in.is-ex .fr { inset:5px; border:4px solid transparent; border-radius:21px; background:linear-gradient(#FFF3FA,#EDF5FF) padding-box, conic-gradient(from var(--fa,0deg), #FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8) border-box; animation:frspin 4s linear infinite; background:none; }
-  .res__in.is-ex .fr::before { content:''; position:absolute; inset:-4px; border-radius:21px; padding:4px; background:conic-gradient(from var(--fa,0deg), #FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; animation:frspin 4s linear infinite; }
+  .res__in.is-ex .fr, .ten__in.is-ex .fr { inset:5px; border:4px solid transparent; border-radius:21px; background:linear-gradient(#FFF3FA,#EDF5FF) padding-box, conic-gradient(from var(--fa,0deg), #FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8) border-box; animation:frspin 4s linear infinite; background:none; }
+  .res__in.is-ex .fr::before, .ten__in.is-ex .fr::before { content:''; position:absolute; inset:-4px; border-radius:21px; padding:4px; background:conic-gradient(from var(--fa,0deg), #FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; animation:frspin 4s linear infinite; }
   @property --fa { syntax:'<angle>'; inherits:false; initial-value:0deg; } @keyframes frspin { to { --fa:360deg; } }
-  .res__in.is-ex .fr b { background:#fff; width:24px; height:24px; box-shadow:0 0 8px rgba(255,200,255,.9); }
-  .res__in.is-ex .fr b::before { content:'✦'; font-size:18px; line-height:24px; color:#FF8FC8; text-shadow:0 0 6px #fff, 0 0 10px #9AC8FF; animation:mospk 1.2s ease-in-out infinite; }
-  .res__in.is-ex .fr b:nth-child(2)::before { animation-delay:.3s; } .res__in.is-ex .fr b:nth-child(3)::before { animation-delay:.6s; } .res__in.is-ex .fr b:nth-child(4)::before { animation-delay:.9s; }
+  .res__in.is-ex .fr b, .ten__in.is-ex .fr b { background:#fff; width:24px; height:24px; box-shadow:0 0 8px rgba(255,200,255,.9); }
+  .res__in.is-ex .fr b, .ten__in.is-ex .fr b { font-size:15px; line-height:24px; }
+  .ten__in { position:relative; isolation:isolate; } .ten__in > .fr { position:absolute; display:block; } .ten__in > *:not(.fr) { position:relative; z-index:2; }
+  .ten__in.is-lux { background:linear-gradient(180deg,#FFFBEA,#FFEFC2); box-shadow:0 6px 0 #E3B450, 0 0 30px rgba(255,214,107,.8), 0 18px 40px rgba(94,53,64,.3); }
+  .ten__in.is-ex { background:linear-gradient(180deg,#FFF3FA,#EDF5FF 55%,#FFF7DA); box-shadow:0 6px 0 #D78BD2, 0 0 34px rgba(150,190,255,.85), 0 18px 40px rgba(94,53,64,.3); }
   /* 10連カード */
   .ten__c { border:2px solid transparent; padding:3px 0 2px; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg,#F6C6D8,#fff 45%,#F6C6D8) border-box; }
   .ten__c.is-lux { border:2px solid transparent; background:linear-gradient(#FFF9E0,#FFF1BE) padding-box, linear-gradient(135deg,#B8791A,#FFE27A 30%,#E3B450 55%,#FFF3B0 75%,#B8791A) border-box; box-shadow:0 0 0 1px #fff inset, 0 0 12px rgba(255,200,60,.8); }
@@ -249,7 +250,8 @@
   </div>
 
   <div class="xc" id="ten" hidden>
-    <div class="xc__in ten__in">
+    <div class="xc__in ten__in" id="ten-in">
+      <i class="fr" aria-hidden="true"><b></b><b></b><b></b><b></b></i>
       <h2 id="ten-h">🎰 10連けっか</h2>
       <p class="gg__n" id="ten-s"></p>
       <div class="ten__g" id="ten-g"></div>
@@ -370,6 +372,9 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
 
   function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); return m ? +m[1] : 0; }
   function moHtml(s, big){ var m = moOf(s); return m ? '<span class="mo' + (big ? ' mo--l' : '') + (s.excl ? ' mo--ex' : '') + '" data-m="' + m + '"><b>' + m + '</b><i>月</i></span>' : ''; }
+  var FRI = ['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎄'];
+  function curMo(){ return +SHP.today().slice(5, 7); }
+  function frSet(el, m){ var e = FRI[+m] || '🍰'; [].forEach.call(el.querySelectorAll('.fr b'), function(b){ b.textContent = e; }); }
   function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
   function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
   var P_EX = 0.05, P_LUX = 0.15, P_UNSEEN = 0.75;  // 提供割合（排出率表もここを参照）
@@ -471,7 +476,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
     if (!isNew){ var pt = s.excl ? 3 : s.lux ? 2 : 1; gotC = SHP.gaugeAdd(pt); var gv = SHP.gauge();
       dupTx = 'もう持ってるスイーツだったよ（ダブり）\n🍬 ダブりゲージ +' + pt + (gotC ? '\n🎫 スイーツ交換券をゲット！' : '（あと ' + (SHP.GMAX - gv.g) + ' で交換券）'); }
     setTimeout(function(){
-      $('res-in').className = 'res__in' + (lux ? ' is-lux' : '') + (s.excl ? ' is-ex' : '');
+      $('res-in').className = 'res__in' + (lux ? ' is-lux' : '') + (s.excl ? ' is-ex' : ''); frSet($('res-in'), moOf(s) || curMo());
       var rar = $('res-rar'); rar.className = 'res__rar' + (lux ? ' shine' : '');
       rar.textContent = (s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ')) + '\n' + stars(starN(s));
       var im = $('res-img'); im.src = s.img; im.alt = s.name; im.style.height = lux ? '150px' : '120px'; im.className = 'res__img'; void im.offsetWidth; im.className = 'res__img pop';
@@ -530,13 +535,14 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
     $('ten-s').textContent = '新しい ' + tenStat.newN + ' 種 ・ ダブり ' + (10 - tenStat.newN) + ' 個';
     $('ten-d').textContent = tenStat.dupG ? '🍬 ダブりゲージ +' + tenStat.dupG + (tenStat.coupons ? '\n🎫 スイーツ交換券 +' + tenStat.coupons + ' 枚！' : '') : '';
     $('ten-all').hidden = true; $('ten-end').hidden = false; $('ten-again').disabled = SHP.tickets() < 10;
+    $('ten-in').className = 'xc__in ten__in' + (best === 2 ? ' is-ex' : best === 1 ? ' is-lux' : ''); frSet($('ten-in'), curMo());
     if (best){ sfxOpen(true); }
   }
   function ten(){
     if (busy || SHP.tickets() < 10) { refresh(); return; }
     busy = true; for (var u = 0; u < 10; u++) SHP.use();
     ac(); sfxCrank(); $('machine').classList.add('is-spin');
-    var dupG = 0, coupons = 0, newN = 0, i; tenRes = []; tenOpened = 0;
+    var dupG = 0, coupons = 0, newN = 0, i; tenRes = []; tenOpened = 0; $('ten-in').className = 'xc__in ten__in'; frSet($('ten-in'), curMo());
     for (i = 0; i < 10; i++){
       var s = roll(), isNew = SHP.add(s.t, s.i);
       if (!isNew){ var pt = s.excl ? 3 : s.lux ? 2 : 1; dupG += pt; coupons += SHP.gaugeAdd(pt) || 0; } else newN++;
