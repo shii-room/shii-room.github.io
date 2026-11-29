@@ -340,7 +340,7 @@
       var e = $(a[0]); if (!e) return; var n = a[1], mx = a[2];
       e.className = 'ws' + (n >= mx ? ' is-done' : n > 0 ? ' is-ok' : ''); e.textContent = n >= mx ? '✅ 今日はゲット済み' : n > 0 ? '今日 ' + n + '/' + mx + '（まだもらえる）' : '今日はまだもらえるよ'; });
     var gv = SHP.gauge(); $('gg-b').style.width = (gv.g / SHP.GMAX * 100) + '%'; $('gg-g').textContent = gv.g; $('gg-m').textContent = SHP.GMAX; $('gg-c').textContent = gv.c; $('gg-ex').disabled = gv.c < 1;
-    var ym = SHP.today().slice(0, 7), cur = all.filter(function(s){ return s.excl && s.t === 'x' + ym; });
+    var ym = SHP.today().slice(0, 7), cur = all.filter(function(s){ return s.excl && (s.t === 'x' + ym || s.season); });
     $('ex').hidden = !cur.length;
     if (cur.length){
       var got = cur.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
@@ -354,7 +354,7 @@
   var got = SHP.daily(); refresh();
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
-  function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); if (!m && s.t === 'l' && SW.LUXM) return SW.LUXM[s.i] || 0; return m ? +m[1] : 0; }
+  function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); if (!m && s.season) return s.season; return m ? +m[1] : 0; }
   function moHtml(s, big){ var m = moOf(s); return m ? '<span class="mo' + (big ? ' mo--l' : '') + (s.excl ? ' mo--ex' : '') + '" data-m="' + m + '"><b>' + m + '</b><i>月</i></span>' : ''; }
   var FRI = ['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎁'];
   function curMo(){ return +SHP.today().slice(5, 7); }
@@ -575,7 +575,7 @@
       h += '<div class="rt__hero"><small>' + (d.getMonth() + 1) + '月のガチャ</small><b>' + (pe ? '限定スイーツ 登場中！' : 'レアが出るとキラキラ✨') + '</b></div>';
       h += '<div class="rt__bar">' + seg.map(function(x){ return '<i style="width:' + x[1] * 100 + '%;background:' + x[2] + '"></i>'; }).join('') + '</div>';
       h += '<div class="rt__cards">' + seg.map(function(x, k){ var cls = ['rt__c--ex', 'rt__c--lux', 'rt__c'][k + (pe ? 0 : 1)] ; return '<div class="rt__c ' + cls + '"><span>' + x[0] + '</span><b>' + pct(x[1]) + '<em>%</em></b><small>' + x[3].length + '種 ・ 1種あたり ' + pct(x[1] / x[3].length) + '%</small><u>持ってる ' + have(x[3]) + ' / ' + x[3].length + '</u></div>'; }).join('') + '</div>';
-      if (pe) h += '<div class="rt__ex"><b>🌈 ガチャ限定ってなに？</b>ガチャでしか手に入らない、とくべつなスイーツ。拍手でも交換券でも手に入りません。毎月ふえて、前の月の限定もずっと出ます。出たときはお祝い演出つき！ダブってもゲージが+3たまります。</div>'; h += '<p class="rt__fn">※ 表示は基本の割合です。未所持が出やすくなる仕組みは「ルール」を見てね。</p>';
+      if (pe) h += '<div class="rt__ex"><b>🌈 ガチャ限定ってなに？</b>ガチャでしか手に入らない、とくべつなスイーツ。拍手でも交換券でも手に入りません。毎月ふえて、前の月の限定もずっと出ます（クリスマスケーキとブッシュドノエルは毎年12月だけ）。出たときはお祝い演出つき！ダブってもゲージが+3たまります。</div>'; h += '<p class="rt__fn">※ 表示は基本の割合です。未所持が出やすくなる仕組みは「ルール」を見てね。</p>';
     } else if (rtTab === 'list'){
       var sec = function(title, cls, list, p, mask, badge){ if (!list.length) return ''; var each = p / list.length;
         return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '%</span></div><div class="rt__g">' + list.map(function(s){

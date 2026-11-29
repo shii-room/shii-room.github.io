@@ -19,7 +19,10 @@
   function all(ymArg){
     var out = [], i, j, ym = ymArg || ymNow();
     for (i = 0; i < SW.NN.length; i++) out.push({ t: 'n', i: i + 1, name: SW.NN[i], img: 'img/cake-' + (i + 1) + '.webp', lux: false, tip: SW.NT[i] || '' });
-    for (i = 0; i < SW.LN.length; i++) out.push({ t: 'l', i: i + 1, name: SW.LN[i], img: 'img/lux-' + (i + 1) + '.webp', lux: true, tip: SW.LT[i] || '' });
+    var LS_ = SW.LUXS || {}, mon = +String(ym).slice(5, 7);
+    for (i = 0; i < SW.LN.length; i++){
+      if (LS_[i + 1]){ if (LS_[i + 1] === mon) out.push({ t: 'l', i: i + 1, name: SW.LN[i], img: 'img/lux-' + (i + 1) + '.webp', lux: true, excl: true, season: LS_[i + 1], theme: 'ガチャ限定', tip: SW.LT[i] || '' }); continue; }   // 毎年その月だけ出るガチャ限定
+      out.push({ t: 'l', i: i + 1, name: SW.LN[i], img: 'img/lux-' + (i + 1) + '.webp', lux: true, tip: SW.LT[i] || '' }); }
     for (j = 0; j < SW.THEMES.length; j++){ var th = SW.THEMES[j]; if (th.ym > ym) continue;
       for (i = 0; i < th.items.length; i++) out.push({ t: 't' + th.ym, i: i + 1, name: th.items[i][0], img: 'img/' + th.items[i][1], lux: false, theme: th.name, tip: th.items[i][2] || '' }); }
     var EX = SW.EXCL || [];
@@ -27,7 +30,10 @@
       for (i = 0; i < ex.items.length; i++) out.push({ t: 'x' + ex.ym, i: i + 1, name: ex.items[i][0], img: 'img/' + ex.items[i][1], lux: true, excl: true, theme: 'ガチャ限定', tip: ex.items[i][2] || '' }); }
     return out;
   }
-  function ownedList(){ return all().filter(function(s){ return owned(s.t, s.i); }); }
+  function ownedList(){
+    var out = all().filter(function(s){ return owned(s.t, s.i); }), LS_ = SW.LUXS || {}, k;
+    for (k in LS_) if (owned('l', +k) && !out.some(function(s){ return s.t === 'l' && s.i === +k; })) out.push({ t: 'l', i: +k, name: SW.LN[k - 1], img: 'img/lux-' + k + '.webp', lux: true, excl: true, season: LS_[k], theme: 'ガチャ限定', tip: SW.LT[k - 1] || '' });
+    return out; }
 
   // ---- ガチャチケット ----
   // shii_gacha: { t: 枚数, free: 無料1枚をもらった日, gd: ゲームで増やした日, gn: その日ゲームで増やした枚数, r: {種類: もらった日} }

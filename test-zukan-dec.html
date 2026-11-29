@@ -2844,7 +2844,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   // 豪華ケーキ：今月のケーキが10個たまったら、10個を豪華ケーキ1個に交換できる（飾りかえ。この端末だけ・月がかわるとリセット。数字は減らない）
   var LUXK='shii_clap_lux', LUXN=12, lux=0;
   function loadLux(){ try{ var v=JSON.parse(localStorage.getItem(LUXK)||'null'); lux=(v&&v.ym===ym)?Math.max(0,Math.floor(+v.n||0)):0; }catch(e){ lux=0; } }
-  var NN=SW.NN, LN=SW.LN, THEMES=SW.THEMES, NT=SW.NT, LT=SW.LT, EXCL=SW.EXCL||[], EVENTS=SW.EVENTS||[], LUXM=SW.LUXM||{};  // スイーツのデータは sweets-data.js（ガチャ・神経衰弱と共通）
+  var NN=SW.NN, LN=SW.LN, THEMES=SW.THEMES, NT=SW.NT, LT=SW.LT, EXCL=SW.EXCL||[], EVENTS=SW.EVENTS||[], LUXS=SW.LUXS||{};  // スイーツのデータは sweets-data.js（ガチャ・神経衰弱と共通）
   function LYM(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2); }
   function themeOf(m){ for(var j=0;j<THEMES.length;j++) if(THEMES[j].ym===m) return THEMES[j]; return null; }
   var ZK=(function(){ var z={n:[],l:[],d:{}}; try{ var v=JSON.parse(localStorage.getItem('shii_zukan')||'null'); if(v&&typeof v==='object'){ for(var k in v) if(Array.isArray(v[k])) z[k]=v[k]; if(v.d&&typeof v.d==='object') z.d=v.d; } }catch(e){} return z; })();
@@ -2872,7 +2872,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   }
   function zkCount(){ var e=document.getElementById('clap-zkn'); if(e) var ta=zkTotal(); e.textContent='('+ta[0]+'/'+ta[1]+')'; }
   function zkRender(){
-    var h=function(t,names,pre,ext,cls){ var o='',i; for(i=0;i<names.length;i++){ var on=zkGet(t,i+1); o+='<div class="zk__it '+cls+(on?' is-on2':' is-no')+'" data-t="'+t+'" data-i="'+(i+1)+'">'+(on&&t==='l'&&LUXM[i+1]?moS(LUXM[i+1],''):'')+'<img src="img/'+pre+(i+1)+'.webp" alt="" loading="lazy"><span>'+(on?names[i]:'？？？')+'</span></div>'; } return o; };
+    var h=function(t,names,pre,ext,cls){ var o='',i; for(i=0;i<names.length;i++){ var on=zkGet(t,i+1); o+='<div class="zk__it '+cls+(on?' is-on2':' is-no')+'" data-t="'+t+'" data-i="'+(i+1)+'">'+(on&&t==='l'&&LUXS[i+1]?moS(LUXS[i+1],' mo--ex'):'')+'<img src="img/'+pre+(i+1)+'.webp" alt="" loading="lazy"><span>'+(on?names[i]:'？？？')+'</span></div>'; } return o; };
     document.getElementById('zk-n').innerHTML=h('n',NN,'cake-','webp','');
     document.getElementById('zk-l').innerHTML=h('l',LN,'lux-','webp','is-lux');
     var tz=document.getElementById('zk-th'), th='', j, it, o, q, ta=zkTotal();
@@ -2912,11 +2912,11 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     if(t==='e'){ var ee=EVENTS[i-1]; lux=true; nm=ee.name; src='img/'+ee.img; tx=ee.tip; mk='🎁 ログイン限定　★★★★★'; }
     else if(xq){ lux=true; nm=xq.items[i-1][0]; src='img/'+xq.items[i-1][1]; tx=xq.items[i-1][2]||''; mk='🌈 '+(+xq.ym.slice(5))+'月のガチャ限定　★★★★☆'; }
     else if(th){ nm=th.items[i-1][0]; src='img/'+th.items[i-1][1]; tx=th.items[i-1][2]||''; mk=th.emoji+' '+(+th.ym.slice(5))+'月のテーマ　★★☆☆☆'; }
-    else if(t==='l'){ nm=LN[i-1]; src='img/lux-'+i+'.webp'; tx=LT[i-1]; mk=(LUXM[i]?'✨ '+LUXM[i]+'月の豪華スイーツ':'✨ 豪華スイーツ')+'　★★★☆☆'; }
+    else if(t==='l'){ nm=LN[i-1]; src='img/lux-'+i+'.webp'; tx=LT[i-1]; mk=LUXS[i]?'🌈 毎年'+LUXS[i]+'月だけのガチャ限定　★★★★☆':'✨ 豪華スイーツ　★★★☆☆'; }
     else { nm=NN[i-1]; src='img/cake-'+i+'.webp'; tx=NT[i-1]; mk='🍰 ふつうのケーキ　★★☆☆☆'; }
-    var c=document.getElementById('zk-dc'); var fl=(t==='e')?' fl-e':xq?' fl-x':(t==='l')?' fl-r':''; c.className='zk__dc'+(lux?' is-lux':'')+fl;
-    var mo=(t==='e')?+EVENTS[i-1].date.slice(5,7):(xq?+xq.ym.slice(5):(th?+th.ym.slice(5):(t==='l'?(LUXM[i]||0):0)));
-    c.innerHTML=(mo?moS(mo,'').replace('class="mo','class="mo mo--l'+(xq?' mo--ex':(t==='e'?' mo--ev':''))).replace('mo mo--l mo--ex"','mo mo--l mo--ex"')+'':'')+'<i class="fr" aria-hidden="true"><b></b><b></b><b></b><b></b></i><img src="'+src+'" alt=""><p class="zk__dm">'+mk+'</p><p class="zk__dn"></p><p class="zk__dt"></p><a class="zk__xs" target="_blank" rel="noopener">𝕏 シェア</a><button class="zk__dx" type="button">とじる</button>';
+    var c=document.getElementById('zk-dc'); var fl=(t==='e')?' fl-e':xq?' fl-x':(t==='l')?(LUXS[i]?' fl-x':' fl-r'):''; c.className='zk__dc'+(lux?' is-lux':'')+fl;
+    var mo=(t==='e')?+EVENTS[i-1].date.slice(5,7):(xq?+xq.ym.slice(5):(th?+th.ym.slice(5):(t==='l'?(LUXS[i]||0):0)));
+    c.innerHTML=(mo?moS(mo,'').replace('class="mo','class="mo mo--l'+((xq||(t==='l'&&LUXS[i]))?' mo--ex':(t==='e'?' mo--ev':''))).replace('mo mo--l mo--ex"','mo mo--l mo--ex"')+'':'')+'<i class="fr" aria-hidden="true"><b></b><b></b><b></b><b></b></i><img src="'+src+'" alt=""><p class="zk__dm">'+mk+'</p><p class="zk__dn"></p><p class="zk__dt"></p><a class="zk__xs" target="_blank" rel="noopener">𝕏 シェア</a><button class="zk__dx" type="button">とじる</button>';
     var dd=(ZK.d[t+':'+i]||'2026-11-20').split('-'); var FRI=['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎁']; var fe=mo?(FRI[mo]||'🍰'):(t==='l'?'✨':'🍰'); [].forEach.call(c.querySelectorAll('.fr b'),function(b){b.textContent=fe;}); c.querySelector('.zk__dm').textContent+='　📅 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'; c.querySelector('.zk__xs').href=xurl('スイーツ図鑑に「'+nm+'」が載ったよ📖 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'); c.querySelector('.zk__dn').textContent=nm; c.querySelector('.zk__dt').textContent=tx?'💡 豆知識　'+tx:'';
     document.getElementById('zk-d').classList.add('is-on');
   }
@@ -2938,11 +2938,12 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     for(j=n-1;j>0;j--){ var q=Math.floor(r()*(j+1)), tmp=a[j]; a[j]=a[q]; a[q]=tmp; }
     return a[p];
   }
+  function luxIdx(idx){ if(!ym||ym<'2026-12') return idx%LUXN; var pool=[],k; for(k=1;k<=LUXN;k++) if(!LUXS[k]) pool.push(k-1); return pool[pickI('l',pool.length,idx)]; }   // 12月から：ガチャ限定の豪華(クリスマスケーキ・ブッシュドノエル)は拍手では出ない
   var SLOTS=[[3,14],[16,28],[3,42],[16,56],[3,70],[16,84]];
   function aroundHTML(k){
     var L=Math.min(lux,Math.floor(k/10)), norm=k-L*10, n=Math.min(L+norm,12), h='', i, isL, src, side, ht, top, x, H=($('clap-around')&&$('clap-around').offsetHeight)||370, cur=[4,4];
     for(i=0;i<n;i++){ isL=i<L; side=i%2; ht=isL?58:38;
-      var TH=isL?null:themeOf(ym), ti=TH?pickI('t',TH.items.length,i-L):0, li=pickI('l',LUXN,i), ni=pickI('n',9,i-L);
+      var TH=isL?null:themeOf(ym), ti=TH?pickI('t',TH.items.length,i-L):0, li=luxIdx(i), ni=pickI('n',9,i-L);
       if(isL) zkAdd('l',li+1); else if(TH) zkAdd('t'+TH.ym,ti+1); else zkAdd('n',ni+1);
       src=isL?'img/lux-'+(li+1)+'.webp':TH?'img/'+TH.items[ti][1]:'img/cake-'+(ni+1)+'.webp';
       top=Math.min(cur[side],Math.max(0,H-ht-2)); cur[side]+=ht+8;
