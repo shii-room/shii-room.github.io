@@ -97,6 +97,17 @@
   .rt__i img { width:100%; height:54px; object-fit:contain; display:block; margin-bottom:2px; } .rt__i b { display:block; margin-top:2px; font-size:11px; color:var(--rose-deep); }
   .rt__i.is-no img { filter:brightness(0) opacity(.5); } .rt__i.is-have::after { content:'✓'; position:absolute; top:2px; right:4px; font-size:11px; color:#2e9e5b; }
   .rt__i em { display:block; font-style:normal; font-size:9px; color:var(--ink-sub); font-weight:600; }
+  .rt__tabs { display:flex; gap:4px; padding:3px; border-radius:999px; background:#F8D9E4; } .rt__tab { flex:1; border:0; border-radius:999px; padding:7px 0; font:inherit; font-size:12px; font-weight:800; color:var(--rose-deep); background:transparent; } .rt__tab.is-on { background:#fff; box-shadow:0 2px 0 #E6A6BE; }
+  .rt__hero { margin:2px 0 6px; padding:14px 10px; border-radius:16px; text-align:center; color:#fff; background:linear-gradient(120deg,#F58FB4,#F6B26B 55%,#F58FB4); background-size:200% 100%; animation:rtsh 6s linear infinite; text-shadow:0 1px 0 rgba(0,0,0,.15); } @keyframes rtsh { to { background-position:-200% 0; } }
+  .rt__hero small { display:block; font-size:11px; font-weight:700; opacity:.95; } .rt__hero b { font-size:19px; letter-spacing:.04em; }
+  .rt__cards { display:grid; gap:8px; } .rt__c { position:relative; display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 8px; padding:10px 12px; border-radius:14px; background:#fff; box-shadow:0 3px 0 #F0C6D6; border-left:6px solid #F6A9C4; }
+  .rt__c--lux { border-left-color:#F2B93B; background:linear-gradient(90deg,#FFF8DC,#fff); } .rt__c--ex { border-left-color:#8EC9FF; background:linear-gradient(90deg,#FFE9F4,#E9F4FF 60%,#FFF6D6); }
+  .rt__c span { font-size:13px; font-weight:800; } .rt__c b { grid-row:span 3; grid-column:2; grid-row:1 / span 3; font-size:28px; line-height:1; color:var(--rose-deep); } .rt__c b em { font-size:14px; font-style:normal; }
+  .rt__c small { font-size:10px; color:var(--ink-sub); font-weight:700; } .rt__c u { text-decoration:none; font-size:10px; font-weight:800; color:#2e9e5b; }
+  .rt__fn { margin:10px 4px 0; font-size:10px; color:var(--ink-sub); text-align:center; }
+  .rt__bd { position:absolute; top:3px; left:3px; padding:1px 5px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#F6A9C4; z-index:1; } .rt__bd--r { background:#F2B93B; } .rt__bd--ex { background:linear-gradient(90deg,#FF7FB8,#5AB0FF); }
+  .rt__new { position:absolute; top:3px; right:3px; padding:1px 4px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#FF4F6E; z-index:1; } .rt__i.is-have .rt__new { right:16px; }
+  .rt__n ol { margin:0; padding-left:20px; } .rt__n li { margin-bottom:10px; } .rt__n li b { font-size:12px; }
   .rt__n { margin:14px 0 0; padding:10px 12px; border-radius:12px; background:#fff; font-size:11px; line-height:1.7; color:var(--ink-sub); } .rt__n b { color:var(--ink); }
   .rt__open { display:block; width:100%; margin:12px 0 0; }
   .zkf { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:90; background:transparent; }
@@ -180,6 +191,7 @@
     <div class="rt__in" role="dialog" aria-label="提供割合">
       <h2>📊 提供割合</h2>
       <p class="rt__d" id="rt-d"></p>
+      <div class="rt__tabs" id="rt-t"></div>
       <div class="rt__sc" id="rt-b"></div>
       <div class="row"><button class="btn" id="rt-x" type="button">とじる</button></div>
     </div>
@@ -399,23 +411,37 @@
   $('res-again').addEventListener('click', function(){ closeRes(); setTimeout(spin, 120); });
   $('res').addEventListener('click', function(e){ if (e.target === $('res')) closeRes(); });
   // ---------- 提供割合（ソシャゲの「提供割合」みたいな表） ----------
-  function pct(x){ var v = x * 100; return (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, function(m){ return m === '.00' || m === '.0' ? '' : m; }) + '%'; }
+  function pct(x){ var v = x * 100; return (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, ''); }
+  var rtTab = 'rate';
   function rtDraw(){
     var all = SHP.all(), ex = all.filter(function(s){ return s.excl; }), lx = all.filter(function(s){ return s.lux && !s.excl; }), nm = all.filter(function(s){ return !s.lux && !s.excl; });
-    var pe = ex.length ? P_EX : 0, pl = (1 - pe) * P_LUX, pn = 1 - pe - pl, base = nm.filter(function(s){ return !s.theme; }), th = nm.filter(function(s){ return s.theme; });
-    var d = new Date(); $('rt-d').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月のラインナップ（全 ' + all.length + ' 種）';
-    function row(c, n, list, p){ return '<tr><td><span class="rt__dot" style="background:' + c + '"></span>' + n + '<small>（' + list.length + '種）</small></td><td>' + pct(p) + '</td></tr>'; }
-    var bar = (pe ? '<i style="width:' + pe * 100 + '%;background:linear-gradient(90deg,#FF9ECF,#8EC9FF,#FFD86B)"></i>' : '') + '<i style="width:' + pl * 100 + '%;background:#F2B93B"></i><i style="width:' + pn * 100 + '%;background:#F6A9C4"></i>';
-    var h = '<div class="rt__bar">' + bar + '</div><table class="rt__sum">' + (pe ? row('#8EC9FF', '🌈 ガチャ限定', ex, pe) : '') + row('#F2B93B', '✨ レア（豪華スイーツ）', lx, pl) + row('#F6A9C4', '🍰 ふつう' + (th.length ? '＋今月のテーマ' : ''), nm, pn) + '</table>';
-    function sec(title, cls, list, p, mask){ if (!list.length) return ''; var each = p / list.length;
-      return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '</span></div><div class="rt__g">' + list.map(function(s){
-        var on = SHP.owned(s.t, s.i), hide = mask && !on;
-        return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '"><img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '</b></div>'; }).join('') + '</div>'; }
-    h += sec('🌈 ガチャ限定', 'is-ex', ex, pe, true) + sec('✨ レア', 'is-lux', lx, pl) + sec('🍰 ふつう＋テーマ', '', nm, pn);
-    h += '<div class="rt__n"><b>■ くわしいルール</b><br>・まず「限定→レア→ふつう」の順に、上の割合で種類が決まります。その中のスイーツは、どれも同じ確率です。<br>・<b>まだ持っていないスイーツが、たまに出やすく</b>なる仕組みがあります（同じ種類の中で、約' + Math.round(P_UNSEEN * 100) + '%の確率で未所持から選ばれます）。表の数字は、この仕組みを入れる前の基本の割合です。<br>・ダブりが出ると、ダブりゲージがたまります（ふつう+1・レア+2・ガチャ限定+3）。満タンで交換券1枚、好きなスイーツと交換できます。<br>・月がかわると、ラインナップと割合が変わります。<br>・確率は、予告なく調整することがあります。</div>';
+    var pe = ex.length ? P_EX : 0, pl = (1 - pe) * P_LUX, pn = 1 - pe - pl, th = nm.filter(function(s){ return s.theme; }), d = new Date();
+    var have = function(l){ return l.filter(function(s){ return SHP.owned(s.t, s.i); }).length; };
+    $('rt-d').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月のラインナップ（全 ' + all.length + ' 種）';
+    var tabs = [['rate', '割合'], ['list', 'ラインナップ'], ['rule', 'ルール']];
+    $('rt-t').innerHTML = tabs.map(function(t){ return '<button type="button" class="rt__tab' + (rtTab === t[0] ? ' is-on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    var h = '';
+    if (rtTab === 'rate'){
+      var seg = [];
+      if (pe) seg.push(['🌈 ガチャ限定', pe, 'linear-gradient(90deg,#FF9ECF,#8EC9FF,#FFD86B)', ex]);
+      seg.push(['✨ レア', pl, '#F2B93B', lx]); seg.push(['🍰 ふつう' + (th.length ? '＋テーマ' : ''), pn, '#F6A9C4', nm]);
+      h += '<div class="rt__hero"><small>' + (d.getMonth() + 1) + '月のガチャ</small><b>' + (pe ? '限定スイーツ 登場中！' : 'レアが出るとキラキラ✨') + '</b></div>';
+      h += '<div class="rt__bar">' + seg.map(function(x){ return '<i style="width:' + x[1] * 100 + '%;background:' + x[2] + '"></i>'; }).join('') + '</div>';
+      h += '<div class="rt__cards">' + seg.map(function(x, k){ var cls = ['rt__c--ex', 'rt__c--lux', 'rt__c'][k + (pe ? 0 : 1)] ; return '<div class="rt__c ' + cls + '"><span>' + x[0] + '</span><b>' + pct(x[1]) + '<em>%</em></b><small>' + x[3].length + '種 ・ 1種あたり ' + pct(x[1] / x[3].length) + '%</small><u>持ってる ' + have(x[3]) + ' / ' + x[3].length + '</u></div>'; }).join('') + '</div>';
+      h += '<p class="rt__fn">※ 表示は基本の割合です。未所持が出やすくなる仕組みは「ルール」を見てね。</p>';
+    } else if (rtTab === 'list'){
+      var sec = function(title, cls, list, p, mask, badge){ if (!list.length) return ''; var each = p / list.length;
+        return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '%</span></div><div class="rt__g">' + list.map(function(s){
+          var on = SHP.owned(s.t, s.i), hide = mask && !on, now = s.theme && !s.excl && s.t === 't' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '"><span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '限定' : badge === 'r' ? 'レア' : 'N') + '</span>' + (now ? '<span class="rt__new">NEW</span>' : '') + '<img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
+      h += sec('🌈 ガチャ限定', 'is-ex', ex, pe, true, 'ex') + sec('✨ レア', 'is-lux', lx, pl, false, 'r') + sec('🍰 ふつう＋テーマ', '', nm, pn, false, 'n');
+    } else {
+      h += '<div class="rt__n"><ol><li><b>種類が決まる</b><br>限定→レア→ふつうの順に、割合のとおりに決まります。同じ種類の中では、どのスイーツも同じ確率です。</li><li><b>未所持が出やすい</b><br>同じ種類の中で、約' + Math.round(P_UNSEEN * 100) + '%の確率で「まだ持っていないスイーツ」から選ばれます。そのぶん、図鑑がうまりやすくなります。</li><li><b>ダブりゲージ</b><br>ダブりが出るとたまります（ふつう+1・レア+2・ガチャ限定+3）。満タンで交換券1枚、好きなスイーツと交換できます。※ガチャ限定は交換できません。</li><li><b>月がかわると</b><br>ラインナップと割合が変わります。過去の月のスイーツも、ふつうの枠で出ることがあります。</li></ol><p class="rt__fn">確率は、予告なく調整することがあります。</p></div>';
+    }
     $('rt-b').innerHTML = h;
   }
-  $('rt-open').addEventListener('click', function(){ rtDraw(); $('rt').hidden = false; $('rt-b').scrollTop = 0; });
+  $('rt-t').addEventListener('click', function(e){ var b = e.target.closest('.rt__tab'); if (!b) return; rtTab = b.dataset.t; rtDraw(); $('rt-b').scrollTop = 0; });
+  $('rt-open').addEventListener('click', function(){ rtTab = 'rate'; rtDraw(); $('rt').hidden = false; $('rt-b').scrollTop = 0; });
   $('rt-x').addEventListener('click', function(){ $('rt').hidden = true; });
   $('rt').addEventListener('click', function(e){ if (e.target.id === 'rt') $('rt').hidden = true; });
 
