@@ -267,6 +267,18 @@
   .fx i { opacity:.6; }
   #spin { background:linear-gradient(110deg,#F59BB9 0%,#EC7FA3 45%,#F8B3C9 55%,#EC7FA3 65%,#F59BB9 100%); background-size:220% 100%; }
   #spin10 { color:#8A5320; background:linear-gradient(145deg,#FFF6D8,#FFE3A0 70%,#FFD37A); box-shadow:0 4px 0 #E5B964; }
+
+  /* ---- ガチャ機とボタンを、スクロールなしで見せる ---- */
+  .page > * { order:20; } .page > .ttl { order:0; } .page > .sel { order:1; } .page > #back { order:1; } .page > #hero { order:2; } .page > #led { order:3; } .page > .chip { order:4; } .page > #msg { order:5; }
+  .page > #machine { order:6; } .page > #tap { order:7; } .page > #spin { order:8; } .page > #spin10 { order:9; } .page > #rt-open { order:10; } .page > .lead.gv { order:11; } .page > #ex { order:13; }
+  body:not(.sel) .page { gap:8px; } body:not(.sel) .ttl__en { display:none; } body:not(.sel) .ttl__ja { font-size:19px; line-height:1.2; }
+  body:not(.sel) #back { padding:4px 12px !important; font-size:11px !important; box-shadow:0 3px 0 #E6A6BE; }
+  body:not(.sel) .hero12 { padding:7px 10px 7px; } body:not(.sel) .hero12__s { display:none; } body:not(.sel) .hero12__t { font-size:18px; margin:0; } body:not(.sel) .hero12__d { margin-top:2px; font-size:11px; }
+  body:not(.sel) .led { height:28px; padding:2px; } body:not(.sel) .led__in span { font-size:12px; }
+  body:not(.sel) .chip { padding:2px 14px; } body:not(.sel) .chip b { font-size:17px; }
+  body:not(.sel) .machine { width:min(190px, 21vh, 52vw); margin-top:0; }
+  body:not(.sel) #spin { padding:11px 26px; } body:not(.sel) #spin10 { padding:7px 18px; }
+  body:not(.sel) #tap:empty { display:none; } body:not(.sel) #msg:empty { display:none; }
 </style>
 </head>
 <body class="sel">
