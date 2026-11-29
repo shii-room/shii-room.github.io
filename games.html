@@ -34,6 +34,7 @@
   <div class="ttl"><p class="ttl__en">SHII GAMES</p><h1 class="ttl__ja">しぃゲームズ</h1></div>
   <p class="lead">あそんで <b>ガチャチケット</b> をあつめよう🎟<br>スイーツ図鑑がふえるほど、ゲームもにぎやかに♡</p>
   <span class="chip">🎟 チケット <b id="tk">0</b> 枚</span>
+  <p class="bn" id="bn" style="margin:10px auto 0;max-width:30em;font-size:.82rem;line-height:1.7;opacity:.9;text-align:center;text-wrap:pretty"></p>
 
   <a class="g" href="game.html">
     <span class="g__ic"><img src="img/cake-1.webp" alt=""></span>
@@ -68,6 +69,7 @@
   var $ = function(id){ return document.getElementById(id); };
   function num(k){ try { return Math.max(0, Math.floor(+localStorage.getItem(k) || 0)); } catch (e) { return 0; } }
   SHP.daily();
+  (function(){ var r = Math.round(SHP.bonusRate() * 1000) / 10; $('bn').textContent = '✨ 月限定スイーツを持っていると、ゲームでもらえるチケットが1枚おまけでふえることがあるよ！（いまのおまけ率 ' + r + '%／最大20%）'; })();
   $('tk').textContent = SHP.tickets();
   var g = num('shii_game_best'), t = num('shii_tower_best'), m = SHP.rd('shii_memory_best') || {};
   if (g) $('b-game').textContent = 'ベスト ' + g + 'てん';
