@@ -260,7 +260,7 @@
       <p class="gg__n" id="ten-s"></p>
       <div class="ten__g" id="ten-g"></div>
       <p class="ten__d" id="ten-d"></p>
-      <div class="row" id="ten-end" hidden><button class="btn" id="ten-again" type="button">もう10連</button><button class="btn btn--sub" id="ten-x" type="button">とじる</button></div>
+      <div class="row" id="ten-end" hidden><button class="btn" id="ten-again" type="button">もう10連</button><a class="btn btn--sub" id="ten-share" href="#" target="_blank" rel="noopener">Xでシェア</a><button class="btn btn--sub" id="ten-x" type="button">とじる</button></div>
       <div class="row" id="ten-all"><button class="btn" type="button">✨ ぜんぶひらく</button></div>
     </div>
   </div>
@@ -489,7 +489,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
       var mm = moOf(s); $('res-mo').hidden = !mm; $('res-mo').className = 'mo mo--l' + (s.excl ? ' mo--ex' : ''); $('res-mo').setAttribute('data-m', mm); $('res-mo').innerHTML = '<b>' + mm + '</b><i>月</i>'; $('res-new').hidden = !isNew; $('res-dup').hidden = isNew; $('res-dup').textContent = dupTx; $('res-dup').style.whiteSpace = 'pre-line';
       $('res-nm').textContent = s.name; $('res-th').textContent = '';
       $('res-tip').textContent = s.tip ? '📖 ' + s.tip : ''; $('res-tip').hidden = !s.tip;
-      var msg = 'しぃのスイーツガチャで「' + s.name + '」が出たよ！' + (lux ? '✨レア✨' : '') + '\n#しぃの部屋';
+      var msg = 'しぃのスイーツガチャで「' + s.name + '」が出たよ！' + (s.excl ? '🌈ガチャ限定🌈' : lux ? '✨レア✨' : '') + '\n#しぃの部屋';
       $('res-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
       $('res-chibi').src = lux ? 'img/chibi-b.webp' : 'img/chibi-a.webp';
       $('res').hidden = false; refresh();
@@ -561,6 +561,9 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
       $('ten-g').innerHTML = tenRes.map(function(r, k){ var s = r.s, cls = s.excl ? 'orange cap--lux cap--rainbow' : s.lux ? 'orange cap--lux' : CAPS[Math.floor(Math.random() * 5)];
         return '<button type="button" class="ten__c ten__cap cap--' + cls + '" data-k="' + k + '" style="animation-delay:' + (k * 110) + 'ms" aria-label="カプセル"><span class="ten__ci"></span></button>'; }).join('');
       $('ten-h').textContent = '🎰 カプセルがでてきたよ！'; $('ten-s').textContent = 'タップして、ひとつずつひらこう'; $('ten-d').textContent = '';
+      (function(){ var bs = tenRes.map(function(r){ return r.s; }).sort(function(a, b){ return starN(b) - starN(a); })[0], nx = tenRes.filter(function(r){ return r.s.excl; }).length, nl = tenRes.filter(function(r){ return r.s.lux && !r.s.excl; }).length, nn = tenRes.filter(function(r){ return r.isNew; }).length;
+        var t = 'しぃのスイーツガチャを10連！\n' + (bs.excl ? '🌈ガチャ限定🌈「' + bs.name + '」が出たよ！' : bs.lux ? '✨レア✨「' + bs.name + '」が出たよ！' : '「' + bs.name + '」などが出たよ！') + (nx + nl > 1 ? '\n' + [nx ? '限定' + nx + 'こ' : '', nl ? 'レア' + nl + 'こ' : ''].filter(Boolean).join('・') + '出た！' : '') + (nn ? '\n新しいスイーツ ' + nn + 'こゲット🍰' : '') + '\n#しぃの部屋';
+        $('ten-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(GAME_URL); })();
       $('ten-all').hidden = false; $('ten-end').hidden = true; $('ten').hidden = false;
       for (var k = 0; k < 10; k++) (function(k){ setTimeout(function(){ tone(520 + k * 30, 0, .09, 'triangle', .1); }, k * 110 + 250); })(k);
       if (tenRes.some(function(r){ return r.s.lux; })) setTimeout(function(){ sfxTeaseLux(); }, 1200);
