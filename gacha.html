@@ -113,6 +113,7 @@
   .ten__c { position:relative; background:#fff; border-radius:10px; padding:4px 2px 3px; text-align:center; font-size:8.5px; font-weight:700; line-height:1.25; box-shadow:0 2px 0 #F0C6D6; opacity:0; transform:scale(.4) rotate(-8deg); }
   .ten__c.is-in { animation:tenin .45s cubic-bezier(.3,1.6,.5,1) forwards; } @keyframes tenin { to { opacity:1; transform:none; } }
   .ten__c img { width:100%; height:44px; object-fit:contain; display:block; } .ten__c.is-lux { box-shadow:0 0 0 2px #F2B93B, 0 0 12px rgba(255,200,60,.8); background:#FFF9E0; } .ten__c.is-ex { box-shadow:0 0 0 2px #FF7FB8, 0 0 14px rgba(120,180,255,.9); background:linear-gradient(135deg,#FFE9F4,#E9F4FF,#FFF6D6); }
+  .ten__st { display:block; font-style:normal; font-size:9px; letter-spacing:-.5px; color:#E0A21B; } .ten__c.is-ex .ten__st { color:#E5559B; }
   .ten__t { position:absolute; top:-5px; left:-3px; padding:0 4px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#FF4F6E; } .ten__t.is-dup { background:#9AA; }
   .ten__d { margin:0; font-size:11px; font-weight:700; text-align:center; white-space:pre-line; line-height:1.6; color:var(--rose-deep); }
   .zkf { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:90; background:transparent; }
@@ -131,7 +132,7 @@
   .res__in { position: relative; width: min(340px, 100%); max-height: 100%; overflow: auto; padding: 22px 18px 18px; text-align: center; border-radius: 26px; background: linear-gradient(180deg, #FFF8FA, #FCE5EE); border: 3px solid #fff; box-shadow: 0 6px 0 #E6A6BE, 0 18px 40px rgba(94,53,64,.3); animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
   .res__in.is-lux { background: linear-gradient(180deg, #FFFBEA, #FFEFC2); box-shadow: 0 6px 0 #E3B450, 0 0 30px rgba(255,214,107,.8), 0 18px 40px rgba(94,53,64,.3); }
   @keyframes pop { from { transform: scale(.4); opacity: 0; } }
-  .res__rar { font-family: var(--en); font-weight: 500; letter-spacing: .2em; font-size: 13px; color: var(--rose); }
+  .res__rar { white-space:pre-line; font-family: var(--en); font-weight: 500; letter-spacing: .2em; font-size: 13px; color: var(--rose); }
   .res__in.is-lux .res__rar { color: #C98A12; }
   .res__img { height: 130px; width: auto; max-width: 100%; margin: 6px auto 0; display: block; animation: bob 2.4s ease-in-out infinite; filter: drop-shadow(0 6px 6px rgba(201,85,123,.25)); }
   .res__nm { font-weight: 700; font-size: 20px; line-height: 1.4; margin-top: 6px; }
@@ -291,6 +292,8 @@
   var got = SHP.daily(); refresh();
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
+  function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
+  function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
   var P_EX = 0.05, P_LUX = 0.15, P_UNSEEN = 0.75;  // 提供割合（排出率表もここを参照）
   function roll(){
     var all = SHP.all(), exAll = all.filter(function(s){ return s.excl; });
@@ -392,7 +395,7 @@
     setTimeout(function(){
       $('res-in').className = 'res__in' + (lux ? ' is-lux' : '');
       var rar = $('res-rar'); rar.className = 'res__rar' + (lux ? ' shine' : '');
-      rar.textContent = s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ');
+      rar.textContent = (s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ')) + '\n' + stars(starN(s));
       var im = $('res-img'); im.src = s.img; im.alt = s.name; im.style.height = lux ? '150px' : '120px'; im.className = 'res__img'; void im.offsetWidth; im.className = 'res__img pop';
       $('res-new').hidden = !isNew; $('res-dup').hidden = isNew; $('res-dup').textContent = dupTx; $('res-dup').style.whiteSpace = 'pre-line';
       $('res-nm').textContent = s.name; $('res-th').textContent = '';
@@ -444,7 +447,7 @@
     refresh(); $('msg').textContent = '';
     setTimeout(function(){
       $('machine').classList.remove('is-spin');
-      $('ten-g').innerHTML = res.map(function(r){ var s = r.s; return '<div class="ten__c' + (s.excl ? ' is-ex' : s.lux ? ' is-lux' : '') + '">' + (r.isNew ? '<span class="ten__t">NEW</span>' : '<span class="ten__t is-dup">ダブり</span>') + '<img src="' + s.img + '" alt="">' + s.name + '</div>'; }).join('');
+      $('ten-g').innerHTML = res.map(function(r){ var s = r.s; return '<div class="ten__c' + (s.excl ? ' is-ex' : s.lux ? ' is-lux' : '') + '">' + (r.isNew ? '<span class="ten__t">NEW</span>' : '<span class="ten__t is-dup">ダブり</span>') + '<img src="' + s.img + '" alt="">' + s.name + '<i class="ten__st">' + '★'.repeat(starN(s)) + '</i></div>'; }).join('');
       $('ten-h').textContent = best === 2 ? '🌈 ガチャ限定が出たよ！！ 🌈' : best === 1 ? '✨ レアが出たよ！ ✨' : '🎰 10連けっか';
       $('ten-s').textContent = '新しい ' + newN + ' 種 ・ ダブり ' + (10 - newN) + ' 個';
       $('ten-d').textContent = dupG ? '🍬 ダブりゲージ +' + dupG + (coupons ? '\n🎫 スイーツ交換券 +' + coupons + ' 枚！' : '') : '';
@@ -469,8 +472,8 @@
     var h = '';
     if (rtTab === 'rate'){
       var seg = [];
-      if (pe) seg.push(['🌈 ガチャ限定', pe, 'linear-gradient(90deg,#FF9ECF,#8EC9FF,#FFD86B)', ex]);
-      seg.push(['✨ レア', pl, '#F2B93B', lx]); seg.push(['🍰 ふつう' + (th.length ? '＋テーマ' : ''), pn, '#F6A9C4', nm]);
+      if (pe) seg.push(['🌈 ガチャ限定　★★★★☆', pe, 'linear-gradient(90deg,#FF9ECF,#8EC9FF,#FFD86B)', ex]);
+      seg.push(['✨ レア　★★★☆☆', pl, '#F2B93B', lx]); seg.push(['🍰 ふつう' + (th.length ? '＋テーマ' : '') + '　★★☆☆☆', pn, '#F6A9C4', nm]);
       h += '<div class="rt__hero"><small>' + (d.getMonth() + 1) + '月のガチャ</small><b>' + (pe ? '限定スイーツ 登場中！' : 'レアが出るとキラキラ✨') + '</b></div>';
       h += '<div class="rt__bar">' + seg.map(function(x){ return '<i style="width:' + x[1] * 100 + '%;background:' + x[2] + '"></i>'; }).join('') + '</div>';
       h += '<div class="rt__cards">' + seg.map(function(x, k){ var cls = ['rt__c--ex', 'rt__c--lux', 'rt__c'][k + (pe ? 0 : 1)] ; return '<div class="rt__c ' + cls + '"><span>' + x[0] + '</span><b>' + pct(x[1]) + '<em>%</em></b><small>' + x[3].length + '種 ・ 1種あたり ' + pct(x[1] / x[3].length) + '%</small><u>持ってる ' + have(x[3]) + ' / ' + x[3].length + '</u></div>'; }).join('') + '</div>';
@@ -479,8 +482,8 @@
       var sec = function(title, cls, list, p, mask, badge){ if (!list.length) return ''; var each = p / list.length;
         return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '%</span></div><div class="rt__g">' + list.map(function(s){
           var on = SHP.owned(s.t, s.i), hide = !on, now = s.theme && !s.excl && s.t === 't' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
-          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '"><span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '限定' : badge === 'r' ? 'レア' : 'N') + '</span>' + (now ? '<span class="rt__new">NEW</span>' : '') + '<img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl && !hide ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
-      h += sec('🌈 ガチャ限定', 'is-ex', ex, pe, true, 'ex') + sec('✨ レア', 'is-lux', lx, pl, false, 'r') + sec('🍰 ふつう＋テーマ', '', nm, pn, false, 'n');
+          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '"><span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '★4' : badge === 'r' ? '★3' : '★2') + '</span>' + (now ? '<span class="rt__new">NEW</span>' : '') + '<img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl && !hide ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
+      h += sec('🌈 ガチャ限定 ★4', 'is-ex', ex, pe, true, 'ex') + sec('✨ レア ★3', 'is-lux', lx, pl, false, 'r') + sec('🍰 ふつう＋テーマ ★2', '', nm, pn, false, 'n');
     } else {
       h += '<div class="rt__n"><ol><li><b>種類が決まる</b><br>限定→レア→ふつうの順に、割合のとおりに決まります。同じ種類の中では、どのスイーツも同じ確率です。</li><li><b>未所持が出やすい</b><br>同じ種類の中で、約' + Math.round(P_UNSEEN * 100) + '%の確率で「まだ持っていないスイーツ」から選ばれます。そのぶん、図鑑がうまりやすくなります。</li><li><b>ダブりゲージ</b><br>ダブりが出るとたまります（ふつう+1・レア+2・ガチャ限定+3）。満タンで交換券1枚、好きなスイーツと交換できます。※ガチャ限定は交換できません。</li><li><b>ガチャ限定</b><br>ガチャでしか手に入らない特別枠です。拍手や交換券では手に入りません。毎月ふえて、前の月の限定も出つづけます。ダブりはゲージ+3です。</li><li><b>月がかわると</b><br>ラインナップと割合が変わります。過去の月のスイーツも、ふつうの枠で出ることがあります。</li></ol><p class="rt__fn">確率は、予告なく調整することがあります。</p></div>';
     }

@@ -2860,11 +2860,11 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   function zkDetail(t,i){
     var th=t.charAt(0)==='t'?themeOf(t.slice(1)):null, nm, src, tx, lux=(t==='l'||!!th), mk, xq=null, xj;
     if(t.charAt(0)==='x'){ for(xj=0;xj<EXCL.length;xj++) if(EXCL[xj].ym===t.slice(1)) xq=EXCL[xj]; }
-    if(t==='e'){ var ee=EVENTS[i-1]; lux=true; nm=ee.name; src='img/'+ee.img; tx=ee.tip; mk='🎁 ログイン限定'; }
-    else if(xq){ lux=true; nm=xq.items[i-1][0]; src='img/'+xq.items[i-1][1]; tx=xq.items[i-1][2]||''; mk='🌈 '+(+xq.ym.slice(5))+'月のガチャ限定'; }
-    else if(th){ nm=th.items[i-1][0]; src='img/'+th.items[i-1][1]; tx=th.items[i-1][2]||''; mk=th.emoji+' '+(+th.ym.slice(5))+'月のテーマ'; }
-    else if(t==='l'){ nm=LN[i-1]; src='img/lux-'+i+'.webp'; tx=LT[i-1]; mk='✨ 豪華スイーツ'; }
-    else { nm=NN[i-1]; src='img/cake-'+i+'.webp'; tx=NT[i-1]; mk='🍰 ふつうのケーキ'; }
+    if(t==='e'){ var ee=EVENTS[i-1]; lux=true; nm=ee.name; src='img/'+ee.img; tx=ee.tip; mk='🎁 ログイン限定　★★★★★'; }
+    else if(xq){ lux=true; nm=xq.items[i-1][0]; src='img/'+xq.items[i-1][1]; tx=xq.items[i-1][2]||''; mk='🌈 '+(+xq.ym.slice(5))+'月のガチャ限定　★★★★☆'; }
+    else if(th){ nm=th.items[i-1][0]; src='img/'+th.items[i-1][1]; tx=th.items[i-1][2]||''; mk=th.emoji+' '+(+th.ym.slice(5))+'月のテーマ　★★☆☆☆'; }
+    else if(t==='l'){ nm=LN[i-1]; src='img/lux-'+i+'.webp'; tx=LT[i-1]; mk='✨ 豪華スイーツ　★★★☆☆'; }
+    else { nm=NN[i-1]; src='img/cake-'+i+'.webp'; tx=NT[i-1]; mk='🍰 ふつうのケーキ　★★☆☆☆'; }
     var c=document.getElementById('zk-dc'); c.className='zk__dc'+(lux?' is-lux':'');
     c.innerHTML='<img src="'+src+'" alt=""><p class="zk__dm">'+mk+'</p><p class="zk__dn"></p><p class="zk__dt"></p><a class="zk__xs" target="_blank" rel="noopener">𝕏 シェア</a><button class="zk__dx" type="button">とじる</button>';
     var dd=(ZK.d[t+':'+i]||'2026-11-20').split('-'); c.querySelector('.zk__dm').textContent+='　📅 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'; c.querySelector('.zk__xs').href=xurl('スイーツ図鑑に「'+nm+'」が載ったよ📖 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'); c.querySelector('.zk__dn').textContent=nm; c.querySelector('.zk__dt').textContent=tx?'💡 豆知識　'+tx:'';
