@@ -279,6 +279,14 @@
   body:not(.sel) .machine { width:min(190px, 21vh, 52vw); margin-top:0; }
   body:not(.sel) #spin { padding:11px 26px; } body:not(.sel) #spin10 { padding:7px 18px; }
   body:not(.sel) #tap:empty { display:none; } body:not(.sel) #msg:empty { display:none; }
+
+  /* ---- 選択バナーのスイーツ飾り ---- */
+  .sel__b > *:not(.dc) { position:relative; z-index:1; }
+  .sel__b .dc { position:absolute; z-index:0; width:54px; height:54px; object-fit:contain; pointer-events:none; filter:drop-shadow(0 3px 2px rgba(150,70,100,.28)); animation:dcfl 3.6s ease-in-out infinite; }
+  .sel__b .dc1 { left:6px; top:8px; transform:rotate(-12deg); } .sel__b .dc2 { right:6px; top:6px; transform:rotate(10deg); animation-delay:-1.2s; }
+  .sel__b .dc3 { left:8px; bottom:6px; transform:rotate(8deg); animation-delay:-2.4s; } .sel__b .dc4 { right:8px; bottom:8px; transform:rotate(-8deg); animation-delay:-.6s; width:46px; height:46px; }
+  @keyframes dcfl { 0%,100% { translate:0 0; } 50% { translate:0 -4px; } }
+  @media (prefers-reduced-motion: reduce) { .sel__b .dc { animation:none; } }
 </style>
 </head>
 <body class="sel">
@@ -300,8 +308,8 @@
   <p class="lead gv" style="font-size:12px;text-wrap:balance">📅 毎月、<b>見守り隊の拍手</b>で月ごとにちがうスイーツが手に入るよ。<br>このガチャでは、<b>過去の月のスイーツ</b>も手に入るかも！</p>
   <section class="sel" id="sel">
     <p class="sel__h">どのガチャをまわす？</p>
-    <button class="sel__b sel__b--pk" id="sel-pk" type="button"><span class="sel__tag">PICK UP</span><b id="sel-pk-t">12月ピックアップガチャ</b><small id="sel-pk-d"></small><em>その月だけのガチャ限定スイーツが出る！</em><u id="sel-pk-s"></u></button>
-    <button class="sel__b sel__b--all" id="sel-all" type="button"><span class="sel__tag">ALL SEASON</span><b>オールシーズンガチャ</b><small>これまでの月のスイーツが出る</small><em>図鑑をうめたい人におすすめ！</em></button>
+    <button class="sel__b sel__b--pk" id="sel-pk" type="button"><img class="dc dc1" src="img/th-2026-12-1.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc2" src="img/th-2026-12-2.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc3" src="img/th-2026-12-3.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc4" src="img/capsule-pink.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><span class="sel__tag">PICK UP</span><b id="sel-pk-t">12月ピックアップガチャ</b><small id="sel-pk-d"></small><em>その月だけのガチャ限定スイーツが出る！</em><u id="sel-pk-s"></u></button>
+    <button class="sel__b sel__b--all" id="sel-all" type="button"><img class="dc dc1" src="img/cake-1.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc2" src="img/cake-8.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc3" src="img/capsule-green.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc4" src="img/cake-5.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><span class="sel__tag">ALL SEASON</span><b>オールシーズンガチャ</b><small>これまでの月のスイーツが出る</small><em>図鑑をうめたい人におすすめ！</em></button>
   </section>
   <span class="chip">🎟 チケット <b id="tk">0</b> 枚</span>
   <p class="msg gv" id="msg"></p>
