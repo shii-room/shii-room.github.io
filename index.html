@@ -1697,6 +1697,9 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   /* 画像の保存よけ（長押し・右クリック・ドラッグ）。ごほうび壁紙だけは保存OK */
   img, svg image, canvas, picture { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
   img[data-save] { -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; -webkit-user-drag: auto; }
+  html.embed, html.embed body { background: transparent !important; }
+  html.embed body * { visibility: hidden !important; }
+  html.embed #zk, html.embed #zk * { visibility: visible !important; }
 </style>
 </head>
 <body>
@@ -2843,9 +2846,10 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     else if(!on&&zkLocked){ h.style.overflow=''; b.style.overflow=''; h.style.overscrollBehavior=''; zkLocked=false; }
   }
   document.getElementById('zk').addEventListener('touchmove',function(e){ if(!(e.target.closest&&e.target.closest('.zk__sc,.zk__dc'))) e.preventDefault(); },{passive:false});
-  function zkOpen(on){ var z=document.getElementById('zk'); document.getElementById('zk-d').classList.remove('is-on'); if(on){ zkRender(); z.hidden=false; z.classList.add('is-on'); zkLock(true); } else { z.classList.remove('is-on'); z.hidden=true; zkLock(false); } }
+  var EMB=/[?&]embed=1/.test(location.search); if(EMB) document.documentElement.classList.add('embed');
+  function zkOpen(on){ if(!on && EMB){ try{ parent.postMessage('shii-zk-close','*'); }catch(e){} } var z=document.getElementById('zk'); document.getElementById('zk-d').classList.remove('is-on'); if(on){ zkRender(); z.hidden=false; z.classList.add('is-on'); zkLock(true); } else { z.classList.remove('is-on'); z.hidden=true; zkLock(false); } }
   document.getElementById('clap-zk').addEventListener('click',function(){ zkOpen(true); });
-  if(/[?&]zukan=1/.test(location.search)){ setTimeout(function(){ zkOpen(true); try{ history.replaceState(null,'',location.pathname); }catch(e){} },300); }
+  if(/[?&]zukan=1/.test(location.search)){ setTimeout(function(){ zkOpen(true); if(!EMB){ try{ history.replaceState(null,'',location.pathname); }catch(e){} } },300); }
   setTimeout(function(){ try{ var dn=new Date(), tds=dn.getFullYear()+'-'+('0'+(dn.getMonth()+1)).slice(-2)+'-'+('0'+dn.getDate()).slice(-2);
     EVENTS.forEach(function(e,n){ if(tds>=e.date&&tds<=(e.until||e.date)&&!zkGet('e',n+1)){ zkAdd('e',n+1); try{ say('今だけ！「'+e.name+'」が図鑑にとどいたよ🎁✨',6000,true); burst(18,['🎄','🎍','✨','🍓','🎁']); }catch(x){} } }); }catch(e){} },1500);
   document.getElementById('zk-x').addEventListener('click',function(){ zkOpen(false); });

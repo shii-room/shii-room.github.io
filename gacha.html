@@ -84,7 +84,8 @@
   .xc__in h2 { margin:0; font-size:16px; } .xc__sc { overflow-y:auto; overscroll-behavior:contain; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:2px; }
   .xc__it { border:2px solid #fff; border-radius:14px; padding:5px 3px 4px; background:#fff; box-shadow:0 3px 0 #E6A6BE; font-size:10px; font-weight:700; line-height:1.3; color:var(--ink); }
   .xc__it img { width:100%; height:64px; object-fit:contain; display:block; margin-bottom:2px; } .xc__it.is-sel { border-color:#F2A93B; background:#FFF3CC; box-shadow:0 3px 0 #D98A1F; }
-  .prog__zk { display:block; margin-top:12px; text-align:center; text-decoration:none; }
+  .zkf { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:90; background:transparent; }
+  .prog__zk { width:100%; display:block; margin-top:12px; text-align:center; text-decoration:none; }
   .ex[hidden] { display:none; }
   .ex h2 { margin:0 0 8px; } .ex__g { display:flex; gap:12px; justify-content:center; } .ex__i { width:88px; text-align:center; font-size:11px; font-weight:700; }
   .ex__i img { width:76px; height:76px; object-fit:contain; display:block; margin:0 auto 4px; } .ex__i.is-no img { filter:brightness(0) opacity(.55); } .ex__n { margin:8px 0 0; font-size:12px; text-align:center; }
@@ -171,7 +172,7 @@
   <div class="card prog">
     <div class="prog__t"><span>スイーツ図鑑</span><span id="pg-t">0 / 0</span></div>
     <div class="prog__bar"><i id="pg-b" style="width:0"></i></div>
-    <a class="btn btn--sub prog__zk" href="index.html?zukan=1">📖 スイーツ図鑑を見る</a>
+    <button class="btn btn--sub prog__zk" id="zk-open" type="button">📖 スイーツ図鑑を見る</button>
   </div>
 
   <div class="card">
@@ -372,5 +373,12 @@
   $('res-again').addEventListener('click', function(){ closeRes(); setTimeout(spin, 120); });
   $('res').addEventListener('click', function(e){ if (e.target === $('res')) closeRes(); });
 })();
+
+  (function(){ var f=null;
+    function close(){ if(f){ f.remove(); f=null; document.body.style.overflow=''; try{ refresh(); }catch(e){} } }
+    var b=document.getElementById('zk-open');
+    if(b) b.addEventListener('click',function(){ if(f) return; f=document.createElement('iframe'); f.className='zkf'; f.setAttribute('allowtransparency','true'); f.title='スイーツ図鑑'; f.src='index.html?zukan=1&embed=1&_='+Date.now(); document.body.appendChild(f); document.body.style.overflow='hidden'; });
+    window.addEventListener('message',function(e){ if(e.origin===location.origin && e.data==='shii-zk-close') close(); });
+  })();
 </script>
 </body></html>
