@@ -2903,7 +2903,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   function zkCount(){ var e=document.getElementById('clap-zkn'); if(e) var ta=zkTotal(); e.textContent='('+ta[0]+'/'+ta[1]+')'; }
   function zkSt(n){ return '<em class="zk__st">'+'★'.repeat(n)+'</em>'; }
   function zkRender(){
-    var h=function(t,names,pre,ext,cls){ var o='',i; for(i=0;i<names.length;i++){ var on=zkGet(t,i+1); var sx=(t==='l'&&LUXS[i+1])?4:(t==='l'?3:2); o+='<div class="zk__it '+cls+(sx===4?' r4':sx===3?' r3':'')+(on?' is-on2':' is-no')+'" data-t="'+t+'" data-i="'+(i+1)+'">'+(on&&t==='l'&&LUXS[i+1]?moS(LUXS[i+1],' mo--ex'):'')+'<img src="img/'+pre+(i+1)+'.webp" alt="" loading="lazy"><span>'+(on?names[i]:'？？？')+'</span>'+zkSt(sx)+'</div>'; } return o; };
+    var h=function(t,names,pre,ext,cls){ var o='',i; for(i=0;i<names.length;i++){ if(t==='l'&&LUXS[i+1]) continue; var on=zkGet(t,i+1); var sx=(t==='l'&&LUXS[i+1])?4:(t==='l'?3:2); o+='<div class="zk__it '+cls+(sx===4?' r4':sx===3?' r3':'')+(on?' is-on2':' is-no')+'" data-t="'+t+'" data-i="'+(i+1)+'">'+(on&&t==='l'&&LUXS[i+1]?moS(LUXS[i+1],' mo--ex'):'')+'<img src="img/'+pre+(i+1)+'.webp" alt="" loading="lazy"><span>'+(on?names[i]:'？？？')+'</span>'+zkSt(sx)+'</div>'; } return o; };
     document.getElementById('zk-n').innerHTML=h('n',NN,'cake-','webp','');
     document.getElementById('zk-l').innerHTML=h('l',LN,'lux-','webp','is-lux');
     var tz=document.getElementById('zk-th'), th='', j, it, o, q, ta=zkTotal();
@@ -2912,6 +2912,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       th+='<p class="zk__h">'+q.emoji+' '+(+q.ym.slice(5))+'月のテーマ「'+q.name+'」</p><div class="zk__grid">'+o+'</div>'; }
     tz.innerHTML=th;
     var ex='', xo, xi, xq; for(j=EXCL.length-1;j>=0;j--){ xq=EXCL[j]; if(xq.ym>(ym||LYM())) continue; xo='';
+      if(xq.yearly){ for(var lk in LUXS){ if(LUXS[lk]!==xq.yearly) continue; var lon=zkGet('l',+lk); xo+='<div class="zk__it is-th is-lux r4'+(lon?' is-on2':' is-no')+'" data-t="l" data-i="'+lk+'">'+moS(LUXS[lk],' mo--ex')+'<img src="img/lux-'+lk+'.webp" alt="" loading="lazy"><span>'+(lon?LN[lk-1]:'？？？')+'</span>'+zkSt(4)+'</div>'; } }
       for(xi=0;xi<xq.items.length;xi++){ var xon=zkGet('x'+xq.ym,xi+1); xo+='<div class="zk__it is-th is-lux r4'+(xon?' is-on2':' is-no')+'" data-t="x'+xq.ym+'" data-i="'+(xi+1)+'">'+moS(+xq.ym.slice(5),' mo--ex')+'<img src="img/'+xq.items[xi][1]+'" alt="" loading="lazy"><span>'+(xon?xq.items[xi][0]:'？？？')+'</span>'+zkSt(4)+'</div>'; }
       ex+='<p class="zk__h">🌈 '+(+xq.ym.slice(5))+'月のガチャ限定</p><div class="zk__grid">'+xo+'</div>'; }
     var ev='', ek; for(ek=EVENTS.length-1;ek>=0;ek--){ if(!zkGet('e',ek+1)) continue; ev+='<div class="zk__it is-th is-lux r5 is-on2" data-t="e" data-i="'+(ek+1)+'">'+moS(+EVENTS[ek].date.slice(5,7),' mo--ev')+'<img src="img/'+EVENTS[ek].img+'" alt="" loading="lazy"><span>'+EVENTS[ek].name+'</span>'+zkSt(5)+'</div>'; }
