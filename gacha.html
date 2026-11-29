@@ -250,6 +250,23 @@
   .sel__b--pk::before { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0)); transform:skewX(-18deg); animation:hshine 3.4s ease-in-out infinite; }
   .sel__b--all { background:linear-gradient(135deg,#6FB8E8,#7A8FE0 55%,#9A7AD8); box-shadow:0 4px 0 #4B5FB0; }
   .hero12--all { background:linear-gradient(135deg,#6FB8E8,#7A8FE0 55%,#9A7AD8); box-shadow:0 4px 0 #4B5FB0, 0 0 0 3px #CFE6FF, 0 0 18px rgba(130,160,255,.7); }
+
+  /* ---- スイーツの世界にそろえる（やさしい色・ステッチ・ドット） ---- */
+  .hero12, .sel__b--pk { color:#B8325F; background:radial-gradient(circle,rgba(255,255,255,.75) 2px,transparent 2.6px) 0 0/16px 16px, linear-gradient(160deg,#FFE4EE,#FFD0E1); border:3px solid #fff; box-shadow:0 4px 0 #F2A9C3, 0 8px 16px rgba(220,110,150,.25); text-shadow:0 1px 0 #fff; }
+  .hero12--all, .sel__b--all { color:#2F7F66; background:radial-gradient(circle,rgba(255,255,255,.8) 2px,transparent 2.6px) 0 0/16px 16px, linear-gradient(160deg,#E2F7EC,#FFF6D2); box-shadow:0 4px 0 #A8D8C4, 0 8px 16px rgba(90,170,140,.22); }
+  .hero12::after, .sel__b::after { content:""; position:absolute; inset:5px; border:1.5px dashed rgba(224,110,150,.6); border-radius:15px; pointer-events:none; }
+  .hero12--all::after, .sel__b--all::after { border-color:rgba(70,160,125,.55); }
+  .hero12::before, .sel__b--pk::before { background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0)); }
+  .hero12__t, .sel__b b { text-shadow:0 2px 0 #fff, 0 0 8px rgba(255,255,255,.9); } .hero12__s, .sel__tag { color:inherit; opacity:.8; }
+  .hero12__d b, .sel__b u { background:#fff; color:#D13A74; box-shadow:0 2px 0 #F2C0D2; } .hero12--all .hero12__d b, .sel__b--all u { color:#2F7F66; box-shadow:0 2px 0 #BFE3D2; }
+  .sel__b small, .sel__b em { text-shadow:0 1px 0 #fff; opacity:1; }
+  .led { background:#5A3A32; box-shadow:0 0 0 2px #fff, 0 0 0 4px #F2B8CB, 0 4px 10px rgba(94,53,64,.25); } .led__win { background:#3A2420; }
+  .led__in span { color:#FFE9B8; text-shadow:0 0 3px #FFC46B, 0 0 8px rgba(255,196,107,.6); }
+  .led__in span:nth-child(3n+2) { color:#FFD3E3; text-shadow:0 0 3px #FF9CBE, 0 0 8px rgba(255,156,190,.6); }
+  .led__in span:nth-child(3n) { color:#E3FFF1; text-shadow:0 0 3px #8EE6BE, 0 0 8px rgba(142,230,190,.6); }
+  .fx i { opacity:.6; }
+  #spin { background:linear-gradient(110deg,#F59BB9 0%,#EC7FA3 45%,#F8B3C9 55%,#EC7FA3 65%,#F59BB9 100%); background-size:220% 100%; }
+  #spin10 { color:#8A5320; background:linear-gradient(145deg,#FFF6D8,#FFE3A0 70%,#FFD37A); box-shadow:0 4px 0 #E5B964; }
 </style>
 </head>
 <body class="sel">
