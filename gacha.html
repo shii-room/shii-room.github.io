@@ -170,6 +170,31 @@
   .fx { position: fixed; z-index: 21; pointer-events: none; font-size: 20px; animation: up 1.4s ease-out forwards; }
   @keyframes up { to { transform: translate(var(--dx), -220px) rotate(var(--rot)); opacity: 0; } }
 
+
+  /* カードのフレーム（ふつう/レア/ガチャ限定） */
+  .res__in { isolation:isolate; }
+  .res__in > *:not(.fr):not(.res__rays):not(.mo) { position:relative; z-index:2; }
+  .res__in > .fr { position:absolute; display:block; z-index:1; } .fr { inset:6px; border-radius:20px; pointer-events:none; z-index:1; border:2px dashed #F3B4CB; }
+  .fr b { position:absolute; width:20px; height:20px; display:block; }
+  .fr b::before { content:'❀'; position:absolute; inset:0; font:16px/20px sans-serif; text-align:center; color:#F08FB0; }
+  .fr b:nth-child(1){ left:-8px; top:-8px; } .fr b:nth-child(2){ right:-8px; top:-8px; } .fr b:nth-child(3){ left:-8px; bottom:-8px; } .fr b:nth-child(4){ right:-8px; bottom:-8px; }
+  .fr b { background:#FFF8FA; border-radius:50%; }
+  .res__in.is-lux .fr { border:3px double #E3B450; inset:6px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.9), inset 0 0 14px rgba(255,205,90,.55); }
+  .res__in.is-lux .fr b { background:#FFF4CC; width:22px; height:22px; }
+  .res__in.is-lux .fr b::before { content:'◆'; color:#E0A21B; font-size:15px; line-height:22px; text-shadow:0 0 6px #FFE27A; }
+  .res__in.is-ex { background:linear-gradient(180deg,#FFF3FA,#EDF5FF 55%,#FFF7DA); box-shadow:0 6px 0 #D78BD2, 0 0 34px rgba(150,190,255,.85), 0 18px 40px rgba(94,53,64,.3); }
+  .res__in.is-ex .fr { inset:5px; border:4px solid transparent; border-radius:21px; background:linear-gradient(#FFF3FA,#EDF5FF) padding-box, conic-gradient(from var(--fa,0deg), #FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8) border-box; animation:frspin 4s linear infinite; background:none; }
+  .res__in.is-ex .fr::before { content:''; position:absolute; inset:-4px; border-radius:21px; padding:4px; background:conic-gradient(from var(--fa,0deg), #FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; animation:frspin 4s linear infinite; }
+  @property --fa { syntax:'<angle>'; inherits:false; initial-value:0deg; } @keyframes frspin { to { --fa:360deg; } }
+  .res__in.is-ex .fr b { background:#fff; width:24px; height:24px; box-shadow:0 0 8px rgba(255,200,255,.9); }
+  .res__in.is-ex .fr b::before { content:'✦'; font-size:18px; line-height:24px; color:#FF8FC8; text-shadow:0 0 6px #fff, 0 0 10px #9AC8FF; animation:mospk 1.2s ease-in-out infinite; }
+  .res__in.is-ex .fr b:nth-child(2)::before { animation-delay:.3s; } .res__in.is-ex .fr b:nth-child(3)::before { animation-delay:.6s; } .res__in.is-ex .fr b:nth-child(4)::before { animation-delay:.9s; }
+  /* 10連カード */
+  .ten__c { border:2px solid transparent; padding:3px 0 2px; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg,#F6C6D8,#fff 45%,#F6C6D8) border-box; }
+  .ten__c.is-lux { border:2px solid transparent; background:linear-gradient(#FFF9E0,#FFF1BE) padding-box, linear-gradient(135deg,#B8791A,#FFE27A 30%,#E3B450 55%,#FFF3B0 75%,#B8791A) border-box; box-shadow:0 0 0 1px #fff inset, 0 0 12px rgba(255,200,60,.8); }
+  .ten__c.is-ex { border:2.5px solid transparent; background:linear-gradient(135deg,#FFE9F4,#E9F4FF,#FFF6D6) padding-box, conic-gradient(from var(--fa,0deg),#FF7FB8,#FFD86B,#7CD992,#6FB6FF,#C49BFF,#FF7FB8) border-box; box-shadow:0 0 14px rgba(120,180,255,.9); animation:tenin .45s cubic-bezier(.3,1.6,.5,1) forwards, frspin 4s linear infinite; }
+  .ten__c.is-lux::after, .ten__c.is-ex::after { content:'✦'; position:absolute; right:2px; bottom:1px; font-size:9px; color:#FFD04D; text-shadow:0 0 4px #fff; animation:mospk 1.2s ease-in-out infinite; } .ten__c.is-ex::after { color:#FF8FC8; }
+
   .prog { width: 100%; }
   .prog__bar { height: 12px; border-radius: 99px; background: rgba(255,255,255,.8); border: 1.5px solid #fff; overflow: hidden; margin-top: 4px; }
   .prog__bar i { display: block; height: 100%; background: linear-gradient(90deg, #F7A6C0, var(--rose)); border-radius: 99px; transition: width .6s; }
@@ -280,6 +305,7 @@
   <div class="res__in" id="res-in">
     <span class="mo mo--l" id="res-mo" hidden></span>
     <div class="res__rays"></div>
+    <i class="fr" aria-hidden="true"><b></b><b></b><b></b><b></b></i>
     <p class="res__rar" id="res-rar"></p>
     <img class="res__img" id="res-img" alt="">
     <span class="new" id="res-new" hidden>NEW!</span>
@@ -428,7 +454,7 @@
     if (!isNew){ var pt = s.excl ? 3 : s.lux ? 2 : 1; gotC = SHP.gaugeAdd(pt); var gv = SHP.gauge();
       dupTx = 'もう持ってるスイーツだったよ（ダブり）\n🍬 ダブりゲージ +' + pt + (gotC ? '\n🎫 スイーツ交換券をゲット！' : '（あと ' + (SHP.GMAX - gv.g) + ' で交換券）'); }
     setTimeout(function(){
-      $('res-in').className = 'res__in' + (lux ? ' is-lux' : '');
+      $('res-in').className = 'res__in' + (lux ? ' is-lux' : '') + (s.excl ? ' is-ex' : '');
       var rar = $('res-rar'); rar.className = 'res__rar' + (lux ? ' shine' : '');
       rar.textContent = (s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ')) + '\n' + stars(starN(s));
       var im = $('res-img'); im.src = s.img; im.alt = s.name; im.style.height = lux ? '150px' : '120px'; im.className = 'res__img'; void im.offsetWidth; im.className = 'res__img pop';
