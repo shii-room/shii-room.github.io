@@ -26,13 +26,16 @@
     for (j = 0; j < SW.THEMES.length; j++){ var th = SW.THEMES[j]; if (th.ym > ym) continue;
       for (i = 0; i < th.items.length; i++) out.push({ t: 't' + th.ym, i: i + 1, name: th.items[i][0], img: 'img/' + th.items[i][1], lux: false, theme: th.name, tip: th.items[i][2] || '' }); }
     var EX = SW.EXCL || [];
-    for (j = 0; j < EX.length; j++){ var ex = EX[j]; if (ex.ym > ym) continue;
-      for (i = 0; i < ex.items.length; i++) out.push({ t: 'x' + ex.ym, i: i + 1, name: ex.items[i][0], img: 'img/' + ex.items[i][1], lux: true, excl: true, theme: 'ガチャ限定', tip: ex.items[i][2] || '' }); }
+    for (j = 0; j < EX.length; j++){ var ex = EX[j]; if (ex.ym > ym) continue; if (ex.yearly && ex.yearly !== mon) continue;   // yearly：毎年その月だけ出るガチャ限定
+      for (i = 0; i < ex.items.length; i++) out.push({ t: 'x' + ex.ym, i: i + 1, name: ex.items[i][0], img: 'img/' + ex.items[i][1], lux: true, excl: true, season: ex.yearly || 0, theme: 'ガチャ限定', tip: ex.items[i][2] || '' }); }
     return out;
   }
   function ownedList(){
     var out = all().filter(function(s){ return owned(s.t, s.i); }), LS_ = SW.LUXS || {}, k;
     for (k in LS_) if (owned('l', +k) && !out.some(function(s){ return s.t === 'l' && s.i === +k; })) out.push({ t: 'l', i: +k, name: SW.LN[k - 1], img: 'img/lux-' + k + '.webp', lux: true, excl: true, season: LS_[k], theme: 'ガチャ限定', tip: SW.LT[k - 1] || '' });
+    var EX2 = SW.EXCL || [], a, b;
+    for (a = 0; a < EX2.length; a++) if (EX2[a].yearly) for (b = 0; b < EX2[a].items.length; b++){ var xt = 'x' + EX2[a].ym;
+      if (owned(xt, b + 1) && !out.some(function(s){ return s.t === xt && s.i === b + 1; })) out.push({ t: xt, i: b + 1, name: EX2[a].items[b][0], img: 'img/' + EX2[a].items[b][1], lux: true, excl: true, season: EX2[a].yearly, theme: 'ガチャ限定', tip: EX2[a].items[b][2] || '' }); }
     return out; }
 
   // ---- 月限定コレクションボーナス ----
