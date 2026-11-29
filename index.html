@@ -673,6 +673,9 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   .zk__it.is-on2 { cursor: pointer; }
   .zk__it.is-on2::after { content: '？'; position: absolute; }
   .zk__it { position: relative; }
+  .zk__it[data-mo]::before { content: attr(data-mo) '月'; position: absolute; left: 4px; top: 4px; z-index: 2; min-width: 25px; height: 25px; padding: 0 2px; box-sizing: border-box; border-radius: 50%; background: linear-gradient(180deg,#FF9DBF,#F06A98); color: #fff; font: 800 9.5px/25px var(--en,sans-serif); text-align: center; box-shadow: 0 2px 0 #C94A78, 0 0 0 2px #fff; }
+  .zk__mo { position: absolute; left: 12px; top: 12px; z-index: 3; min-width: 38px; height: 38px; box-sizing: border-box; border-radius: 50%; background: linear-gradient(180deg,#FF9DBF,#F06A98); color: #fff; font: 800 13px/38px var(--en,sans-serif); text-align: center; box-shadow: 0 3px 0 #C94A78, 0 0 0 3px #fff; }
+  .zk__dc { position: relative; }
   .zk__it.is-on2::after { content: 'i'; right: 5px; top: 4px; width: 15px; height: 15px; border-radius: 50%; background: var(--rose); color: #fff; font: 700 10px/15px var(--en); text-align: center; }
   .zk__d { position: absolute; inset: 0; z-index: 2; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(90,40,60,.35); }
   .zk__d.is-on { display: flex; }
@@ -2829,13 +2832,13 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     document.getElementById('zk-l').innerHTML=h('l',LN,'lux-','webp','is-lux');
     var tz=document.getElementById('zk-th'), th='', j, it, o, q, ta=zkTotal();
     for(j=THEMES.length-1;j>=0;j--){ q=THEMES[j]; if(q.ym>(ym||LYM())) continue; o='';
-      for(it=0;it<q.items.length;it++){ var on=zkGet('t'+q.ym,it+1); o+='<div class="zk__it is-th is-lux'+(on?' is-on2':' is-no')+'" data-t="t'+q.ym+'" data-i="'+(it+1)+'"><img src="img/'+q.items[it][1]+'" alt="" loading="lazy"><span>'+(on?q.items[it][0]:'？？？')+'</span></div>'; }
+      for(it=0;it<q.items.length;it++){ var on=zkGet('t'+q.ym,it+1); o+='<div class="zk__it is-th is-lux'+(on?' is-on2':' is-no')+'" data-mo="'+(+q.ym.slice(5))+'" data-t="t'+q.ym+'" data-i="'+(it+1)+'"><img src="img/'+q.items[it][1]+'" alt="" loading="lazy"><span>'+(on?q.items[it][0]:'？？？')+'</span></div>'; }
       th+='<p class="zk__h">'+q.emoji+' '+(+q.ym.slice(5))+'月のテーマ「'+q.name+'」</p><div class="zk__grid">'+o+'</div>'; }
     tz.innerHTML=th;
     var ex='', xo, xi, xq; for(j=EXCL.length-1;j>=0;j--){ xq=EXCL[j]; if(xq.ym>(ym||LYM())) continue; xo='';
-      for(xi=0;xi<xq.items.length;xi++){ var xon=zkGet('x'+xq.ym,xi+1); xo+='<div class="zk__it is-th is-lux'+(xon?' is-on2':' is-no')+'" data-t="x'+xq.ym+'" data-i="'+(xi+1)+'"><img src="img/'+xq.items[xi][1]+'" alt="" loading="lazy"><span>'+(xon?xq.items[xi][0]:'？？？')+'</span></div>'; }
+      for(xi=0;xi<xq.items.length;xi++){ var xon=zkGet('x'+xq.ym,xi+1); xo+='<div class="zk__it is-th is-lux'+(xon?' is-on2':' is-no')+'" data-mo="'+(+xq.ym.slice(5))+'" data-t="x'+xq.ym+'" data-i="'+(xi+1)+'"><img src="img/'+xq.items[xi][1]+'" alt="" loading="lazy"><span>'+(xon?xq.items[xi][0]:'？？？')+'</span></div>'; }
       ex+='<p class="zk__h">🌈 '+(+xq.ym.slice(5))+'月のガチャ限定</p><div class="zk__grid">'+xo+'</div>'; }
-    var ev='', ek; for(ek=EVENTS.length-1;ek>=0;ek--){ if(!zkGet('e',ek+1)) continue; ev+='<div class="zk__it is-th is-lux is-on2" data-t="e" data-i="'+(ek+1)+'"><img src="img/'+EVENTS[ek].img+'" alt="" loading="lazy"><span>'+EVENTS[ek].name+'</span></div>'; }
+    var ev='', ek; for(ek=EVENTS.length-1;ek>=0;ek--){ if(!zkGet('e',ek+1)) continue; ev+='<div class="zk__it is-th is-lux is-on2" data-mo="'+(+EVENTS[ek].date.slice(5,7))+'" data-t="e" data-i="'+(ek+1)+'"><img src="img/'+EVENTS[ek].img+'" alt="" loading="lazy"><span>'+EVENTS[ek].name+'</span></div>'; }
     if(ev) ex='<p class="zk__h">🎁 ログイン限定</p><div class="zk__grid">'+ev+'</div>'+ex;
     document.getElementById('zk-ex').innerHTML=ex?'<p class="zk__h" style="font-size:11px;opacity:.8">ここでしか出会えない限定スイーツだよ</p>'+ex:'';
     document.getElementById('zk-cnt').textContent='あつめたスイーツ '+ta[0]+' / '+ta[1]+'（この端末の記録だよ）';
@@ -2866,7 +2869,8 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     else if(t==='l'){ nm=LN[i-1]; src='img/lux-'+i+'.webp'; tx=LT[i-1]; mk='✨ 豪華スイーツ　★★★☆☆'; }
     else { nm=NN[i-1]; src='img/cake-'+i+'.webp'; tx=NT[i-1]; mk='🍰 ふつうのケーキ　★★☆☆☆'; }
     var c=document.getElementById('zk-dc'); c.className='zk__dc'+(lux?' is-lux':'');
-    c.innerHTML='<img src="'+src+'" alt=""><p class="zk__dm">'+mk+'</p><p class="zk__dn"></p><p class="zk__dt"></p><a class="zk__xs" target="_blank" rel="noopener">𝕏 シェア</a><button class="zk__dx" type="button">とじる</button>';
+    var mo=(t==='e')?+EVENTS[i-1].date.slice(5,7):(xq?+xq.ym.slice(5):(th?+th.ym.slice(5):0));
+    c.innerHTML=(mo?'<span class="zk__mo">'+mo+'月</span>':'')+'<img src="'+src+'" alt=""><p class="zk__dm">'+mk+'</p><p class="zk__dn"></p><p class="zk__dt"></p><a class="zk__xs" target="_blank" rel="noopener">𝕏 シェア</a><button class="zk__dx" type="button">とじる</button>';
     var dd=(ZK.d[t+':'+i]||'2026-11-20').split('-'); c.querySelector('.zk__dm').textContent+='　📅 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'; c.querySelector('.zk__xs').href=xurl('スイーツ図鑑に「'+nm+'」が載ったよ📖 登録日 '+dd[0]+'年'+(+dd[1])+'月'+(+dd[2])+'日'); c.querySelector('.zk__dn').textContent=nm; c.querySelector('.zk__dt').textContent=tx?'💡 豆知識　'+tx:'';
     document.getElementById('zk-d').classList.add('is-on');
   }

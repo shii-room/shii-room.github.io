@@ -92,7 +92,7 @@
   .rt__g { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
   .rt__i { position:relative; background:#fff; border-radius:12px; padding:5px 3px 4px; font-size:10px; font-weight:700; line-height:1.25; text-align:center; box-shadow:0 2px 0 #F0C6D6; }
   .rt__i img { width:100%; height:54px; object-fit:contain; display:block; margin-bottom:2px; } .rt__i b { display:block; margin-top:2px; font-size:11px; color:var(--rose-deep); }
-  .rt__i.is-no img { filter:brightness(0) opacity(.5); } .rt__i.is-have::after { content:'✓'; position:absolute; top:2px; right:4px; font-size:11px; color:#2e9e5b; }
+  .rt__i.is-no img { filter:brightness(0) opacity(.5); } .rt__i.is-have::after { content:'✓'; position:absolute; top:22px; right:4px; font-size:11px; color:#2e9e5b; }
   .rt__i em { display:block; font-style:normal; font-size:9px; color:var(--ink-sub); font-weight:600; }
   .rt__tabs { display:flex; gap:4px; padding:3px; border-radius:999px; background:#F8D9E4; } .rt__tab { flex:1; border:0; border-radius:999px; padding:7px 0; font:inherit; font-size:12px; font-weight:800; color:var(--rose-deep); background:transparent; } .rt__tab.is-on { background:#fff; box-shadow:0 2px 0 #E6A6BE; }
   .rt__hero { margin:2px 0 6px; padding:14px 10px; border-radius:16px; text-align:center; color:#fff; background:linear-gradient(120deg,#F58FB4,#F6B26B 55%,#F58FB4); background-size:200% 100%; animation:rtsh 6s linear infinite; text-shadow:0 1px 0 rgba(0,0,0,.15); } @keyframes rtsh { to { background-position:-200% 0; } }
@@ -103,19 +103,33 @@
   .rt__c small { font-size:10px; color:var(--ink-sub); font-weight:700; } .rt__c u { text-decoration:none; font-size:10px; font-weight:800; color:#2e9e5b; }
   .rt__ex { margin-top:10px; padding:10px 12px; border-radius:14px; font-size:11px; line-height:1.7; color:var(--ink-sub); background:linear-gradient(90deg,#FFE9F4,#E9F4FF 60%,#FFF6D6); } .rt__ex b { display:block; font-size:12px; color:var(--ink); }
   .rt__fn { margin:10px 4px 0; font-size:10px; color:var(--ink-sub); text-align:center; }
-  .rt__bd { position:absolute; top:3px; left:3px; padding:1px 5px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#F6A9C4; z-index:1; } .rt__bd--r { background:#F2B93B; } .rt__bd--ex { background:linear-gradient(90deg,#FF7FB8,#5AB0FF); }
+  .rt__bd { position:absolute; top:3px; right:3px; padding:1px 5px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#F6A9C4; z-index:1; } .rt__bd--r { background:#F2B93B; } .rt__bd--ex { background:linear-gradient(90deg,#FF7FB8,#5AB0FF); }
   .rt__new { position:absolute; top:3px; right:3px; padding:1px 4px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#FF4F6E; z-index:1; } .rt__i.is-have .rt__new { right:16px; }
   .rt__n ol { margin:0; padding-left:20px; } .rt__n li { margin-bottom:10px; } .rt__n li b { font-size:12px; }
   .rt__n { margin:14px 0 0; padding:10px 12px; border-radius:12px; background:#fff; font-size:11px; line-height:1.7; color:var(--ink-sub); } .rt__n b { color:var(--ink); }
   .rt__open { display:block; width:100%; margin:12px 0 0; }
   #spin10 { margin-top:10px; } #spin10:disabled { opacity:.55; }
-  .ten__in { width:min(400px,100%); } .ten__g { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px 6px; overflow-y:auto; min-height:0; padding:8px 4px 2px; }
-  .ten__c { position:relative; background:#fff; border-radius:10px; padding:4px 2px 3px; text-align:center; font-size:8.5px; font-weight:700; line-height:1.25; box-shadow:0 2px 0 #F0C6D6; opacity:0; transform:scale(.4) rotate(-8deg); }
+  .ten__in { width:min(400px,100%); } .ten__g { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px 6px; overflow-y:auto; min-height:0; padding:10px 8px 6px; }
+  .ten__c { border:0; font-family:inherit; color:var(--ink); position:relative; background:#fff; border-radius:10px; padding:4px 2px 3px; text-align:center; font-size:8.5px; font-weight:700; line-height:1.25; box-shadow:0 2px 0 #F0C6D6; opacity:0; transform:scale(.4) rotate(-8deg); }
   .ten__c.is-in { animation:tenin .45s cubic-bezier(.3,1.6,.5,1) forwards; } @keyframes tenin { to { opacity:1; transform:none; } }
   .ten__c img { width:100%; height:44px; object-fit:contain; display:block; } .ten__c.is-lux { box-shadow:0 0 0 2px #F2B93B, 0 0 12px rgba(255,200,60,.8); background:#FFF9E0; } .ten__c.is-ex { box-shadow:0 0 0 2px #FF7FB8, 0 0 14px rgba(120,180,255,.9); background:linear-gradient(135deg,#FFE9F4,#E9F4FF,#FFF6D6); }
   .ten__st { display:block; font-style:normal; font-size:9px; letter-spacing:-.5px; color:#E0A21B; } .ten__c.is-ex .ten__st { color:#E5559B; }
-  .ten__t { position:absolute; top:-5px; left:-3px; padding:0 4px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#FF4F6E; } .ten__t.is-dup { background:#9AA; }
+  .ten__cap { border:0; background:none; padding:0; opacity:0; min-height:56px; display:flex; align-items:center; justify-content:center; box-shadow:none; animation:tcap .6s cubic-bezier(.3,1.5,.5,1) forwards; }
+  @keyframes tcap { 0% { opacity:0; transform:translateY(-120px) scale(.5); } 60% { opacity:1; transform:translateY(6px) scale(1,.9); } 100% { opacity:1; transform:none; } }
+  .ten__ci { display:block; width:50px; height:50px; background:var(--ci, url(img/capsule-pink.webp)) center/contain no-repeat; }
+  .ten__cap.cap--lux { filter:drop-shadow(0 0 4px #FFE27A) drop-shadow(0 0 7px rgba(255,179,0,.8)); } .ten__cap.cap--lux .ten__ci { animation:tpulse 1s ease-in-out infinite; }
+  .ten__cap.cap--lux::after { content:'✦'; position:absolute; right:2px; top:0; font-size:13px; color:#FFF3B0; text-shadow:0 0 6px #FFC400; animation:twk 1.1s ease-in-out infinite; }
+  .ten__cap.cap--rainbow .ten__ci { animation:tpulse 1s ease-in-out infinite, rbi2 2.4s steps(1,end) infinite; }
+  @keyframes tpulse { 50% { transform:scale(1.12); } } @keyframes rbi2 { 0% { background-image:url(img/capsule-red.webp); } 17% { background-image:url(img/capsule-orange.webp); } 33% { background-image:url(img/capsule-green.webp); } 50% { background-image:url(img/capsule-blue.webp); } 67% { background-image:url(img/capsule-purple.webp); } 83% { background-image:url(img/capsule-pink.webp); } }
+  .ten__c.is-open:not(.is-in) { animation:topen .25s ease-in forwards; } @keyframes topen { to { transform:scale(1.5) rotate(20deg); opacity:0; } }
+  .ten__c .mo { left:-3px; top:-5px; min-width:20px; height:20px; font-size:8px; line-height:20px; } .ten__t { left:auto; right:-3px; }
+  #td { z-index:40; } .td__in { position:relative; width:min(340px,100%); text-align:center; align-items:center; overflow-y:auto; }
+  .td__in img { width:150px; height:130px; object-fit:contain; } .td__r { margin:0; font-size:12px; font-weight:800; color:var(--rose-deep); } .td__n { margin:0; font-size:18px; font-weight:800; } .td__t { margin:0; padding:10px 12px; border-radius:12px; background:#fff; font-size:12px; line-height:1.7; text-align:left; }
+  .ten__c.is-in { cursor:pointer; }
+  .ten__t { position:absolute; top:-5px; right:-3px; padding:0 4px; border-radius:6px; font-size:8px; font-weight:800; color:#fff; background:#FF4F6E; } .ten__t.is-dup { background:#9AA; }
   .ten__d { margin:0; font-size:11px; font-weight:700; text-align:center; white-space:pre-line; line-height:1.6; color:var(--rose-deep); }
+  .mo { position:absolute; left:4px; top:4px; z-index:3; min-width:24px; height:24px; box-sizing:border-box; border-radius:50%; background:linear-gradient(180deg,#FF9DBF,#F06A98); color:#fff; font:800 9.5px/24px var(--en,sans-serif); text-align:center; box-shadow:0 2px 0 #C94A78, 0 0 0 2px #fff; }
+  .mo--l { left:14px; top:14px; min-width:40px; height:40px; font-size:14px; line-height:40px; box-shadow:0 3px 0 #C94A78, 0 0 0 3px #fff; }
   .zkf { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:90; background:transparent; }
   .prog__zk { width:100%; display:block; margin-top:12px; text-align:center; text-decoration:none; }
   .ex__s { margin:6px 0 0; font-size:11px; line-height:1.6; color:var(--ink-sub); text-align:center; } .ex__s b { color:var(--rose-deep); }
@@ -202,8 +216,13 @@
       <p class="gg__n" id="ten-s"></p>
       <div class="ten__g" id="ten-g"></div>
       <p class="ten__d" id="ten-d"></p>
-      <div class="row"><button class="btn" id="ten-again" type="button">もう10連</button><button class="btn btn--sub" id="ten-x" type="button">とじる</button></div>
+      <div class="row" id="ten-end" hidden><button class="btn" id="ten-again" type="button">もう10連</button><button class="btn btn--sub" id="ten-x" type="button">とじる</button></div>
+      <div class="row" id="ten-all"><button class="btn" type="button">✨ ぜんぶひらく</button></div>
     </div>
+  </div>
+
+  <div class="xc" id="td" hidden>
+    <div class="xc__in td__in" id="td-in"></div>
   </div>
 
   <div class="xc" id="rt" hidden>
@@ -246,6 +265,7 @@
 <div class="res" id="res" hidden>
   <img class="res__chibi" id="res-chibi" src="img/chibi-a.webp" alt="">
   <div class="res__in" id="res-in">
+    <span class="mo mo--l" id="res-mo" hidden></span>
     <div class="res__rays"></div>
     <p class="res__rar" id="res-rar"></p>
     <img class="res__img" id="res-img" alt="">
@@ -309,6 +329,8 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   var got = SHP.daily(); refresh();
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
+  function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); return m ? +m[1] : 0; }
+  function moHtml(s, big){ var m = moOf(s); return m ? '<span class="mo' + (big ? ' mo--l' : '') + '">' + m + '月</span>' : ''; }
   function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
   function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
   var P_EX = 0.05, P_LUX = 0.15, P_UNSEEN = 0.75;  // 提供割合（排出率表もここを参照）
@@ -414,7 +436,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
       var rar = $('res-rar'); rar.className = 'res__rar' + (lux ? ' shine' : '');
       rar.textContent = (s.excl ? '🌈 ガチャ限定 🌈' : lux ? '✨ きらきら レア ✨' : (s.theme ? s.theme + 'のスイーツ' : 'スイーツ')) + '\n' + stars(starN(s));
       var im = $('res-img'); im.src = s.img; im.alt = s.name; im.style.height = lux ? '150px' : '120px'; im.className = 'res__img'; void im.offsetWidth; im.className = 'res__img pop';
-      $('res-new').hidden = !isNew; $('res-dup').hidden = isNew; $('res-dup').textContent = dupTx; $('res-dup').style.whiteSpace = 'pre-line';
+      var mm = moOf(s); $('res-mo').hidden = !mm; $('res-mo').textContent = mm + '月'; $('res-new').hidden = !isNew; $('res-dup').hidden = isNew; $('res-dup').textContent = dupTx; $('res-dup').style.whiteSpace = 'pre-line';
       $('res-nm').textContent = s.name; $('res-th').textContent = '';
       $('res-tip').textContent = s.tip ? '📖 ' + s.tip : ''; $('res-tip').hidden = !s.tip;
       var msg = 'しぃのスイーツガチャで「' + s.name + '」が出たよ！' + (lux ? '✨レア✨' : '') + '\n#しぃの部屋';
@@ -450,31 +472,60 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   $('res').addEventListener('click', function(e){ if (e.target === $('res')) closeRes(); });
 
   // ---------- 10連 ----------
-  var tenGo = false;
+  var tenRes = [], tenOpened = 0, tenStat = null;
+  var CAPS = ['red', 'green', 'pink', 'blue', 'purple'];
+  function tenCard(r){ var s = r.s; return (r.isNew ? '<span class="ten__t">NEW</span>' : '<span class="ten__t is-dup">ダブり</span>') + moHtml(s) + '<img src="' + s.img + '" alt="">' + s.name + '<i class="ten__st">' + '★'.repeat(starN(s)) + '</i>'; }
+  function tenOpenOne(k, delay){
+    var c = $('ten-g').children[k]; if (!c || c.classList.contains('is-open')) return;
+    c.classList.add('is-open');
+    setTimeout(function(){
+      var r = tenRes[k], s = r.s;
+      c.className = 'ten__c is-in' + (s.excl ? ' is-ex' : s.lux ? ' is-lux' : ''); c.innerHTML = tenCard(r); tenOpened++;
+      if (s.lux){ tone(1568, 0, .1, 'triangle', .12); tone(2093, .08, .2, 'triangle', .12); var rc = c.getBoundingClientRect(); confetti(rc.left + rc.width / 2, rc.top + rc.height / 2, s.excl ? 50 : 28, true); } else tone(880 + k * 40, 0, .08, 'triangle', .09);
+      if (tenOpened >= 10) tenDone();
+    }, delay || 0);
+  }
+  function tenDone(){
+    var best = 0; tenRes.forEach(function(r){ best = Math.max(best, r.s.excl ? 2 : r.s.lux ? 1 : 0); });
+    $('ten-h').textContent = best === 2 ? '🌈 ガチャ限定が出たよ！！ 🌈' : best === 1 ? '✨ レアが出たよ！ ✨' : '🎰 10連けっか';
+    $('ten-s').textContent = '新しい ' + tenStat.newN + ' 種 ・ ダブり ' + (10 - tenStat.newN) + ' 個';
+    $('ten-d').textContent = tenStat.dupG ? '🍬 ダブりゲージ +' + tenStat.dupG + (tenStat.coupons ? '\n🎫 スイーツ交換券 +' + tenStat.coupons + ' 枚！' : '') : '';
+    $('ten-all').hidden = true; $('ten-end').hidden = false; $('ten-again').disabled = SHP.tickets() < 10;
+    if (best){ sfxOpen(true); }
+  }
   function ten(){
     if (busy || SHP.tickets() < 10) { refresh(); return; }
     busy = true; for (var u = 0; u < 10; u++) SHP.use();
     ac(); sfxCrank(); $('machine').classList.add('is-spin');
-    var res = [], dupG = 0, coupons = 0, best = 0, newN = 0, i;
+    var dupG = 0, coupons = 0, newN = 0, i; tenRes = []; tenOpened = 0;
     for (i = 0; i < 10; i++){
-      var s = roll(), isNew = SHP.add(s.t, s.i), pt = 0;
-      if (!isNew){ pt = s.excl ? 3 : s.lux ? 2 : 1; dupG += pt; coupons += SHP.gaugeAdd(pt) || 0; } else newN++;
-      best = Math.max(best, s.excl ? 2 : s.lux ? 1 : 0); res.push({ s: s, isNew: isNew });
+      var s = roll(), isNew = SHP.add(s.t, s.i);
+      if (!isNew){ var pt = s.excl ? 3 : s.lux ? 2 : 1; dupG += pt; coupons += SHP.gaugeAdd(pt) || 0; } else newN++;
+      tenRes.push({ s: s, isNew: isNew });
     }
+    tenStat = { dupG: dupG, coupons: coupons, newN: newN };
     refresh(); $('msg').textContent = '';
     setTimeout(function(){
       $('machine').classList.remove('is-spin');
-      $('ten-g').innerHTML = res.map(function(r){ var s = r.s; return '<div class="ten__c' + (s.excl ? ' is-ex' : s.lux ? ' is-lux' : '') + '">' + (r.isNew ? '<span class="ten__t">NEW</span>' : '<span class="ten__t is-dup">ダブり</span>') + '<img src="' + s.img + '" alt="">' + s.name + '<i class="ten__st">' + '★'.repeat(starN(s)) + '</i></div>'; }).join('');
-      $('ten-h').textContent = best === 2 ? '🌈 ガチャ限定が出たよ！！ 🌈' : best === 1 ? '✨ レアが出たよ！ ✨' : '🎰 10連けっか';
-      $('ten-s').textContent = '新しい ' + newN + ' 種 ・ ダブり ' + (10 - newN) + ' 個';
-      $('ten-d').textContent = dupG ? '🍬 ダブりゲージ +' + dupG + (coupons ? '\n🎫 スイーツ交換券 +' + coupons + ' 枚！' : '') : '';
-      $('ten-again').disabled = SHP.tickets() < 10; $('ten').hidden = false;
-      [].forEach.call($('ten-g').children, function(c, k){ setTimeout(function(){ c.classList.add('is-in'); if (res[k].s.lux) { tone(1568, 0, .1, 'triangle', .12); tone(2093, .08, .2, 'triangle', .12); } else tone(880 + k * 40, 0, .08, 'triangle', .09); }, 160 * k + 100); });
-      if (best){ setTimeout(function(){ sfxOpen(true); confetti(innerWidth / 2, innerHeight * .4, 80, true); }, 900); }
+      $('ten-g').innerHTML = tenRes.map(function(r, k){ var s = r.s, cls = s.excl ? 'orange cap--lux cap--rainbow' : s.lux ? 'orange cap--lux' : CAPS[Math.floor(Math.random() * 5)];
+        return '<button type="button" class="ten__c ten__cap cap--' + cls + '" data-k="' + k + '" style="animation-delay:' + (k * 110) + 'ms" aria-label="カプセル"><span class="ten__ci"></span></button>'; }).join('');
+      $('ten-h').textContent = '🎰 カプセルがでてきたよ！'; $('ten-s').textContent = 'タップして、ひとつずつひらこう'; $('ten-d').textContent = '';
+      $('ten-all').hidden = false; $('ten-end').hidden = true; $('ten').hidden = false;
+      for (var k = 0; k < 10; k++) (function(k){ setTimeout(function(){ tone(520 + k * 30, 0, .09, 'triangle', .1); }, k * 110 + 250); })(k);
+      if (tenRes.some(function(r){ return r.s.lux; })) setTimeout(function(){ sfxTeaseLux(); }, 1200);
     }, 900);
   }
+  function showDetail(s){
+    var m = moOf(s), r = s.excl ? '🌈 ガチャ限定' : s.lux ? '✨ きらきら レア' : (s.theme ? s.theme + 'のスイーツ' : 'ふつうのスイーツ');
+    $('td-in').innerHTML = (m ? '<span class="mo mo--l">' + m + '月</span>' : '') + '<p class="td__r">' + r + '</p><p class="td__r">' + stars(starN(s)) + '</p><img src="' + s.img + '" alt=""><p class="td__n">' + s.name + '</p>' + (s.tip ? '<p class="td__t">📖 ' + s.tip + '</p>' : '') + '<button class="btn btn--sub" id="td-x" type="button">とじる</button>';
+    $('td').hidden = false; $('td-x').addEventListener('click', function(){ $('td').hidden = true; });
+  }
+  $('td').addEventListener('click', function(e){ if (e.target.id === 'td') $('td').hidden = true; });
+  $('ten-g').addEventListener('click', function(e){ var c = e.target.closest('.ten__c.is-in'); if (c){ showDetail(tenRes[[].indexOf.call($('ten-g').children, c)].s); return; } var b = e.target.closest('.ten__cap'); if (b && !b.classList.contains('is-open')) tenOpenOne(+b.dataset.k, 0); });
+  $('ten-all').addEventListener('click', function(){ var n = 0; for (var k = 0; k < 10; k++){ var c = $('ten-g').children[k]; if (c && c.classList.contains('ten__cap') && !c.classList.contains('is-open')){ tenOpenOne(k, n * 160); n++; } } });
   $('spin10').addEventListener('click', ten);
   $('ten-x').addEventListener('click', function(){ $('ten').hidden = true; busy = false; refresh(); });
+  $('ten').addEventListener('click', function(e){ if (e.target.id === 'ten' && !$('ten-end').hidden){ $('ten').hidden = true; busy = false; refresh(); } });
   $('ten-again').addEventListener('click', function(){ $('ten').hidden = true; busy = false; refresh(); setTimeout(ten, 120); });
   // ---------- 提供割合（ソシャゲの「提供割合」みたいな表） ----------
   function pct(x){ var v = x * 100; return (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, ''); }
@@ -499,7 +550,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
       var sec = function(title, cls, list, p, mask, badge){ if (!list.length) return ''; var each = p / list.length;
         return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '%</span></div><div class="rt__g">' + list.map(function(s){
           var on = SHP.owned(s.t, s.i), hide = !on, now = s.theme && !s.excl && s.t === 't' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
-          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '"><span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '★4' : badge === 'r' ? '★3' : '★2') + '</span>' + (now ? '<span class="rt__new">NEW</span>' : '') + '<img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl && !hide ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
+          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '">' + moHtml(s) + '<span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '★4' : badge === 'r' ? '★3' : '★2') + '</span><img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl && !hide ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
       h += sec('🌈 ガチャ限定 ★4', 'is-ex', ex, pe, true, 'ex') + sec('✨ レア ★3', 'is-lux', lx, pl, false, 'r') + sec('🍰 ふつう＋テーマ ★2', '', nm, pn, false, 'n');
     } else {
       h += '<div class="rt__n"><ol><li><b>種類が決まる</b><br>限定→レア→ふつうの順に、割合のとおりに決まります。同じ種類の中では、どのスイーツも同じ確率です。</li><li><b>未所持が出やすい</b><br>同じ種類の中で、約' + Math.round(P_UNSEEN * 100) + '%の確率で「まだ持っていないスイーツ」から選ばれます。そのぶん、図鑑がうまりやすくなります。</li><li><b>ダブりゲージ</b><br>ダブりが出るとたまります（ふつう+1・レア+2・ガチャ限定+3）。満タンで交換券1枚、好きなスイーツと交換できます。※ガチャ限定は交換できません。</li><li><b>ガチャ限定</b><br>ガチャでしか手に入らない特別枠です。拍手や交換券では手に入りません。毎月ふえて、前の月の限定も出つづけます。ダブりはゲージ+3です。</li><li><b>月がかわると</b><br>ラインナップと割合が変わります。過去の月のスイーツも、ふつうの枠で出ることがあります。</li></ol><p class="rt__fn">確率は、予告なく調整することがあります。</p></div>';
