@@ -370,7 +370,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   var got = SHP.daily(); refresh();
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
-  function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); return m ? +m[1] : 0; }
+  function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); if (!m && s.t === 'l' && SW.LUXM) return SW.LUXM[s.i] || 0; return m ? +m[1] : 0; }
   function moHtml(s, big){ var m = moOf(s); return m ? '<span class="mo' + (big ? ' mo--l' : '') + (s.excl ? ' mo--ex' : '') + '" data-m="' + m + '"><b>' + m + '</b><i>月</i></span>' : ''; }
   var FRI = ['','🎍','🍫','🎎','🌸','🎏','☔','🎋','🍉','🎑','🎃','🍁','🎁'];
   function curMo(){ return +SHP.today().slice(5, 7); }

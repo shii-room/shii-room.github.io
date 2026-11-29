@@ -61,5 +61,7 @@
     {date:'2026-12-25',name:'しぃのクリスマスケーキ',img:'event-xmas-shii.webp',tip:'12月25日にしぃの部屋に来てくれた人だけがもらえる、とくべつなケーキ🎄（画像は仮）'},
     {date:'2027-01-01',until:'2027-01-03',name:'しぃのお正月おもち',img:'th-2027-01-1.webp',tip:'お正月（1月1日〜3日）にしぃの部屋に来てくれた人だけがもらえる、とくべつなおもち🎍（画像は仮）'}
   ];
-  window.SW={NN:NN,LN:LN,THEMES:THEMES,NT:NT,LT:LT,EXCL:EXCL,EVENTS:EVENTS};
+  // 豪華スイーツのうち、特定の月のスイーツとして扱うもの（番号は LN の1始まり）：クリスマスケーキ・ブッシュドノエル＝12月
+  var LUXM={2:12,3:12};
+  window.SW={NN:NN,LN:LN,THEMES:THEMES,NT:NT,LT:LT,EXCL:EXCL,EVENTS:EVENTS,LUXM:LUXM};
 })();
