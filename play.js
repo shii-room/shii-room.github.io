@@ -24,7 +24,7 @@
       if (LS_[i + 1]){ if (LS_[i + 1] === mon) out.push({ t: 'l', i: i + 1, name: SW.LN[i], img: 'img/lux-' + (i + 1) + '.webp', lux: true, excl: true, season: LS_[i + 1], theme: 'ガチャ限定', tip: SW.LT[i] || '' }); continue; }   // 毎年その月だけ出るガチャ限定
       out.push({ t: 'l', i: i + 1, name: SW.LN[i], img: 'img/lux-' + (i + 1) + '.webp', lux: true, tip: SW.LT[i] || '' }); }
     for (j = 0; j < SW.THEMES.length; j++){ var th = SW.THEMES[j]; if (th.ym > ym) continue;
-      for (i = 0; i < th.items.length; i++) out.push({ t: 't' + th.ym, i: i + 1, name: th.items[i][0], img: 'img/' + th.items[i][1], lux: false, theme: th.name, tip: th.items[i][2] || '' }); }
+      for (i = 0; i < th.items.length; i++) out.push({ t: 't' + th.ym, i: i + 1, name: th.items[i][0], img: 'img/' + th.items[i][1], lux: th.items[i][3] === 3, r3: th.items[i][3] === 3, theme: th.name, tip: th.items[i][2] || '' }); }   // 4番目が3なら★3(豪華)扱い
     var EX = SW.EXCL || [];
     for (j = 0; j < EX.length; j++){ var ex = EX[j]; if (ex.ym > ym) continue; if (ex.yearly && ex.yearly !== mon) continue;   // yearly：毎年その月だけ出るガチャ限定
       for (i = 0; i < ex.items.length; i++) out.push({ t: 'x' + ex.ym, i: i + 1, name: ex.items[i][0], img: 'img/' + ex.items[i][1], lux: true, excl: true, season: ex.yearly || 0, theme: 'ガチャ限定', tip: ex.items[i][2] || '' }); }
@@ -45,7 +45,7 @@
   function bonusRate(){
     var z = zk(), r = 0, k, LS_ = SW.LUXS || {};
     for (k in z){ if (!Array.isArray(z[k])) continue;
-      if (/^t\d{4}-\d{2}$/.test(k)) r += 0.005 * z[k].length;
+      if (/^t\d{4}-\d{2}$/.test(k)){ var thb = (SW.THEMES || []).filter(function(q){ return q.ym === k.slice(1); })[0]; z[k].forEach(function(i){ r += (thb && thb.items[i - 1] && thb.items[i - 1][3] === 3) ? 0.01 : 0.005; }); }
       else if (/^x\d{4}-\d{2}$/.test(k)) r += 0.01 * z[k].length;
       else if (k === 'e') r += 0.015 * z[k].length;
       else if (k === 'l') z[k].forEach(function(i){ if (LS_[i]) r += 0.01; }); }
