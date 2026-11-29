@@ -664,6 +664,8 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   .zk__h { margin: 12px 0 6px; font-family: var(--maru); font-weight: 700; font-size: 13px; color: var(--ink); }
   .zk__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .zk__it { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 92px; padding: 8px 4px 6px; border-radius: 14px; background: #fff; border: 1.5px solid #F3D3DE; font-size: 10.5px; line-height: 1.3; text-align: center; color: var(--ink); }
+  .zk__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .zk__it { min-width: 0; }
+  .zk__it .nmf { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; }
   .zk__it img { display: block; width: auto; max-width: 90%; height: 52px; object-fit: contain; }
   .zk__it.is-lux { background: linear-gradient(180deg,#FFFBEA,#FFF1CC); border-color: #F2C46B; }
   .zk__it.is-no img { filter: brightness(0); opacity: .13; }
@@ -2907,21 +2909,23 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   }
   function zkCount(){ var e=document.getElementById('clap-zkn'); if(e) var ta=zkTotal(); e.textContent='('+ta[0]+'/'+ta[1]+')'; }
   function zkSt(n){ return '<em class="zk__st">'+'★'.repeat(n)+'</em>'; }
+  // スイーツ名が長いときは、改行せずに文字を少し小さくして1行に収める
+  function fitNames(root){ [].forEach.call((root||document).querySelectorAll('.nmf'),function(e){ e.style.fontSize=''; e.style.letterSpacing=''; if(!e.clientWidth) return; var fs=parseFloat(getComputedStyle(e).fontSize), n=0, tight=false; while(e.scrollWidth>e.clientWidth+0.5&&fs>7.5&&n<40){ if(fs<=9&&!tight){ tight=true; e.style.letterSpacing='-.07em'; continue; } fs-=0.5; e.style.fontSize=fs+'px'; n++; } }); }
   function zkRender(){
-    var h=function(t,names,pre,ext,cls){ var o='',i; for(i=0;i<names.length;i++){ if(t==='l'&&LUXS[i+1]) continue; var on=zkGet(t,i+1); var sx=(t==='l'&&LUXS[i+1])?4:(t==='l'?3:2); o+='<div class="zk__it '+cls+(sx===4?' r4':sx===3?' r3':'')+(on?' is-on2':' is-no')+'" data-t="'+t+'" data-i="'+(i+1)+'">'+(on&&t==='l'&&LUXS[i+1]?moS(LUXS[i+1],' mo--ex'):'')+'<img src="img/'+pre+(i+1)+'.webp" alt="" loading="lazy"><span>'+(on?names[i]:'？？？')+'</span>'+zkSt(sx)+'</div>'; } return o; };
+    var h=function(t,names,pre,ext,cls){ var o='',i; for(i=0;i<names.length;i++){ if(t==='l'&&LUXS[i+1]) continue; var on=zkGet(t,i+1); var sx=(t==='l'&&LUXS[i+1])?4:(t==='l'?3:2); o+='<div class="zk__it '+cls+(sx===4?' r4':sx===3?' r3':'')+(on?' is-on2':' is-no')+'" data-t="'+t+'" data-i="'+(i+1)+'">'+(on&&t==='l'&&LUXS[i+1]?moS(LUXS[i+1],' mo--ex'):'')+'<img src="img/'+pre+(i+1)+'.webp" alt="" loading="lazy"><span class="nmf">'+(on?names[i]:'？？？')+'</span>'+zkSt(sx)+'</div>'; } return o; };
     document.getElementById('zk-n').innerHTML=h('n',NN,'cake-','webp','');
     document.getElementById('zk-l').innerHTML=h('l',LN,'lux-','webp','is-lux');
     var tz=document.getElementById('zk-th'), th='', j, it, o, q, ta=zkTotal();
     for(j=THEMES.length-1;j>=0;j--){ q=THEMES[j]; if(q.ym>ZYM()) continue; o='';
       var ord=q.items.map(function(x,k){ return k; }).sort(function(a,b){ return (q.items[b][3]===3?1:0)-(q.items[a][3]===3?1:0) || a-b; });   // レア(★3)を先頭に
-      for(var oi=0;oi<ord.length;oi++){ it=ord[oi]; var on=zkGet('t'+q.ym,it+1), r3=q.items[it][3]===3; o+='<div class="zk__it is-th'+(r3?' is-lux r3':'')+(on?' is-on2':' is-no')+'" data-t="t'+q.ym+'" data-i="'+(it+1)+'">'+moS(+q.ym.slice(5),'')+'<img src="img/'+q.items[it][1]+'" alt="" loading="lazy"><span>'+(on?q.items[it][0]:'？？？')+'</span>'+zkSt(r3?3:2)+'</div>'; }
+      for(var oi=0;oi<ord.length;oi++){ it=ord[oi]; var on=zkGet('t'+q.ym,it+1), r3=q.items[it][3]===3; o+='<div class="zk__it is-th'+(r3?' is-lux r3':'')+(on?' is-on2':' is-no')+'" data-t="t'+q.ym+'" data-i="'+(it+1)+'">'+moS(+q.ym.slice(5),'')+'<img src="img/'+q.items[it][1]+'" alt="" loading="lazy"><span class="nmf">'+(on?q.items[it][0]:'？？？')+'</span>'+zkSt(r3?3:2)+'</div>'; }
       th+='<p class="zk__h">'+q.emoji+' '+(+q.ym.slice(5))+'月のテーマ「'+q.name+'」</p><div class="zk__grid">'+o+'</div>'; }
     tz.innerHTML=th;
     var ex='', xo, xi, xq; for(j=EXCL.length-1;j>=0;j--){ xq=EXCL[j]; if(xq.ym>ZYM()) continue; xo='';
-      if(xq.yearly){ for(var lk in LUXS){ if(LUXS[lk]!==xq.yearly) continue; var lon=zkGet('l',+lk); xo+='<div class="zk__it is-th is-lux r4'+(lon?' is-on2':' is-no')+'" data-t="l" data-i="'+lk+'">'+moS(LUXS[lk],' mo--ex')+'<img src="img/lux-'+lk+'.webp" alt="" loading="lazy"><span>'+(lon?LN[lk-1]:'？？？')+'</span>'+zkSt(4)+'</div>'; } }
-      for(xi=0;xi<xq.items.length;xi++){ var xon=zkGet('x'+xq.ym,xi+1); xo+='<div class="zk__it is-th is-lux r4'+(xon?' is-on2':' is-no')+'" data-t="x'+xq.ym+'" data-i="'+(xi+1)+'">'+moS(+xq.ym.slice(5),' mo--ex')+'<img src="img/'+xq.items[xi][1]+'" alt="" loading="lazy"><span>'+(xon?xq.items[xi][0]:'？？？')+'</span>'+zkSt(4)+'</div>'; }
+      if(xq.yearly){ for(var lk in LUXS){ if(LUXS[lk]!==xq.yearly) continue; var lon=zkGet('l',+lk); xo+='<div class="zk__it is-th is-lux r4'+(lon?' is-on2':' is-no')+'" data-t="l" data-i="'+lk+'">'+moS(LUXS[lk],' mo--ex')+'<img src="img/lux-'+lk+'.webp" alt="" loading="lazy"><span class="nmf">'+(lon?LN[lk-1]:'？？？')+'</span>'+zkSt(4)+'</div>'; } }
+      for(xi=0;xi<xq.items.length;xi++){ var xon=zkGet('x'+xq.ym,xi+1); xo+='<div class="zk__it is-th is-lux r4'+(xon?' is-on2':' is-no')+'" data-t="x'+xq.ym+'" data-i="'+(xi+1)+'">'+moS(+xq.ym.slice(5),' mo--ex')+'<img src="img/'+xq.items[xi][1]+'" alt="" loading="lazy"><span class="nmf">'+(xon?xq.items[xi][0]:'？？？')+'</span>'+zkSt(4)+'</div>'; }
       ex+='<p class="zk__h">🌈 '+(+xq.ym.slice(5))+'月のガチャ限定</p><div class="zk__grid">'+xo+'</div>'; }
-    var ev='', ek; for(ek=EVENTS.length-1;ek>=0;ek--){ if(!zkGet('e',ek+1)) continue; ev+='<div class="zk__it is-th is-lux r5 is-on2" data-t="e" data-i="'+(ek+1)+'">'+moS(+EVENTS[ek].date.slice(5,7),' mo--ev')+'<img src="img/'+EVENTS[ek].img+'" alt="" loading="lazy"><span>'+EVENTS[ek].name+'</span>'+zkSt(5)+'</div>'; }
+    var ev='', ek; for(ek=EVENTS.length-1;ek>=0;ek--){ if(!zkGet('e',ek+1)) continue; ev+='<div class="zk__it is-th is-lux r5 is-on2" data-t="e" data-i="'+(ek+1)+'">'+moS(+EVENTS[ek].date.slice(5,7),' mo--ev')+'<img src="img/'+EVENTS[ek].img+'" alt="" loading="lazy"><span class="nmf">'+EVENTS[ek].name+'</span>'+zkSt(5)+'</div>'; }
     if(ev) ex='<p class="zk__h">🎁 ログイン限定</p><div class="zk__grid">'+ev+'</div>'+ex;
     document.getElementById('zk-ex').innerHTML=ex?'<p class="zk__h" style="font-size:11px;opacity:.8;line-height:1.7;text-wrap:balance">とくべつな限定スイーツの欄だよ<br>🌈 ガチャ限定：毎月、その月だけガチャで出るよ<br>🎁 ログイン限定：特定の日にもらえるよ</p>'+ex:'';
     document.getElementById('zk-cnt').textContent='あつめたスイーツ '+ta[0]+' / '+ta[1]+'（この端末の記録だよ）';
@@ -2934,7 +2938,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   }
   document.getElementById('zk').addEventListener('touchmove',function(e){ if(!(e.target.closest&&e.target.closest('.zk__sc,.zk__dc'))) e.preventDefault(); },{passive:false});
   var EMB=/[?&]embed=1/.test(location.search); if(EMB) document.documentElement.classList.add('embed');
-  function zkOpen(on){ if(!on && EMB){ try{ parent.postMessage('shii-zk-close','*'); }catch(e){} } var z=document.getElementById('zk'); document.getElementById('zk-d').classList.remove('is-on'); if(on){ zkRender(); z.hidden=false; z.classList.add('is-on'); zkLock(true); } else { z.classList.remove('is-on'); z.hidden=true; zkLock(false); } }
+  function zkOpen(on){ if(!on && EMB){ try{ parent.postMessage('shii-zk-close','*'); }catch(e){} } var z=document.getElementById('zk'); document.getElementById('zk-d').classList.remove('is-on'); if(on){ zkRender(); z.hidden=false; z.classList.add('is-on'); zkLock(true); fitNames(z); } else { z.classList.remove('is-on'); z.hidden=true; zkLock(false); } }
   document.getElementById('clap-zk').addEventListener('click',function(){ zkOpen(true); });
   [].forEach.call(document.querySelectorAll('.js-zk'),function(a){ a.addEventListener('click',function(e){ e.preventDefault(); setTimeout(function(){ zkOpen(true); },60); }); });   // メニューの「図鑑」
   if(/[?&]zukan=1/.test(location.search)){ setTimeout(function(){ zkOpen(true); if(!EMB){ try{ history.replaceState(null,'',location.pathname); }catch(e){} } },300); }

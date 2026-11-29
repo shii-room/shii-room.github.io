@@ -150,6 +150,7 @@
   .ex__s { margin:6px 0 0; font-size:11px; line-height:1.6; color:var(--ink-sub); text-align:center; text-wrap:pretty; } .ex__s b { color:var(--rose-deep); }
   .ex[hidden] { display:none; }
   .ex h2 { margin:0 0 8px; } .ex__g { display:flex; gap:12px; justify-content:center; } .ex__i { width:88px; text-align:center; font-size:11px; font-weight:700; }
+  .nmf { display:block; white-space:nowrap; overflow:hidden; }
   .ex__i img { width:76px; height:76px; object-fit:contain; display:block; margin:0 auto 4px; } .ex__i.is-no img { filter:brightness(0) opacity(.55); } .ex__n { white-space:pre-line; line-height:1.7; margin:8px 0 0; font-size:12px; text-align:center; }
   @keyframes drop { 0% { transform: translateY(-6px) scale(.3); opacity: 0; } 25% { transform: translateY(-4px) scale(.55); opacity: 1; } 55% { transform: translateY(30px) scale(1,.92); opacity: 1; } 72% { transform: translateY(10px) scale(1); } 86% { transform: translateY(22px); } 100% { transform: translateY(0); opacity: 1; } }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
@@ -350,7 +351,7 @@
       $('ex-p').textContent = '(' + (st === 1 ? mo + '/1' : st) + '～' + en + ')'; })();
     if (cur.length){
       var got = cur.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
-      $('ex-g').innerHTML = cur.map(function(s){ var on = SHP.owned(s.t, s.i); return '<div class="ex__i' + (on ? '' : ' is-no') + '"><img src="' + s.img + '" alt="">' + (on ? s.name : '？？？') + '</div>'; }).join('');
+      $('ex-g').innerHTML = cur.map(function(s){ var on = SHP.owned(s.t, s.i); return '<div class="ex__i' + (on ? '' : ' is-no') + '"><img src="' + s.img + '" alt=""><span class="nmf">' + (on ? s.name : '？？？') + '</span></div>'; }).join(''); fitNames($('ex-g'));
       $('ex-n').textContent = got >= cur.length ? 'ぜんぶ集めたよ！コンプリート✨' : 'ガチャでしか手に入らない、とくべつなスイーツ♡\n拍手でも交換券でも手に入らないよ（あと ' + (cur.length - got) + ' つ）';
     }
     if (!busy) $('msg').textContent = n < 1 ? 'チケットがないよ。あしたまた1枚もらえるよ。\nゲームでもふやせるよ！' : '';
@@ -509,6 +510,8 @@
   // ---------- 10連 ----------
   var tenRes = [], tenOpened = 0, tenStat = null;
   var CAPS = ['red', 'green', 'pink', 'blue', 'purple'];
+  // スイーツ名が長いときは、改行せずに文字を少し小さくして1行に収める
+  function fitNames(root){ [].forEach.call((root || document).querySelectorAll('.nmf'), function(e){ e.style.fontSize = ''; e.style.letterSpacing = ''; if (!e.clientWidth) return; var fs = parseFloat(getComputedStyle(e).fontSize), n = 0, tight = false; while (e.scrollWidth > e.clientWidth + 0.5 && fs > 7.5 && n < 40){ if (fs <= 9 && !tight){ tight = true; e.style.letterSpacing = '-.07em'; continue; } fs -= 0.5; e.style.fontSize = fs + 'px'; n++; } }); }
   function tenCard(r){ var s = r.s; return (r.isNew ? '<span class="ten__t">NEW</span>' : '<span class="ten__t is-dup">ダブり</span>') + moHtml(s) + '<img src="' + s.img + '" alt="">' + s.name + '<i class="ten__st">' + '★'.repeat(starN(s)) + '</i>'; }
   function tenOpenOne(k, delay){
     var c = $('ten-g').children[k]; if (!c || c.classList.contains('is-open')) return;
@@ -590,15 +593,15 @@
       var sec = function(title, cls, list, p, mask, badge){ if (!list.length) return ''; var each = p / list.length;
         return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '%</span></div><div class="rt__g">' + list.map(function(s){
           var on = SHP.owned(s.t, s.i), hide = !on, now = s.theme && !s.excl && s.t === 't' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
-          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '">' + moHtml(s) + '<span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '★4' : badge === 'r' ? '★3' : '★2') + '</span><img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl && !hide ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
+          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '">' + moHtml(s) + '<span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '★4' : badge === 'r' ? '★3' : '★2') + '</span><img src="' + s.img + '" alt=""><span class="nmf">' + (hide ? '？？？' : s.name) + '</span>' + (s.theme && !s.excl && !hide ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
       h += sec('🌈 ガチャ限定 ★4', 'is-ex', ex, pe, true, 'ex') + sec('✨ レア ★3', 'is-lux', lx, pl, false, 'r') + sec('🍰 ふつう＋テーマ ★2', '', nm, pn, false, 'n');
     } else {
       h += '<div class="rt__n"><ol><li><b>種類が決まる</b><br>限定→レア→ふつうの順に、割合のとおりに決まります。同じ種類の中では、どのスイーツも同じ確率です。</li><li><b>未所持が出やすい</b><br>同じ種類の中で、約' + Math.round(P_UNSEEN * 100) + '%の確率で「まだ持っていないスイーツ」から選ばれます。そのぶん、図鑑がうまりやすくなります。</li><li><b>ダブりゲージ</b><br>ダブりが出るとたまります（ふつう+1・レア+2・ガチャ限定+3）。満タンで交換券1枚、好きなスイーツと交換できます。※ガチャ限定は交換できません。</li><li><b>ガチャ限定</b><br>ガチャでしか手に入らない特別枠です。拍手や交換券では手に入りません。毎月ふえて、前の月の限定も出つづけます。ダブりはゲージ+3です。</li><li><b>月がかわると</b><br>ラインナップと割合が変わります。過去の月のスイーツも、ふつうの枠で出ることがあります。</li></ol><p class="rt__fn">確率は、予告なく調整することがあります。</p></div>';
     }
     $('rt-b').innerHTML = h;
   }
-  $('rt-t').addEventListener('click', function(e){ var b = e.target.closest('.rt__tab'); if (!b) return; rtTab = b.dataset.t; rtDraw(); $('rt-b').scrollTop = 0; });
-  $('rt-open').addEventListener('click', function(){ rtTab = 'rate'; rtDraw(); $('rt').hidden = false; $('rt-b').scrollTop = 0; });
+  $('rt-t').addEventListener('click', function(e){ var b = e.target.closest('.rt__tab'); if (!b) return; rtTab = b.dataset.t; rtDraw(); $('rt-b').scrollTop = 0; fitNames($('rt-b')); });
+  $('rt-open').addEventListener('click', function(){ rtTab = 'rate'; rtDraw(); $('rt').hidden = false; $('rt-b').scrollTop = 0; fitNames($('rt-b')); });
   $('rt-x').addEventListener('click', function(){ $('rt').hidden = true; });
   $('rt').addEventListener('click', function(e){ if (e.target.id === 'rt') $('rt').hidden = true; });
 
