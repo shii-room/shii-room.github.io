@@ -39,7 +39,7 @@
     return out; }
 
   // ---- 月限定コレクションボーナス ----
-  // 持っている月限定スイーツ1個ごとに、ゲームでもらえるチケットが +1枚おまけになる確率が上がる（上限20%）
+  // 持っている月限定スイーツ1個ごとに、スイーツキャッチのてんが少し増える（上限+20%）。チケットの枚数は変わらない
   // テーマ月のスイーツ +0.5% / ガチャ限定(★4) +1% / ログイン限定(★5) +1.5%
   var BMAX = 0.2;
   function bonusRate(){
@@ -51,7 +51,6 @@
       else if (k === 'l') z[k].forEach(function(i){ if (LS_[i]) r += 0.01; }); }
     return Math.min(BMAX, r);
   }
-  function bonusRoll(n){ var r = bonusRate(), x = 0; for (var i = 0; i < n; i++) if (Math.random() < r) x++; return x; }
 
   // ---- ガチャチケット ----
   // shii_gacha: { t: 枚数, free: 無料1枚をもらった日, gd: ゲームで増やした日, gn: その日ゲームで増やした枚数, r: {種類: もらった日} }
@@ -63,11 +62,11 @@
   function earn(n, cap){      // ゲームで増やす。1日の上限あり。実際に増えた枚数を返す
     var g = gs(), t = today(); if (g.gd !== t){ g.gd = t; g.gn = 0; }
     var k = Math.max(0, Math.min(n, (cap || 5) - g.gn)); if (!k) return 0;
-    var x = bonusRoll(k); g.gn += k; g.t += k + x; wr('shii_gacha', g); return k + x;
+    g.gn += k; g.t += k; wr('shii_gacha', g); return k;
   }
   function reward(kind, n){   // 種類ごとに1日1回だけ（ガチャチケット）
     var g = gs(), t = today(); if (g.r[kind] === t || n < 1) return 0;
-    var x = bonusRoll(n); g.r[kind] = t; g.t += n + x; wr('shii_gacha', g); return n + x;
+    g.r[kind] = t; g.t += n; wr('shii_gacha', g); return n;
   }
   // ---- ダブりゲージ（ダブりが溜まるとスイーツ交換券） ----
   // shii_gauge: { g: いまのゲージ(0〜GMAX-1), c: 持っている交換券, u: 使った交換券の合計 }

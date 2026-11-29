@@ -242,7 +242,7 @@
     <div class="ex__g" id="ex-g"></div>
     <p class="ex__n" id="ex-n"></p>
     <p class="ex__s">毎月、その月にしか出ないスイーツが登場するよ！出る確率は合わせて <b>5%</b>（この中のどれかが出るよ）。月がかわると出なくなって、来年のその月にまた会えるよ。<br>クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。</p>
-    <p class="ex__s">✨ 月限定スイーツを持っていると、ゲームでもらえるチケットが1枚おまけでふえることがあるよ！</p>
+    <p class="ex__s">✨ 月限定スイーツを持っていると、スイーツキャッチのてんが少しふえるよ！</p>
   </div>
 
   <div class="card gg">
@@ -358,7 +358,7 @@
 
   // 1日1枚のチケット
   var got = SHP.daily(); refresh();
-  (function(){ var r = Math.round(SHP.bonusRate() * 1000) / 10; $('bn').textContent = '✨ 月限定スイーツを持っていると、ゲームでもらえるチケットが1枚おまけでふえることがあるよ（いまのおまけ率 ' + r + '%／最大20%）'; })();
+  (function(){ var r = Math.round(SHP.bonusRate() * 1000) / 10; $('bn').textContent = '✨ 月限定スイーツを持っていると、スイーツキャッチのてんが少しふえるよ（いまのボーナス +' + r + '%／最大+20%）。チケットの枚数は変わらないよ'; })();
   if (got) $('msg').textContent = '🎁 今日のチケットを1枚もらったよ！';
 
   function moOf(s){ var m = /^[tx]\d{4}-(\d\d)$/.exec(s.t); if (!m && s.season) return s.season; return m ? +m[1] : 0; }

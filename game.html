@@ -396,12 +396,12 @@
   }
   function finish(){
     S.run = false; S.finished = true; S.cd = 0; comboEl.classList.remove('is-on');
-    var sc = S.score, prev = best(), isNew = sc > prev && sc > 0;
+    var raw = S.score, br = SHP.bonusRate(), bp = Math.round(raw * br), sc = raw + bp, prev = best(), isNew = sc > prev && sc > 0;   // 月限定スイーツのボーナスで、てんが少し増える（チケットは元のてんで決まる）
     if (isNew){ try { localStorage.setItem(BK, String(sc)); } catch (e) {} }
     $('end-score').textContent = sc; $('end-new').hidden = !isNew; $('end-rank').textContent = rankOf(sc);
-    $('end-detail').innerHTML = 'キャッチ <b>' + S.caught + '</b> こ・さいだいコンボ <b>' + S.maxCombo + '</b>' + (S.hit ? '・マイナス <b>' + S.hit + '</b> かい' : '') + (S.lux ? '・きらきら <b>' + S.lux + '</b> こ' : '') + '<br>ベスト：' + Math.max(sc, prev) + 'てん';
+    $('end-detail').innerHTML = 'キャッチ <b>' + S.caught + '</b> こ・さいだいコンボ <b>' + S.maxCombo + '</b>' + (S.hit ? '・マイナス <b>' + S.hit + '</b> かい' : '') + (S.lux ? '・きらきら <b>' + S.lux + '</b> こ' : '') + (bp ? '<br>✨ 月限定ボーナス <b>+' + bp + '</b> てん（+' + Math.round(br * 1000) / 10 + '%）' : '') + '<br>ベスト：' + Math.max(sc, prev) + 'てん';
     var xp = giveXp(); var xe = $('end-xp'); xe.hidden = !xp; if (xp) xe.textContent = '見守り隊ランク +' + xp + ' EXP（今日の1回目）';
-    var tn = sc >= 1400 ? 3 : sc >= 800 ? 2 : sc >= 300 ? 1 : 0, tk = tn ? SHP.earn(tn, 5) : 0; var te = $('end-tk'); te.hidden = !tk; if (tk) te.textContent = '🎟 ガチャチケット +' + tk + '！';
+    var tn = raw >= 1400 ? 3 : raw >= 800 ? 2 : raw >= 300 ? 1 : 0, tk = tn ? SHP.earn(tn, 5) : 0; var te = $('end-tk'); te.hidden = !tk; if (tk) te.textContent = '🎟 ガチャチケット +' + tk + '！';
     var msg = 'しぃのスイーツキャッチで ' + sc + 'てん とったよ！（' + rankOf(sc).replace('👑', '') + '）\n君は何点とれる？ #しぃの部屋';
     $('btn-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
     showBest(); showPool(); $('ov-end').hidden = false; hud();
