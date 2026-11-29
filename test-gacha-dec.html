@@ -476,11 +476,11 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   function frSet(el, m){ var e = m === 'L' ? '✨' : m === 'N' ? '🍰' : (FRI[+m] || '🍰'); [].forEach.call(el.querySelectorAll('.fr b'), function(b){ b.textContent = e; }); }
   function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
   function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
-  var P_EX = 0.08, P_LUX = 0.15, P_UNSEEN = 0.75, mode = null;  // mode: 'pk'=ピックアップ / 'all'=オールシーズン  // 提供割合（排出率表もここを参照）
+  var P_EX = 0.08, P_LUX = 0.15, P_LUX_ALL = 0.25, P_UNSEEN = 0.75, mode = null;  // mode: 'pk'=ピックアップ / 'all'=オールシーズン  // 提供割合（排出率表もここを参照）
   function roll(){
     var all = SHP.all(), exAll = mode === 'all' ? [] : all.filter(function(s){ return s.excl; });
     var luxAll = all.filter(function(s){ return s.lux && !s.excl; }), norm = all.filter(function(s){ return !s.lux && !s.excl; });
-    var pool = (Math.random() < P_EX && exAll.length) ? exAll : (Math.random() < P_LUX && luxAll.length) ? luxAll : norm;
+    var pool = (Math.random() < P_EX && exAll.length) ? exAll : (Math.random() < (mode === 'all' ? P_LUX_ALL : P_LUX) && luxAll.length) ? luxAll : norm;
     var unseen = pool.filter(function(s){ return !SHP.owned(s.t, s.i); });
     if (unseen.length && Math.random() < P_UNSEEN) pool = unseen;
     return pool[Math.floor(Math.random() * pool.length)];
@@ -691,7 +691,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   var rtTab = 'rate';
   function rtDraw(){
     var all = SHP.all(), ex = mode === 'all' ? [] : all.filter(function(s){ return s.excl; }), lx = all.filter(function(s){ return s.lux && !s.excl; }), nm = all.filter(function(s){ return !s.lux && !s.excl; });
-    var pe = ex.length ? P_EX : 0, pl = (1 - pe) * P_LUX, pn = 1 - pe - pl, th = nm.filter(function(s){ return s.theme; }), yy = SHP.ymNow(), d = { getFullYear: function(){ return +yy.slice(0, 4); }, getMonth: function(){ return +yy.slice(5, 7) - 1; } };
+    var pe = ex.length ? P_EX : 0, pl = (1 - pe) * (mode === 'all' ? P_LUX_ALL : P_LUX), pn = 1 - pe - pl, th = nm.filter(function(s){ return s.theme; }), yy = SHP.ymNow(), d = { getFullYear: function(){ return +yy.slice(0, 4); }, getMonth: function(){ return +yy.slice(5, 7) - 1; } };
     var have = function(l){ return l.filter(function(s){ return SHP.owned(s.t, s.i); }).length; };
     $('rt-d').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月のラインナップ（全 ' + all.length + ' 種）';
     var tabs = [['rate', '割合'], ['list', 'ラインナップ'], ['rule', 'ルール']];
