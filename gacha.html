@@ -432,8 +432,8 @@
     } else if (rtTab === 'list'){
       var sec = function(title, cls, list, p, mask, badge){ if (!list.length) return ''; var each = p / list.length;
         return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '%</span></div><div class="rt__g">' + list.map(function(s){
-          var on = SHP.owned(s.t, s.i), hide = mask && !on, now = s.theme && !s.excl && s.t === 't' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
-          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '"><span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '限定' : badge === 'r' ? 'レア' : 'N') + '</span>' + (now ? '<span class="rt__new">NEW</span>' : '') + '<img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
+          var on = SHP.owned(s.t, s.i), hide = !on, now = s.theme && !s.excl && s.t === 't' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+          return '<div class="rt__i' + (on ? ' is-have' : '') + (hide ? ' is-no' : '') + '"><span class="rt__bd rt__bd--' + badge + '">' + (badge === 'ex' ? '限定' : badge === 'r' ? 'レア' : 'N') + '</span>' + (now ? '<span class="rt__new">NEW</span>' : '') + '<img src="' + s.img + '" alt="">' + (hide ? '？？？' : s.name) + (s.theme && !s.excl && !hide ? '<em>' + s.theme + '</em>' : '') + '<b>' + pct(each) + '%</b></div>'; }).join('') + '</div>'; };
       h += sec('🌈 ガチャ限定', 'is-ex', ex, pe, true, 'ex') + sec('✨ レア', 'is-lux', lx, pl, false, 'r') + sec('🍰 ふつう＋テーマ', '', nm, pn, false, 'n');
     } else {
       h += '<div class="rt__n"><ol><li><b>種類が決まる</b><br>限定→レア→ふつうの順に、割合のとおりに決まります。同じ種類の中では、どのスイーツも同じ確率です。</li><li><b>未所持が出やすい</b><br>同じ種類の中で、約' + Math.round(P_UNSEEN * 100) + '%の確率で「まだ持っていないスイーツ」から選ばれます。そのぶん、図鑑がうまりやすくなります。</li><li><b>ダブりゲージ</b><br>ダブりが出るとたまります（ふつう+1・レア+2・ガチャ限定+3）。満タンで交換券1枚、好きなスイーツと交換できます。※ガチャ限定は交換できません。</li><li><b>月がかわると</b><br>ラインナップと割合が変わります。過去の月のスイーツも、ふつうの枠で出ることがあります。</li></ol><p class="rt__fn">確率は、予告なく調整することがあります。</p></div>';
