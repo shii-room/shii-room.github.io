@@ -26,11 +26,11 @@
   .rk__v small { display:block; font-size:11px; font-weight:500; color:var(--ink-sub); }
   .rk__me { margin-top:8px; padding:8px 12px; border-radius:14px; background:#FFF3C9; border:1.5px solid #F2C45A; font-size:13px; font-weight:700; text-align:center; }
   .rk__e { padding:18px 8px; text-align:center; font-size:13px; color:var(--ink-sub); line-height:1.9; }
-  .nm { display:grid; gap:8px; }
+  .nm { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
   .nm label { font-size:13px; font-weight:700; color:var(--ink-sub); }
-  .nm__r { display:flex; gap:8px; }
-  .nm input { flex:1; min-width:0; padding:9px 12px; border:2px solid #F2B8CB; border-radius:12px; background:#fff; font:inherit; font-size:16px; color:var(--ink); }
-  .nm .btn { min-width:0; padding:9px 18px; font-size:14px; }
+  .nm__r { display:flex; gap:8px; min-width:0; }
+  .nm input { flex:1 1 0; width:0; min-width:0; padding:9px 12px; border:2px solid #F2B8CB; border-radius:12px; background:#fff; font:inherit; font-size:16px; color:var(--ink); }
+  .nm .btn { flex:none; min-width:0; white-space:nowrap; padding:9px 18px; font-size:14px; }
   .nm__s { font-size:12px; color:var(--ink-sub); min-height:1.6em; }
   .nm__s.ok { color:#3C9A6E; font-weight:700; }
 </style>
@@ -65,7 +65,7 @@
   <section class="card nm">
     <label for="nm-in">ランキングに出す名前<small>（12文字まで・なしでもOK）</small></label>
     <div class="nm__r"><input id="nm-in" type="text" maxlength="12" autocomplete="off" placeholder="ななしさん"><button class="btn" id="nm-b" type="button">きめる</button></div>
-    <p class="nm__s" id="nm-s">ランキングには、この名前が表示されるよ。いつでも変えられます。</p>
+    <p class="nm__s" id="nm-s">ランキングには、この名前が表示されるよ。<br>いつでも変えられるよ。</p>
   </section>
 
   <a class="btn btn--ghost" href="games.html">← しぃゲームズへ</a>
