@@ -304,11 +304,11 @@
 
   .tkp__hero { margin:2px 0 8px; padding:12px 10px; border-radius:16px; text-align:center; color:#B8325F; background:radial-gradient(circle,rgba(255,255,255,.8) 1.5px,transparent 2px) 0 0/10px 10px, linear-gradient(160deg,#FFE4EE,#FFD0E1); border:1.5px dashed #F2A9C3; text-shadow:0 1px 0 #fff; }
   .tkp__hero small { display:block; font-size:11px; font-weight:800; } .tkp__hero b { font-family:var(--en); font-weight:500; font-size:30px; line-height:1.2; } .tkp__hero b i { font-style:normal; font-family:inherit; font-size:14px; margin-left:3px; }
-  .tkp__h { margin:10px 2px 4px; font-size:13px; font-weight:800; color:var(--rose-deep); } .tkp__p { margin:0 2px; font-size:13px; line-height:1.7; color:#5E3540; text-wrap:pretty; }
+  .tkp__h { margin:10px 2px 4px; font-size:13px; font-weight:800; color:var(--rose-deep); } .tkp__p { margin:0 2px; font-size:13px; line-height:1.7; color:#5E3540; }
   .tkp__lx { margin:10px 0 2px; padding:10px 12px; border-radius:14px; background:#FFF3F8; border:1.5px solid #F6C9DA; font-size:13px; line-height:1.7; color:#5E3540; } .tkp__lx b { color:#C23C6D; }
   .tkp__w .ways { margin:0; } .tkp__w .ws { display:none; }
 
-  #tkp .rt__sc, #tkp .tkp__p, #tkp .tkp__lx, #tkp .ways li span { word-break:auto-phrase; line-break:strict; text-wrap:pretty; overflow-wrap:anywhere; }
+  #tkp, #tkp * { word-break:normal; line-break:auto; overflow-wrap:break-word; text-wrap:wrap; }
 </style>
 </head>
 <body class="sel">
@@ -327,7 +327,7 @@
   <div class="led gv" id="led" aria-label="お知らせ"><span class="led__win"><span class="led__in" id="led-in"></span></span></div>
   <p class="lead gv">あたったスイーツは<b>スイーツ図鑑</b>に仲間入り！<br>きらきらカプセルは <b>レア</b> だよ✨</p>
   <button class="btn btn--sub rt__open gv" id="rt-open" type="button">📊 提供割合を見る</button>
-  <p class="lead gv" style="font-size:12px;text-wrap:balance">📅 毎月、<b>見守り隊の拍手</b>で月ごとにちがうスイーツが手に入るよ。<br>このガチャでは、<b>過去の月のスイーツ</b>も手に入るかも！</p>
+  <p class="lead gv" style="font-size:12px">📅 毎月、<b>見守り隊の拍手</b>で月ごとにちがうスイーツが手に入るよ。<br>このガチャでは、<b>過去の月のスイーツ</b>も手に入るかも！</p>
   <section class="sel" id="sel">
     <p class="sel__h">どのガチャをまわす？</p>
     <button class="sel__b sel__b--pk" id="sel-pk" type="button"><img class="dc dc1" src="img/th-2026-12-1.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc2" src="img/th-2026-12-2.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc3" src="img/th-2026-12-3.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc4" src="img/capsule-pink.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><span class="sel__tag">PICK UP</span><b id="sel-pk-t">12月ピックアップガチャ</b><small id="sel-pk-d"></small><em>その月だけのガチャ限定スイーツが出る！</em><u id="sel-pk-s"></u></button>
@@ -708,6 +708,7 @@
     var td = SHP.today(), left = Math.round((Date.UTC(+ym.slice(0, 4), mo, 0) - Date.UTC(+td.slice(0, 4), +td.slice(5, 7) - 1, +td.slice(8, 10))) / 86400000) + 1; $('sel-pk-s').textContent = left > 1 ? 'あと' + left + '日' : 'ラスト1日！';
   }
   function setMode(m){ mode = m; document.body.classList.toggle('sel', !m); $('ex-pr').textContent = Math.round(P_EX * 100) + '%'; refresh(); window.scrollTo(0, 0); }
+  function nj(t){ return String(t).replace(/(\d+)(枚|個|回|連)/g, '$1\u2060$2'); }
   function tkpOpen(){
     var n = SHP.tickets(), lx = SHP.luxTk(), w = document.querySelector('#ways-card .ways'), bn = $('bn');
     var h = '<div class="tkp__hero"><small>いま持っているチケット</small><b>' + n + '<i>枚</i></b></div>';
@@ -715,7 +716,7 @@
     h += '<p class="tkp__h">🎟 チケットのふやしかた</p><div class="tkp__w">' + (w ? w.outerHTML.replace(/ id="[^"]*"/g, '') : '') + '</div>';
     if (bn && bn.textContent) h += '<p class="tkp__p" style="margin-top:8px;font-size:12px;opacity:.85">' + bn.textContent + '</p>';
     h += '<div class="tkp__lx"><b>🎁 ★3確定チケット：' + lx + '枚</b><br>つかうと、★3（豪華スイーツ）が必ず出るガチャがまわせるよ。12月は、見守り隊スタンプが<b>10個</b>と<b>20個</b>たまったときにもらえるよ！</div>';
-    $('tkp-b').innerHTML = h; $('tkp').hidden = false; $('tkp-b').scrollTop = 0;
+    $('tkp-b').innerHTML = nj(h).replace(/<[^>]*>/g, function(m){ return m.replace(/\u2060/g, ''); }); $('tkp').hidden = false; $('tkp-b').scrollTop = 0;
   }
   $('tk-info').addEventListener('click', tkpOpen);
   $('tkp-x').addEventListener('click', function(){ $('tkp').hidden = true; });
