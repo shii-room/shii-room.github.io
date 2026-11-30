@@ -298,6 +298,15 @@
   .tkc__n strong { font-family:var(--en); font-weight:500; font-size:22px; color:#5E3540; line-height:1; } .tkc__n small { font-size:12px; font-weight:700; color:#8A6A74; margin-left:-4px; }
   .tkc__b { flex:none; position:relative; z-index:1; padding:7px 16px; border:1.5px solid #fff; border-radius:12px; font:inherit; font-size:13px; font-weight:800; color:#8A5A6A; background:linear-gradient(#FFFFFF,#F3E3E9); box-shadow:0 2px 0 #E2B8C6; cursor:pointer; } .tkc__b:active { transform:translateY(2px); box-shadow:none; }
   body:not(.sel) .tkc { padding:6px 10px; gap:10px; } body:not(.sel) .tkc__ic { width:40px; height:40px; } body:not(.sel) .tkc__ic svg { width:28px; height:28px; } body:not(.sel) .tkc__m { gap:2px; } body:not(.sel) .tkc__m b { font-size:13px; padding-bottom:1px; } body:not(.sel) .tkc__n strong { font-size:18px; } body:not(.sel) .tkc__b { padding:5px 12px; font-size:12px; }
+
+  #spinlx { color:#8A3A64; background:linear-gradient(145deg,#FFE9F2,#FFC9DD 70%,#FFB3CF); border:2px solid #fff; box-shadow:0 4px 0 #E58AAE, 0 0 12px rgba(255,150,190,.45); } #spinlx:active { box-shadow:0 1px 0 #E58AAE; }
+  .page > #spinlx { order:9; } body:not(.sel) #spinlx { padding:7px 18px; }
+
+  .tkp__hero { margin:2px 0 8px; padding:12px 10px; border-radius:16px; text-align:center; color:#B8325F; background:radial-gradient(circle,rgba(255,255,255,.8) 1.5px,transparent 2px) 0 0/10px 10px, linear-gradient(160deg,#FFE4EE,#FFD0E1); border:1.5px dashed #F2A9C3; text-shadow:0 1px 0 #fff; }
+  .tkp__hero small { display:block; font-size:11px; font-weight:800; } .tkp__hero b { font-family:var(--en); font-weight:500; font-size:30px; line-height:1.2; } .tkp__hero b i { font-style:normal; font-family:inherit; font-size:14px; margin-left:3px; }
+  .tkp__h { margin:10px 2px 4px; font-size:13px; font-weight:800; color:var(--rose-deep); } .tkp__p { margin:0 2px; font-size:13px; line-height:1.7; color:#5E3540; text-wrap:pretty; }
+  .tkp__lx { margin:10px 0 2px; padding:10px 12px; border-radius:14px; background:#FFF3F8; border:1.5px solid #F6C9DA; font-size:13px; line-height:1.7; color:#5E3540; } .tkp__lx b { color:#C23C6D; }
+  .tkp__w .ways { margin:0; } .tkp__w .ws { display:none; }
 </style>
 </head>
 <body class="sel">
@@ -332,6 +341,7 @@
   <p class="tap gv" id="tap"></p>
 
   <button class="btn gv" id="spin" type="button">ガチャをまわす（🎟 1枚）</button>
+  <button class="btn btn--sub gv" id="spinlx" type="button" hidden>🎁 ★3確定ガチャ</button>
   <button class="btn btn--sub gv" id="spin10" type="button">🎰 10連ガチャ（🎟 10枚）</button>
 
   <div class="card ex gv" id="ex" hidden>
@@ -366,6 +376,13 @@
     <div class="xc__in td__in" id="td-in"></div>
   </div>
 
+  <div class="xc" id="tkp" hidden>
+    <div class="rt__in" role="dialog" aria-label="スイーツガチャチケットの詳細">
+      <h2>🎟 スイーツガチャチケット</h2>
+      <div class="rt__sc" id="tkp-b"></div>
+      <div class="row"><button class="btn" id="tkp-x" type="button">とじる</button></div>
+    </div>
+  </div>
   <div class="xc" id="rt" hidden>
     <div class="rt__in" role="dialog" aria-label="提供割合">
       <h2>📊 提供割合</h2>
@@ -449,7 +466,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
 
   function refresh(){
     var n = SHP.tickets(), all = SHP.all(), have = all.filter(function(s){ return SHP.owned(s.t, s.i); }).length;
-    $('tk').textContent = n; $('spin').disabled = busy || n < 1; $('spin10').disabled = busy || n < 10; $('spin10').textContent = n < 10 ? '🎰 10連ガチャ（🎟 あと ' + (10 - n) + ' 枚）' : '🎰 10連ガチャ（🎟 10枚）';
+    $('tk').textContent = n; var lx = SHP.luxTk(); $('spinlx').hidden = lx < 1; $('spinlx').disabled = busy; $('spinlx').textContent = '🎁 ★3確定ガチャ（確定チケット ' + lx + ' 枚）'; $('spin').disabled = busy || n < 1; $('spin10').disabled = busy || n < 10; $('spin10').textContent = n < 10 ? '🎰 10連ガチャ（🎟 あと ' + (10 - n) + ' 枚）' : '🎰 10連ガチャ（🎟 10枚）';
     $('pg-t').textContent = have + ' / ' + all.length; $('pg-b').style.width = (all.length ? have / all.length * 100 : 0) + '%';
     var ts = SHP.todayStatus();
     [['ws-d', ts.daily, 1], ['ws-g', ts.game, 5], ['ws-m', ts.memory, 1], ['ws-t', ts.tower, 2], ['ws-r', ts.reflex, 2]].forEach(function(a){
@@ -496,10 +513,10 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   function starN(s){ return s.excl ? 4 : s.lux ? 3 : 2; }
   function stars(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
   var P_EX = 0.08, P_LUX = 0.15, P_LUX_ALL = 0.25, P_UNSEEN = 0.75, mode = null;  // mode: 'pk'=ピックアップ / 'all'=オールシーズン  // 提供割合（排出率表もここを参照）
-  function roll(){
+  function roll(forceLux){
     var all = SHP.all(), exAll = mode === 'all' ? [] : all.filter(function(s){ return s.excl; });
     var luxAll = all.filter(function(s){ return s.lux && !s.excl; }), norm = all.filter(function(s){ return !s.lux && !s.excl; });
-    var pool = (Math.random() < P_EX && exAll.length) ? exAll : (Math.random() < (mode === 'all' ? P_LUX_ALL : P_LUX) && luxAll.length) ? luxAll : norm;
+    var pool = forceLux && luxAll.length ? luxAll : (Math.random() < P_EX && exAll.length) ? exAll : (Math.random() < (mode === 'all' ? P_LUX_ALL : P_LUX) && luxAll.length) ? luxAll : norm;
     var unseen = pool.filter(function(s){ return !SHP.owned(s.t, s.i); });
     if (unseen.length && Math.random() < P_UNSEEN) pool = unseen;
     return pool[Math.floor(Math.random() * pool.length)];
@@ -564,11 +581,12 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   $('snd').addEventListener('click', function(){ soundOn = !soundOn; try { localStorage.setItem('shii_sound', soundOn ? '1' : '0'); } catch (e) {} setSnd(); if (soundOn){ ac(); tone(880, 0, .15, 'triangle', .15); } });
   setSnd();
 
-  function spin(){
-    if (busy || !SHP.use()) { refresh(); return; }
+  function spin(forceLux){
+    forceLux = forceLux === true;
+    if (busy || !(forceLux ? SHP.useLux() : SHP.use())) { refresh(); return; }
     busy = true; refresh(); $('msg').textContent = ''; $('tap').textContent = ''; $('tap').classList.remove('is-on');
     ac(); sfxCrank();
-    pick = roll();
+    pick = roll(forceLux);
     var m = $('machine'), cap = $('cap');
     m.classList.add('is-spin');
     setTimeout(function(){
@@ -627,7 +645,8 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
   });
 
   function closeRes(){ $('res').hidden = true; $('cap').hidden = true; $('cap').className = 'cap'; busy = false; pick = null; refresh(); }
-  $('spin').addEventListener('click', spin);
+  $('spin').addEventListener('click', function(){ spin(); });
+  $('spinlx').addEventListener('click', function(){ spin(true); });
   $('cap').addEventListener('click', open);
   $('res-close').addEventListener('click', closeRes);
   $('res-again').addEventListener('click', function(){ closeRes(); setTimeout(spin, 120); });
@@ -702,7 +721,18 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
     var td = SHP.today(), left = Math.round((Date.UTC(+ym.slice(0, 4), mo, 0) - Date.UTC(+td.slice(0, 4), +td.slice(5, 7) - 1, +td.slice(8, 10))) / 86400000) + 1; $('sel-pk-s').textContent = left > 1 ? 'あと' + left + '日' : 'ラスト1日！';
   }
   function setMode(m){ mode = m; document.body.classList.toggle('sel', !m); $('ex-pr').textContent = Math.round(P_EX * 100) + '%'; refresh(); window.scrollTo(0, 0); }
-  $('tk-info').addEventListener('click', function(){ var w = $('ways-card'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  function tkpOpen(){
+    var n = SHP.tickets(), lx = SHP.luxTk(), w = document.querySelector('#ways-card .ways'), bn = $('bn');
+    var h = '<div class="tkp__hero"><small>いま持っているチケット</small><b>' + n + '<i>枚</i></b></div>';
+    h += '<p class="tkp__p">1枚で、スイーツガチャを1回まわせるよ。10枚たまったら10連ガチャもできるよ！</p>';
+    h += '<p class="tkp__h">🎟 チケットのふやしかた</p><div class="tkp__w">' + (w ? w.outerHTML.replace(/ id="[^"]*"/g, '') : '') + '</div>';
+    if (bn && bn.textContent) h += '<p class="tkp__p" style="margin-top:8px;font-size:12px;opacity:.85">' + bn.textContent + '</p>';
+    h += '<div class="tkp__lx"><b>🎁 ★3確定チケット：' + lx + '枚</b><br>つかうと、★3（豪華スイーツ）が必ず出るガチャがまわせるよ。12月は、見守り隊スタンプが<b>10個</b>と<b>20個</b>たまったときにもらえるよ！</div>';
+    $('tkp-b').innerHTML = h; $('tkp').hidden = false; $('tkp-b').scrollTop = 0;
+  }
+  $('tk-info').addEventListener('click', tkpOpen);
+  $('tkp-x').addEventListener('click', function(){ $('tkp').hidden = true; });
+  $('tkp').addEventListener('click', function(e){ if (e.target === $('tkp')) $('tkp').hidden = true; });
   $('sel-pk').addEventListener('click', function(){ setMode('pk'); });
   $('sel-all').addEventListener('click', function(){ setMode('all'); });
   $('back').addEventListener('click', function(){ if (!busy) setMode(null); });

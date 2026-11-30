@@ -2183,6 +2183,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       <span class="deco__i p1" aria-hidden="true"><svg><use href="#lolli"/></svg></span><span class="deco__i p2 w" aria-hidden="true"><svg><use href="#heart"/></svg></span><span class="deco__i p3" aria-hidden="true"><svg><use href="#star"/></svg></span><span class="deco__i p4 w" aria-hidden="true"><svg><use href="#kira"/></svg></span><span class="deco__i p5" aria-hidden="true"><svg><use href="#cake"/></svg></span><span class="deco__i p6 w" aria-hidden="true"><svg><use href="#bow"/></svg></span><span class="deco__rise r1" aria-hidden="true"><svg><use href="#heart"/></svg></span><span class="deco__rise r2" aria-hidden="true"><svg><use href="#kira"/></svg></span>
       <div class="stamp">
         <p class="req__lead">1日1回、遊びに来ると自動でスタンプが押されるよ🍭 その月に20個たまると、今月だけの特別なしぃの壁紙がもらえるよ♡<br><small>カードは毎月1日に新しくなります</small></p>
+        <p class="req__lead" id="stamp-lx" hidden>🎁 12月は、スタンプ<b>10個</b>と<b>20個</b>で「★3確定チケット」が1枚ずつもらえるよ！<br><small>スイーツガチャで、★3（豪華スイーツ）が必ず出るよ</small></p>
         <div class="rank" id="rank">
           <div class="rank__badge" aria-hidden="true"><span class="bshine"></span><small>Lv</small><b id="rank-lv">1</b><span class="bspark s1"><svg viewBox="0 0 20 20"><use href="#kira"/></svg></span><span class="bspark s2"><svg viewBox="0 0 20 20"><use href="#kira"/></svg></span><span class="bspark s3"><svg viewBox="0 0 20 20"><use href="#kira"/></svg></span></div>
           <div class="rank__body">
@@ -3582,7 +3583,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     $('stamp-count').innerHTML='今月 <b>'+st.d.length+'</b> / '+GOAL+' 個'+(st.total?'<br><small>これまで '+st.total+' 回来てくれたよ♡</small>':'');
     var b=$('stamp-btn'); b.disabled=done(); b.textContent=full()?'今月はコンプリート♡':done()?'今日のスタンプ ゲット♡':'今日のスタンプを押す';
     $('stamp-note').textContent=full()?'来月1日に新しいカードになるよ！':done()?'また明日来てね！':'';
-    $('stamp-reward-open').hidden=!st.reward;
+    $('stamp-reward-open').hidden=!st.reward; $('stamp-lx').hidden=(st.m!=='2026-12');
     document.querySelectorAll('.quick__dot').forEach(function(d){ d.hidden=done(); });
   }
   // ---- ごほうび壁紙（スマホの待ち受けサイズ） ----
@@ -3634,15 +3635,18 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       var a=document.createElement('a'); a.href=u; a.download='shii-wallpaper.png'; document.body.appendChild(a); a.click(); a.remove();
     });
   });
+  var lxGot=0;
   function stamp(){
     fresh(); if(done()) return false;
     st.d.push(today()); st.last=today(); st.total=(st.total||0)+1;
     var complete=st.d.length===GOAL; if(complete) st.reward=true;
+    lxGot=0; if(st.m==='2026-12' && (st.d.length===10||st.d.length===20)){ try{ var G=JSON.parse(localStorage.getItem('shii_gacha')||'null')||{t:0,free:'',gd:'',gn:0,r:{}}; if(typeof G.t!=='number') G.t=0; if(!G.r) G.r={}; G.lx=(Math.max(0,Math.floor(+G.lx)||0))+1; localStorage.setItem('shii_gacha',JSON.stringify(G)); lxGot=1; }catch(e){} }
     save(st); render(true);
     return complete?'complete':true;
   }
   $('stamp-btn').addEventListener('click',function(){
     var r=stamp(); if(!r){ render(false); return; }
+    if(lxGot) $('stamp-note').textContent='🎁 ★3確定チケットを1枚ゲット！ ガチャで使えるよ';
     if(window.shiiXP){ shiiXP.gain('visit',{label:'来てくれてありがとう♡'}); var c=st.d.length; if(c%5===0&&c<GOAL) shiiXP.gain('bonus',{label:c+'個ボーナス！',mark:st.m+'-'+c}); if(r==='complete') shiiXP.gain('complete',{label:'コンプリート！',delay:3000}); }
     if(r==='complete') setTimeout(openReward,900);
   });
@@ -3654,7 +3658,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     $('stamp-toast-mark').innerHTML='<svg viewBox="0 0 24 24"><use href="#'+ICONS[i%10]+'"/></svg>';
     $('stamp-toast-ttl').textContent=gold?'20個目のスタンプ！':(i+1)%5===0?(i+1)+'個目！ボーナスゲット♡':'今日のスタンプ ポンッ♡';
     var got=0, c=st.d.length; if(window.shiiXP){ got=shiiXP.gain('visit',{silent:true,delay:4700}); if(c%5===0&&c<GOAL) got+=shiiXP.gain('bonus',{silent:true,delay:4700,mark:st.m+'-'+c}); if(gold) got+=shiiXP.gain('complete',{silent:true,delay:4700}); }
-    $('stamp-toast-sub').innerHTML='今月 <b>'+st.d.length+'</b> / '+GOAL+' 個'+(got?'・<em>+'+got+' EXP</em>':'');
+    $('stamp-toast-sub').innerHTML='今月 <b>'+st.d.length+'</b> / '+GOAL+' 個'+(got?'・<em>+'+got+' EXP</em>':'')+(lxGot?'<br>🎁 ★3確定チケットをゲット！':'');
     var bar=$('stamp-toast-bar'); bar.style.transition='none'; bar.style.width=((st.d.length-1)/GOAL*100)+'%';
     toast.hidden=false; toast.classList.remove('is-show'); void toast.offsetWidth; toast.classList.add('is-show');
     bar.style.transition=''; bar.style.width=(st.d.length/GOAL*100)+'%';
@@ -3944,7 +3948,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if(zk&&typeof zk==='object'){ var z={}, d={}; for(k in zk) if(Array.isArray(zk[k])) z[k]=zk[k]; if(zk.d) for(k in zk.d) d[k]=c6(zk.d[k]); o.z=z; o.zd=d; }
     // ガチャチケットとミニゲームのベスト
     var gc=rd('shii_gacha'); if(gc&&typeof gc.t==='number'){ var gr={}, rk; if(gc.r&&typeof gc.r==='object') for(rk in gc.r) if(/^[a-z0-9_]{1,12}$/.test(rk)&&DATE.test(String(gc.r[rk]))) gr[rk]=c6(gc.r[rk]);
-      o.g={t:int(gc.t,9999),f:DATE.test(String(gc.free))?c6(gc.free):'',d:DATE.test(String(gc.gd))?c6(gc.gd):'',n:int(gc.gn,99),r:gr}; }
+      o.g={l:int(gc.lx,99),t:int(gc.t,9999),f:DATE.test(String(gc.free))?c6(gc.free):'',d:DATE.test(String(gc.gd))?c6(gc.gd):'',n:int(gc.gn,99),r:gr}; }
     var bg=int(LS.getItem('shii_game_best'),1e6), bt=int(LS.getItem('shii_tower_best'),9999), bm=rd('shii_memory_best'), bmo={}, brf=rd('shii_reflex2_best'), br=(brf&&int(brf.ms,99999))||0;
     ['easy','mid','hard'].forEach(function(q){ if(bm&&bm[q]&&int(bm[q].m,999)) bmo[q]={m:int(bm[q].m,999),s:int(bm[q].s,99999)}; });
     if(bg||bt||br||Object.keys(bmo).length) o.b={g:bg,t:bt,m:bmo,r:br};
@@ -3976,7 +3980,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
         if(o.zd&&typeof o.zd==='object') for(k in o.zd){ if(!ZDK.test(k)||!/^\d{6}$/.test(String(o.zd[k]))) continue; var f=u6(String(o.zd[k])); if(!Z.d[k]||f<Z.d[k]) Z.d[k]=f; }
         wr('shii_zukan',Z); }
       if(o.g&&typeof o.g==='object'){ var G=rd('shii_gacha')||{t:0,free:'',gd:'',gn:0,r:{}}; if(typeof G.t!=='number') G.t=0; if(!G.r||typeof G.r!=='object') G.r={};
-        G.t=Math.max(Math.floor(G.t),int(o.g.t,9999));
+        G.t=Math.max(Math.floor(G.t),int(o.g.t,9999)); if(int(o.g.l,99)>(Math.floor(+G.lx)||0)) G.lx=int(o.g.l,99);
         var of=/^\d{6}$/.test(String(o.g.f))?u6(String(o.g.f)):'', od=/^\d{6}$/.test(String(o.g.d))?u6(String(o.g.d)):'';
         if(of>(G.free||'')) G.free=of;
         if(od>(G.gd||'')){ G.gd=od; G.gn=int(o.g.n,99); } else if(od&&od===G.gd) G.gn=Math.max(int(G.gn,99),int(o.g.n,99));
