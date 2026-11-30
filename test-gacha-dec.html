@@ -287,6 +287,17 @@
   .sel__b .dc3 { left:8px; bottom:6px; transform:rotate(8deg); animation-delay:-2.4s; } .sel__b .dc4 { right:8px; bottom:8px; transform:rotate(-8deg); animation-delay:-.6s; width:46px; height:46px; }
   @keyframes dcfl { 0%,100% { translate:0 0; } 50% { translate:0 -4px; } }
   @media (prefers-reduced-motion: reduce) { .sel__b .dc { animation:none; } }
+
+  /* ---- チケット表示（アイテム一覧ふう） ---- */
+  .page > .tkc { order:4; }
+  .tkc { position:relative; width:100%; display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:18px; background:#fff; border:2px solid #fff; box-shadow:0 3px 0 #F2C0D2, 0 6px 14px rgba(220,110,150,.16); }
+  .tkc::after { content:""; position:absolute; inset:4px; border:1.5px dashed #F2B8CB; border-radius:14px; pointer-events:none; }
+  .tkc__ic { flex:none; width:50px; height:50px; display:grid; place-items:center; border-radius:12px; background:radial-gradient(circle,rgba(255,255,255,.8) 1.5px,transparent 2px) 0 0/9px 9px, #FFD3E3; border:2px solid #F2A9C3; }
+  .tkc__m { flex:1; min-width:0; display:grid; gap:4px; } .tkc__m b { font-size:15px; color:var(--rose-deep); letter-spacing:.03em; border-bottom:1.5px solid #F6DCE6; padding-bottom:3px; }
+  .tkc__n { display:flex; align-items:center; gap:8px; } .tkc__n em { font-style:normal; font-size:11px; font-weight:800; color:#8A6A74; background:#F7EEF1; border-radius:99px; padding:1px 10px; }
+  .tkc__n strong { font-family:var(--en); font-weight:500; font-size:22px; color:#5E3540; line-height:1; } .tkc__n small { font-size:12px; font-weight:700; color:#8A6A74; margin-left:-4px; }
+  .tkc__b { flex:none; position:relative; z-index:1; padding:7px 16px; border:1.5px solid #fff; border-radius:12px; font:inherit; font-size:13px; font-weight:800; color:#8A5A6A; background:linear-gradient(#FFFFFF,#F3E3E9); box-shadow:0 2px 0 #E2B8C6; cursor:pointer; } .tkc__b:active { transform:translateY(2px); box-shadow:none; }
+  body:not(.sel) .tkc { padding:6px 10px; gap:10px; } body:not(.sel) .tkc__ic { width:40px; height:40px; } body:not(.sel) .tkc__ic svg { width:28px; height:28px; } body:not(.sel) .tkc__m { gap:2px; } body:not(.sel) .tkc__m b { font-size:13px; padding-bottom:1px; } body:not(.sel) .tkc__n strong { font-size:18px; } body:not(.sel) .tkc__b { padding:5px 12px; font-size:12px; }
 </style>
 </head>
 <body class="sel">
@@ -311,7 +322,7 @@
     <button class="sel__b sel__b--pk" id="sel-pk" type="button"><img class="dc dc1" src="img/th-2026-12-1.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc2" src="img/th-2026-12-2.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc3" src="img/th-2026-12-3.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc4" src="img/capsule-pink.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><span class="sel__tag">PICK UP</span><b id="sel-pk-t">12月ピックアップガチャ</b><small id="sel-pk-d"></small><em>その月だけのガチャ限定スイーツが出る！</em><u id="sel-pk-s"></u></button>
     <button class="sel__b sel__b--all" id="sel-all" type="button"><img class="dc dc1" src="img/cake-1.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc2" src="img/cake-8.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc3" src="img/capsule-green.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><img class="dc dc4" src="img/cake-5.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><span class="sel__tag">ALL SEASON</span><b>オールシーズンガチャ</b><small>これまでの月のスイーツが出る</small><em>図鑑をうめたい人におすすめ！</em></button>
   </section>
-  <span class="chip">🎟 チケット <b id="tk">0</b> 枚</span>
+  <div class="tkc" id="tkc"><span class="tkc__ic"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><g transform="rotate(-24 24 24)"><path d="M6 14h36a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8v-4a2 2 0 0 1 2-2z" fill="#FF8FB5" stroke="#fff" stroke-width="2"/><path d="M33 16v16" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M19 28.5s-6-3.6-6-7.4a3.3 3.3 0 0 1 6-1.9 3.3 3.3 0 0 1 6 1.9c0 3.8-6 7.4-6 7.4z" fill="#fff"/></g></svg></span><div class="tkc__m"><b>スイーツガチャチケット</b><div class="tkc__n"><em>所持数</em><strong id="tk">0</strong><small>枚</small></div></div><button class="tkc__b" id="tk-info" type="button">詳細</button></div>
   <p class="msg gv" id="msg"></p>
 
   <div class="machine gv" id="machine">
@@ -380,7 +391,7 @@
     <button class="btn btn--sub prog__zk" id="zk-open" type="button">📖 スイーツ図鑑を見る</button>
   </div>
 
-  <div class="card">
+  <div class="card" id="ways-card">
     <h2>🎟 チケットのふやしかた</h2>
     <ul class="ways">
       <li><span>まいにち遊びに来る <b>+1</b></span><em class="ws" id="ws-d"></em></li>
@@ -691,6 +702,7 @@ SHP.tickets=function(){return 99;}; SHP.use=function(){return true;}; SHP.daily=
     var td = SHP.today(), left = Math.round((Date.UTC(+ym.slice(0, 4), mo, 0) - Date.UTC(+td.slice(0, 4), +td.slice(5, 7) - 1, +td.slice(8, 10))) / 86400000) + 1; $('sel-pk-s').textContent = left > 1 ? 'あと' + left + '日' : 'ラスト1日！';
   }
   function setMode(m){ mode = m; document.body.classList.toggle('sel', !m); $('ex-pr').textContent = Math.round(P_EX * 100) + '%'; refresh(); window.scrollTo(0, 0); }
+  $('tk-info').addEventListener('click', function(){ var w = $('ways-card'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('sel-pk').addEventListener('click', function(){ setMode('pk'); });
   $('sel-all').addEventListener('click', function(){ setMode('all'); });
   $('back').addEventListener('click', function(){ if (!busy) setMode(null); });
