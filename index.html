@@ -2088,7 +2088,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
         <a class="clap__chip" id="clap-chip" href="#" target="_blank" rel="noopener" hidden>𝕏 この記念をシェア</a>
         <button class="clap__btn" id="clap-btn" type="button" aria-label="しぃをタップしてぱちぱちする"><span class="clap__chara" aria-hidden="true"><img class="clap__a" src="img/chibi-a.webp" alt="" width="320" height="569"><img class="clap__b" src="img/chibi-b.webp" alt="" width="320" height="569"><span class="clap__hands">👏</span></span><span class="clap__pill">👏 ぱちぱち♡</span></button>
       </div>
-      <p class="clap__me">みんなのぱちぱち（全員の累計）<b id="clap-total">–</b></p>
+      <p class="clap__me">今月のみんなのぱちぱち<b id="clap-total">–</b></p>
       <div class="clap__goal" id="clap-cake" hidden>
         <div class="clap__cakerow">
           <div class="clap__cakecur" id="clap-cakecur" aria-hidden="true"></div>
@@ -2101,7 +2101,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
         <button class="clap__zk" id="clap-zk" type="button">📖 スイーツ図鑑 <span id="clap-zkn"></span></button>
         <details class="clap__hist" id="clap-hist"><summary>📅 月ごとのぱちぱち記録</summary><ul class="clap__hl" id="clap-hl"><li>ひらくと表示されるよ</li></ul></details>
       </div>
-      <p class="clap__nums"><span>今月のぱちぱち<b id="clap-month">–</b></span><span>あなたのぱちぱち<b id="clap-me">0</b></span></p>
+      <p class="clap__nums"><span>これまでの累計<b id="clap-month">–</b></span><span>あなたのぱちぱち<b id="clap-me">0</b></span></p>
       <button class="clap__refresh" id="clap-refresh" type="button"><span class="clap__ri" aria-hidden="true">🔄</span>数字を最新にする</button>
       <a class="clap__xs" id="clap-xs" href="#" target="_blank" rel="noopener">𝕏 いまの拍手をシェア</a>
       <p class="clap__note" id="clap-note" role="status" aria-live="polite"></p>
@@ -3027,7 +3027,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     if(total===null||month===null){ meEl.textContent=fmt(sent+pending); totalEl.textContent='–'; monthEl.textContent='–'; return; }
     // 数字がくいちがわないように：あなた ≦ 今月 ≦ 累計
     var m=month+pending, t=Math.max(total,month)+pending;
-    totalEl.textContent=fmt(t); monthEl.textContent=fmt(m); meEl.textContent=fmt(Math.min(sent+pending,m,t));
+    totalEl.textContent=fmt(m); monthEl.textContent=fmt(t);  // 大きい数字＝今月、小さい数字＝これまでの累計 meEl.textContent=fmt(Math.min(sent+pending,t));
     drawCake(m);
   }
   function setStats(d){
