@@ -69,6 +69,7 @@
     <span class="new" id="f-new" hidden>NEW RECORD!</span>
     <p class="lead" id="f-detail"></p>
     <p class="tk" id="f-tk" hidden></p>
+    <p class="tk" id="f-rk" hidden></p>
     <div class="row">
       <button class="btn" id="f-again" type="button">もう一度あそぶ</button>
       <a class="btn btn--sub" id="f-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
@@ -82,6 +83,7 @@
 
 <script src="sweets-data.js"></script>
 <script src="play.js"></script>
+<script src="rank.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -149,7 +151,7 @@
   function finish(){
     running = false; state = 'idle';
     var a = Math.round(avgNow()), prev = bestMs(), isNew = !prev || a < prev;
-    if (isNew) SHP.wr(BEST, { ms: a });
+    if (isNew){ SHP.wr(BEST, { ms: a }); SHR.submit('reflex', a, 0).then(function(r){ SHR.note($('f-rk'), r); }); }
     var r = rankOf(a), tk = SHP.reward('reflex', 1) + (a <= 1400 ? SHP.reward('reflex2', 1) : 0);
     $('f-rank').textContent = r; $('f-chibi').src = a <= 1400 ? 'img/chibi-a.webp' : 'img/chibi-b.webp'; $('f-ms').textContent = sec(a); $('f-new').hidden = !isNew;
     $('f-detail').innerHTML = 'いちばん速い：<b>' + sec(Math.min.apply(null, times)) + '</b>びょう' + (miss || early ? '<br>ちがうスイーツ ' + miss + '回・お手つき ' + early + '回' : '<br>ミスなし！✨') + '<br>ベスト：' + sec(Math.min(prev || a, a)) + 'びょう';

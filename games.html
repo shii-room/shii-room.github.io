@@ -54,6 +54,11 @@
     <span class="g__b"><span class="g__t">スイーツ早押し</span><br><span class="g__d">お手本と同じスイーツを9つの中から見つけてタップ！</span><br><span class="g__s" id="b-ref">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span> <span class="g__s g__st" id="st-ref"></span></span>
   </a>
 
+  <a class="g" href="rank.html">
+    <span class="g__ic"><img src="img/cake-8.webp" alt=""></span>
+    <span class="g__b"><span class="g__t">ベスト記録ランキング</span><br><span class="g__d">4つのゲームの上位30人！ベストを更新すると自動でのるよ🏆</span></span>
+  </a>
+
   <a class="g gacha" href="gacha.html">
     <span class="g__ic"><img src="img/gacha-machine.webp" alt=""></span>
     <span class="g__b"><span class="g__t">スイーツガチャ</span><br><span class="g__d">チケットでまわして、スイーツ図鑑をうめよう！過去の月のスイーツが出ることも！</span></span>
@@ -64,11 +69,12 @@
 
 <script src="sweets-data.js"></script>
 <script src="play.js"></script>
+<script src="rank.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   function num(k){ try { return Math.max(0, Math.floor(+localStorage.getItem(k) || 0)); } catch (e) { return 0; } }
-  SHP.daily();
+  SHP.daily(); SHR.syncAll();
   (function(){ var r = Math.round(SHP.bonusRate() * 1000) / 10; $('bn').textContent = '✨ 月限定スイーツを持っていると、スイーツキャッチのてんが少しふえるよ！（いまのボーナス +' + r + '%／最大+20%）チケットの枚数は変わらないよ'; })();
   $('tk').textContent = SHP.tickets();
   var g = num('shii_game_best'), t = num('shii_tower_best'), m = SHP.rd('shii_memory_best') || {};

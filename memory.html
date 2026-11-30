@@ -71,6 +71,7 @@
     <span class="new" id="f-new" hidden>NEW RECORD!</span>
     <p class="lead" id="f-detail"></p>
     <p class="tk" id="f-tk" hidden></p>
+    <p class="tk" id="f-rk" hidden></p>
     <div class="row">
       <button class="btn" id="f-again" type="button">もう一度あそぶ</button>
       <a class="btn btn--sub" id="f-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
@@ -84,6 +85,7 @@
 
 <script src="sweets-data.js"></script>
 <script src="play.js"></script>
+<script src="rank.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -156,7 +158,7 @@
   function finish(){
     clearInterval(timer);
     var sec = (Date.now() - t0) / 1000, b = bests(), prev = b[cur.k], isNew = !prev || moves < prev.m || (moves === prev.m && sec < prev.s);
-    if (isNew){ b[cur.k] = { m: moves, s: Math.round(sec) }; SHP.wr(BEST, b); }
+    if (isNew){ b[cur.k] = { m: moves, s: Math.round(sec) }; SHP.wr(BEST, b); SHR.submit('memory_' + cur.k, moves, Math.round(sec)).then(function(r){ SHR.note($('f-rk'), r); }); }
     var r = rankOf(moves, cur.pairs), tk = SHP.reward('memory', 1);
     $('f-rank').textContent = r; $('f-mv').textContent = moves; $('f-new').hidden = !isNew;
     $('f-detail').innerHTML = cur.name + '（' + (cur.pairs * 2) + 'まい）・タイム <b>' + fmt(sec) + '</b><br>ベスト：' + b[cur.k].m + '手';

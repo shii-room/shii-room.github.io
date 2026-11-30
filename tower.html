@@ -46,6 +46,7 @@
       <span class="rank" id="end-rank"></span>
       <p class="ov__txt" id="end-detail"></p>
       <p class="tk" id="end-tk" hidden></p>
+      <p class="tk" id="end-rk" hidden></p>
       <button class="btn" id="btn-again" type="button">もう一度あそぶ</button>
       <div class="row">
         <a class="btn btn--sub" id="btn-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
@@ -57,6 +58,7 @@
 
 <script src="sweets-data.js"></script>
 <script src="play.js"></script>
+<script src="rank.js"></script>
 <script>
 (function(){
   'use strict';
@@ -219,7 +221,7 @@
   function finish(){
     S.done = true; $('hint').hidden = true; comboEl.classList.remove('is-on');
     var h = height(), prev = best(), isNew = h > prev && h > 0;
-    if (isNew) SHP.wr(BK, h);
+    if (isNew){ SHP.wr(BK, h); SHR.submit('tower', h, 0).then(function(r){ SHR.note($('end-rk'), r); }); }
     var tk = 0; if (h >= 10) tk += SHP.reward('tower', 1); if (h >= 25) tk += SHP.reward('tower2', 1);
     $('end-h').textContent = h; $('end-new').hidden = !isNew; $('end-rank').textContent = rankOf(h);
     $('end-detail').innerHTML = 'PERFECT <b>' + S.perfect + '</b> かい<br>ベスト：' + Math.max(h, prev) + 'だん';

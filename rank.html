@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://shii-room.github.io/rank.html">
+<title>ランキング｜しぃゲームズ</title>
+<meta name="description" content="しぃゲームズのベスト記録ランキング。スイーツキャッチ・スイーツタワー・神経衰弱・早押しの上位30人！">
+<meta name="theme-color" content="#F3DDE3">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="play.css">
+<style>
+  .tabs { width:100%; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .tab { padding:8px 2px; border:2px solid #fff; border-radius:14px; background:rgba(255,255,255,.55); color:var(--ink-sub); font-weight:700; font-size:12px; line-height:1.3; box-shadow:0 3px 0 rgba(230,166,190,.6); }
+  .tab[aria-selected="true"] { color:#fff; background:linear-gradient(145deg,#EC86A6,#DC6C90); box-shadow:0 3px 0 var(--rose-deep); }
+  .sub { width:100%; display:flex; gap:6px; justify-content:center; }
+  .sub button { padding:5px 14px; border-radius:999px; border:1.5px solid #F2B8CB; background:#fff; color:var(--rose-deep); font-weight:700; font-size:12px; }
+  .sub button[aria-selected="true"] { background:var(--rose-deep); color:#fff; border-color:var(--rose-deep); }
+  .rk__h { margin:0 0 6px; font-size:13px; font-weight:700; color:var(--ink-sub); text-align:center; }
+  .rk { list-style:none; display:grid; gap:6px; }
+  .rk li { display:grid; grid-template-columns:34px 1fr auto; align-items:center; gap:8px; padding:8px 12px; border-radius:14px; background:#fff; border:1.5px solid #F7D3DF; font-size:14px; }
+  .rk li.is-me { background:#FFF3C9; border-color:#F2C45A; }
+  .rk li.t1 { background:linear-gradient(90deg,#FFF6D6,#fff); border-color:#F2C45A; }
+  .rk__n { font-family:var(--en); font-weight:500; font-size:16px; color:var(--rose-deep); text-align:center; }
+  .rk__nm { font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rk__nm small { font-weight:500; color:var(--ink-sub); }
+  .rk__v { font-weight:700; color:var(--rose-deep); white-space:nowrap; text-align:right; }
+  .rk__v small { display:block; font-size:11px; font-weight:500; color:var(--ink-sub); }
+  .rk__me { margin-top:8px; padding:8px 12px; border-radius:14px; background:#FFF3C9; border:1.5px solid #F2C45A; font-size:13px; font-weight:700; text-align:center; }
+  .rk__e { padding:18px 8px; text-align:center; font-size:13px; color:var(--ink-sub); line-height:1.9; }
+  .nm { display:grid; gap:8px; }
+  .nm label { font-size:13px; font-weight:700; color:var(--ink-sub); }
+  .nm__r { display:flex; gap:8px; }
+  .nm input { flex:1; min-width:0; padding:9px 12px; border:2px solid #F2B8CB; border-radius:12px; background:#fff; font:inherit; font-size:16px; color:var(--ink); }
+  .nm .btn { min-width:0; padding:9px 18px; font-size:14px; }
+  .nm__s { font-size:12px; color:var(--ink-sub); min-height:1.6em; }
+  .nm__s.ok { color:#3C9A6E; font-weight:700; }
+</style>
+</head><body>
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <span class="bar__r"><a class="bar__home" href="games.html">← しぃゲームズ</a></span>
+</div>
+<main class="page">
+  <div class="ttl"><p class="ttl__en">RANKING</p><h1 class="ttl__ja">ベスト記録ランキング</h1></div>
+  <p class="lead">みんなのベスト記録の上位30人だよ🏆<br>ゲームでベストを更新すると、自動でのるよ！</p>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-g="catch" aria-selected="true">🍰<br>キャッチ</button>
+    <button class="tab" role="tab" data-g="tower" aria-selected="false">🏰<br>タワー</button>
+    <button class="tab" role="tab" data-g="memory" aria-selected="false">🃏<br>神経衰弱</button>
+    <button class="tab" role="tab" data-g="reflex" aria-selected="false">⚡<br>早押し</button>
+  </div>
+  <div class="sub" id="sub" hidden>
+    <button type="button" data-k="easy" aria-selected="true">かんたん</button>
+    <button type="button" data-k="mid" aria-selected="false">ふつう</button>
+    <button type="button" data-k="hard" aria-selected="false">むずかしい</button>
+  </div>
+
+  <section class="card">
+    <p class="rk__h" id="rk-h"></p>
+    <ol class="rk" id="rk"></ol>
+    <p class="rk__me" id="rk-me" hidden></p>
+    <p class="rk__e" id="rk-e" hidden></p>
+  </section>
+
+  <section class="card nm">
+    <label for="nm-in">ランキングに出す名前<small>（12文字まで・なしでもOK）</small></label>
+    <div class="nm__r"><input id="nm-in" type="text" maxlength="12" autocomplete="off" placeholder="ななしさん"><button class="btn" id="nm-b" type="button">きめる</button></div>
+    <p class="nm__s" id="nm-s">ランキングには、この名前が表示されるよ。いつでも変えられます。</p>
+  </section>
+
+  <a class="btn btn--ghost" href="games.html">← しぃゲームズへ</a>
+</main>
+<script src="rank.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var G = 'catch', K = 'easy', seq = 0;
+  var HEAD = { catch: 'スイーツキャッチ（てんが高い順）', tower: 'スイーツタワー（だんが高い順）', memory: 'スイーツ神経衰弱（手が少ない順・同じなら速い順）', reflex: 'スイーツ早押し（へいきんが速い順）' };
+  function key(){ return G === 'memory' ? 'memory_' + K : G; }
+  function fmt(t){ t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+  function val(v, v2){
+    if (G === 'catch') return [v + 'てん', ''];
+    if (G === 'tower') return [v + 'だん', ''];
+    if (G === 'memory') return [v + '手', v2 ? fmt(v2) : ''];
+    return [(v / 1000).toFixed(2) + 'びょう', ''];
+  }
+  function row(r){
+    var li = document.createElement('li'); if (r.me) li.className = 'is-me'; if (r.r === 1) li.className += ' t1';
+    var n = document.createElement('span'); n.className = 'rk__n'; n.textContent = r.r === 1 ? '🥇' : r.r === 2 ? '🥈' : r.r === 3 ? '🥉' : r.r;
+    var nm = document.createElement('span'); nm.className = 'rk__nm'; nm.textContent = r.name || 'ななしさん'; if (r.me){ var sm = document.createElement('small'); sm.textContent = '　← あなた'; nm.appendChild(sm); }
+    var v = val(r.v, r.v2), vv = document.createElement('span'); vv.className = 'rk__v'; vv.textContent = v[0]; if (v[1]){ var s = document.createElement('small'); s.textContent = v[1]; vv.appendChild(s); }
+    li.appendChild(n); li.appendChild(nm); li.appendChild(vv); return li;
+  }
+  function load(){
+    var my = ++seq, ol = $('rk'); $('rk-h').textContent = HEAD[G] + (G === 'memory' ? '' : ''); $('sub').hidden = G !== 'memory';
+    ol.textContent = ''; $('rk-me').hidden = true; var e = $('rk-e'); e.hidden = false; e.textContent = 'よみこみ中…';
+    SHR.get(key()).then(function(d){
+      if (my !== seq) return; ol.textContent = '';
+      var top = (d && d.top) || [];
+      if (!top.length){ e.hidden = false; e.textContent = 'まだ記録がないよ。いちばんのりを目指そう✨'; return; }
+      e.hidden = true; top.forEach(function(r){ ol.appendChild(row(r)); });
+      if (d.me && !top.some(function(r){ return r.me; })){ var v = val(d.me.v, d.me.v2), m = $('rk-me'); m.hidden = false; m.textContent = 'あなたは ' + d.me.r + '位（' + v[0] + (v[1] ? '・' + v[1] : '') + '）'; }
+    }).catch(function(){ if (my !== seq) return; ol.textContent = ''; e.hidden = false; e.textContent = 'ランキングをよみこめなかったよ。あとでもう一度ひらいてね。'; });
+  }
+  $('tabs').addEventListener('click', function(ev){ var b = ev.target.closest('.tab'); if (!b) return; G = b.dataset.g; [].forEach.call(document.querySelectorAll('.tab'), function(t){ t.setAttribute('aria-selected', t === b ? 'true' : 'false'); }); load(); });
+  $('sub').addEventListener('click', function(ev){ var b = ev.target.closest('button[data-k]'); if (!b) return; K = b.dataset.k; [].forEach.call($('sub').children, function(t){ t.setAttribute('aria-selected', t === b ? 'true' : 'false'); }); load(); });
+  $('nm-in').value = SHR.name();
+  $('nm-b').addEventListener('click', function(){
+    var s = $('nm-s'); s.className = 'nm__s'; s.textContent = 'ほぞん中…';
+    SHR.setName($('nm-in').value).then(function(){ s.className = 'nm__s ok'; s.textContent = '名前をきめたよ✨'; load(); }).catch(function(){ s.textContent = 'ほぞんできなかったよ。あとでもう一度ためしてね。'; });
+  });
+  SHR.syncAll(); setTimeout(load, 400);
+})();
+</script>
+</body></html>

@@ -105,6 +105,7 @@
       <p class="ov__txt" id="end-detail"></p>
       <p class="xp" id="end-xp" hidden></p>
       <p class="tk" id="end-tk" hidden></p>
+      <p class="tk" id="end-rk" hidden></p>
       <button class="btn" id="btn-again" type="button">もう一度あそぶ</button>
       <div class="row">
         <a class="btn btn--sub" id="btn-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
@@ -116,6 +117,7 @@
 
 <script src="sweets-data.js"></script>
 <script src="play.js"></script>
+<script src="rank.js"></script>
 <script>
 (function(){
   'use strict';
@@ -397,7 +399,7 @@
   function finish(){
     S.run = false; S.finished = true; S.cd = 0; comboEl.classList.remove('is-on');
     var raw = S.score, br = SHP.bonusRate(), bp = Math.round(raw * br), sc = raw + bp, prev = best(), isNew = sc > prev && sc > 0;   // 月限定スイーツのボーナスで、てんが少し増える（チケットは元のてんで決まる）
-    if (isNew){ try { localStorage.setItem(BK, String(sc)); } catch (e) {} }
+    if (isNew){ try { localStorage.setItem(BK, String(sc)); } catch (e) {} SHR.submit('catch', sc, 0).then(function(r){ SHR.note($('end-rk'), r); }); }
     $('end-score').textContent = sc; $('end-new').hidden = !isNew; $('end-rank').textContent = rankOf(sc);
     $('end-detail').innerHTML = 'キャッチ <b>' + S.caught + '</b> こ・さいだいコンボ <b>' + S.maxCombo + '</b>' + (S.hit ? '・マイナス <b>' + S.hit + '</b> かい' : '') + (S.lux ? '・きらきら <b>' + S.lux + '</b> こ' : '') + (bp ? '<br>✨ 月限定ボーナス <b>+' + bp + '</b> てん（+' + Math.round(br * 1000) / 10 + '%）' : '') + '<br>ベスト：' + Math.max(sc, prev) + 'てん';
     var xp = giveXp(); var xe = $('end-xp'); xe.hidden = !xp; if (xp) xe.textContent = '見守り隊ランク +' + xp + ' EXP（今日の1回目）';
