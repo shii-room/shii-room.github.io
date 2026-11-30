@@ -21,6 +21,10 @@
   .g__s.is-tk { color: #D8861F; border-color: #F3D49A; }
   .g::after { content: "›"; font-size: 24px; color: var(--rose); opacity: .7; }
   .gacha { background: linear-gradient(110deg, #FFF8E6, #FFEBC4); border-color: #fff; box-shadow: 0 4px 0 #E3B450; }
+  .rankc { background: linear-gradient(110deg, #FFD66B, #F7B24A); box-shadow: 0 4px 0 #D9902A; }
+  .rankc:active { box-shadow: 0 1px 0 #D9902A; }
+  .rankc .g__ic { background: linear-gradient(145deg, #FFFBEA, #FFE7A8); font-size: 44px; line-height: 1; }
+  .rankc .g__t { color: #5A3300; } .rankc .g__d { color: #7A4A0A; } .rankc::after { color: #5A3300; opacity: .8; }
   .gacha:active { box-shadow: 0 1px 0 #E3B450; }
 </style>
 </head>
@@ -54,8 +58,8 @@
     <span class="g__b"><span class="g__t">スイーツ早押し</span><br><span class="g__d">お手本と同じスイーツを9つの中から見つけてタップ！</span><br><span class="g__s" id="b-ref">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span> <span class="g__s g__st" id="st-ref"></span></span>
   </a>
 
-  <a class="g" href="rank.html">
-    <span class="g__ic"><img src="img/cake-8.webp" alt=""></span>
+  <a class="g rankc" href="rank.html">
+    <span class="g__ic" aria-hidden="true">👑</span>
     <span class="g__b"><span class="g__t">ベスト記録ランキング</span><br><span class="g__d">4つのゲームの上位30人！ベストを更新すると自動でのるよ🏆</span></span>
   </a>
 

@@ -46,6 +46,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rose); outline-
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rose-deep); }
 .btn[disabled] { filter: grayscale(.6) opacity(.6); pointer-events: none; }
 .btn--sub { color: var(--ink); background: #fff; box-shadow: 0 4px 0 #E6A6BE; min-width: 150px; padding: 9px 18px; font-size: 14px; }
+.btn--rank { color: #5A3300; background: linear-gradient(145deg, #FFD66B, #F7B24A); box-shadow: 0 4px 0 #D9902A; }
+.btn--rank:active { box-shadow: 0 1px 0 #D9902A; }
 .btn--sub:active { box-shadow: 0 1px 0 #E6A6BE; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
