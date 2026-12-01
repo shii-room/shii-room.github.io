@@ -768,6 +768,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   .clap__cakecur.is-pop { animation: clapcake .5s ease-out; }
   .clap__cakeinfo { flex: 1 1 auto; min-width: 0; }
   .clap__nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; font-size: 12px; letter-spacing: .04em; color: var(--ink-sub); }
+  .clap__nums .clap__nums-all { grid-column: 1 / -1; }
   .clap__nums span { padding: 10px 6px 8px; border-radius: 18px; background: rgba(255,255,255,.6); border: 1.5px solid var(--white); }
   .clap__nums b { display: block; font-family: var(--en); font-size: 32px; line-height: 1.25; letter-spacing: .03em; color: var(--ink); font-variant-numeric: tabular-nums; }
   .clap__refresh { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; padding: 9px 18px; border-radius: 999px; background: var(--white); border: 1.5px solid var(--rose); box-shadow: 0 3px 0 rgba(224,116,150,.45); color: var(--ink); font-family: var(--maru); font-weight: 700; font-size: 13px; letter-spacing: .06em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -2102,7 +2103,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
         <button class="clap__zk" id="clap-zk" type="button">📖 スイーツ図鑑 <span id="clap-zkn"></span></button>
         <details class="clap__hist" id="clap-hist"><summary>📅 月ごとのぱちぱち記録</summary><ul class="clap__hl" id="clap-hl"><li>ひらくと表示されるよ</li></ul></details>
       </div>
-      <p class="clap__nums"><span>これまでの累計<b id="clap-month">–</b></span><span>あなたのぱちぱち<b id="clap-me">0</b></span></p>
+      <p class="clap__nums"><span>あなたの今月<b id="clap-mym">0</b></span><span>あなたの累計<b id="clap-me">0</b></span><span class="clap__nums-all">みんなの累計<b id="clap-month">–</b></span></p>
       <button class="clap__refresh" id="clap-refresh" type="button"><span class="clap__ri" aria-hidden="true">🔄</span>数字を最新にする</button>
       <a class="clap__xs" id="clap-xs" href="#" target="_blank" rel="noopener">𝕏 いまの拍手をシェア</a>
       <p class="clap__note" id="clap-note" role="status" aria-live="polite"></p>
@@ -2817,12 +2818,16 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   var btn=document.getElementById('clap-btn'); if(!btn) return;
   var SB='https://uglxilcwbgqoofnzngux.supabase.co/rest/v1/rpc/', KEY='sb_publishable_R83zSq90hslRd5jl04sIPg_hZlLxfRC';
   var $=function(id){return document.getElementById(id);};
-  var stage=$('clap-stage'), bubble=$('clap-bubble'), totalEl=$('clap-total'), monthEl=$('clap-month'), meEl=$('clap-me'), note=$('clap-note');
+  var stage=$('clap-stage'), bubble=$('clap-bubble'), totalEl=$('clap-total'), monthEl=$('clap-month'), meEl=$('clap-me'), mymEl=$('clap-mym'), note=$('clap-note');
   var SENT='shii_clap_sent', PEND='shii_clap_pend', fmt=function(n){ return Number(n).toLocaleString('ja-JP'); };
   function ls(k){ try{ return Math.max(0,Math.floor(+localStorage.getItem(k)||0)); }catch(e){ return 0; } }
   function keep(){ try{ localStorage.setItem(SENT,String(sent)); localStorage.setItem(PEND,String(pending)); }catch(e){} }
   // 「あなたのぱちぱち」は、サーバーに届いた分＋まだ送っていない分（かならず全員の累計の中に入る数）
   var sent=ls(SENT), pending=ls(PEND);
+  // 「あなたの今月」は端末に月ごとに数える（月がかわったら0から）
+  var MYM='shii_clap_mym', mym=(function(){ try{ var o=JSON.parse(localStorage.getItem(MYM)); if(o&&o.ym&&+o.n>=0) return {ym:String(o.ym),n:Math.floor(+o.n)}; }catch(e){} return {ym:'',n:0}; })();
+  function ymNow(){ if(ym) return ym; var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2); }
+  function myMonth(){ var k=ymNow(); if(String(mym.ym)<k) mym={ym:k,n:0}; return mym.n; }
   var total=null, month=null, ym=null, sending=null, timer=0, lastK=null, lastStage=-1;
 
   // ケーキ：今月のぱちぱちが CAKE 回たまるごとに1個できあがる（毎月1日に0からやりなおし。累計はリセットされない）
@@ -3025,10 +3030,10 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       .then(function(r){ return r.json().catch(function(){return null;}).then(function(d){ if(!r.ok) throw new Error('server'); return d; }); });
   }
   function draw(){
-    if(total===null||month===null){ meEl.textContent=fmt(sent+pending); totalEl.textContent='–'; monthEl.textContent='–'; return; }
+    if(total===null||month===null){ meEl.textContent=fmt(sent+pending); mymEl.textContent=fmt(myMonth()); totalEl.textContent='–'; monthEl.textContent='–'; return; }
     // 数字がくいちがわないように：あなた ≦ 今月 ≦ 累計
     var m=month+pending, t=Math.max(total,month)+pending;
-    totalEl.textContent=fmt(m); monthEl.textContent=fmt(t);  // 大きい数字＝今月、小さい数字＝これまでの累計 meEl.textContent=fmt(Math.min(sent+pending,t));
+    totalEl.textContent=fmt(m); monthEl.textContent=fmt(t); meEl.textContent=fmt(Math.min(sent+pending,t)); mymEl.textContent=fmt(Math.min(myMonth(),m,Math.min(sent+pending,t)));   // 大きい数字＝今月、小さい数字＝これまでの累計
     drawCake(m);
   }
   function setStats(d){
@@ -3084,6 +3089,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
 
   var hitT=0;
   btn.addEventListener('click',function(){
+    myMonth(); mym.n++; try{ localStorage.setItem(MYM,JSON.stringify(mym)); }catch(e){}
     pending++; keep(); draw();
     totalEl.classList.remove('is-bump'); void totalEl.offsetWidth; totalEl.classList.add('is-bump');
     btn.classList.add('is-hit'); clearTimeout(hitT); hitT=setTimeout(function(){ btn.classList.remove('is-hit'); },160);
