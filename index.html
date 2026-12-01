@@ -300,6 +300,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
     box-shadow: 0 4px 14px rgba(150,70,95,.15);
   }
   @media (max-width: 767px) { .bubble { right: 2px; } }
+  @media (min-width: 600px) { .bubble { right: -48px; top: -22px; } }   /* iPad：写真が小さいので、吹き出しを外に出して顔にかぶらないように */
   .bubble { transform-origin: 20% 100%; animation: bubble-pop .55s cubic-bezier(.3,1.7,.5,1) .4s both, pyoko 2.8s ease-in-out 1.2s infinite; }
   @keyframes bubble-pop { 0% { transform: scale(0) rotate(-10deg); opacity: 0; } 100% { transform: scale(1) rotate(8deg); opacity: 1; } }
   @keyframes pyoko {
