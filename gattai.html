@@ -107,6 +107,8 @@
   var NM = ['なし', '小', '中', '大'], IC = ['🔇', '🔈', '🔉', '🔊'];
   try { var sv = localStorage.getItem('shii_vol'); vi = sv === null ? 2 : Math.max(0, Math.min(3, +sv || 0)); var sb = localStorage.getItem('shii_bgmvol'); bi = sb === null ? 2 : Math.max(0, Math.min(3, +sb || 0)); } catch (e) {}
   VM = VOLS[vi]; soundOn = VM > 0; BM = VOLS[bi];
+  // 動画や音楽など、ほかのアプリの音を止めない（iPhoneのSafariで有効。サイレントスイッチがオンだとこのゲームの音は鳴らない）
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
   var bgm = null;
   function bgmVol(){ if (bgm) bgm.volume = Math.min(1, .12 * BM); }
   function bgmPlay(){ if (BM <= 0) return; try { if (!bgm){ bgm = new Audio('se/bgm.mp3'); bgm.loop = true; } bgmVol(); var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} }
