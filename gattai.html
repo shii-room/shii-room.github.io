@@ -51,7 +51,7 @@
   .volrow { display: flex; gap: 8px; justify-content: center; width: 100%; }
   .volrow .btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 14px; }
   .stat .nx { display: flex; flex-direction: column; align-items: center; }
-  .stat .nx img { height: 28px; width: auto; max-width: 100%; object-fit: contain; }
+  .stat .nx canvas { height: 28px; width: 40px; display: block; }
   .field { position: relative; width: 100%; aspect-ratio: 320 / 440; border-radius: 22px; border: 3px solid #fff; background: linear-gradient(180deg, #FFF8FB, #FDE3EC); box-shadow: 0 4px 0 #E6A6BE; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
   .field canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .combo { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-family: var(--en); font-weight: 700; font-size: 30px; color: #E0507C; text-shadow: 0 2px 0 #fff, 0 0 12px rgba(255,255,255,.9); pointer-events: none; opacity: 0; transform: scale(.7); }
@@ -92,7 +92,7 @@
     <div class="stat">
       <div><small>てん</small><b id="sc">0</b></div>
       <div><small>ベスト</small><b id="bs">0</b></div>
-      <div class="nx"><small>つぎ</small><img id="nx" src="" alt=""></div>
+      <div class="nx"><small>つぎ</small><canvas id="nx" width="80" height="56" aria-label="つぎのスイーツ"></canvas></div>
     </div>
     <div class="field" id="field"><canvas id="cv"></canvas><div class="combo" id="combo"></div></div>
     <div class="evo" id="evo1"></div>
@@ -134,7 +134,7 @@
   var R = [14, 19, 24, 30, 36, 43, 50, 58, 67, 77];             // レベルごとの半径
   var PTS = [0, 3, 6, 10, 16, 25, 40, 60, 90, 150];              // そのレベルに進化したときのてん
   var MAXLV = IMGS.length, TK1 = 300, TK2 = 1000;
-  var imgs = IMGS.map(function(n){ var im = new Image(); im.src = 'img/' + n + '.webp'; return im; });
+  var imgs = IMGS.map(function(n){ var im = new Image(); im.onload = function(){ try { drawNx(); } catch (e) {} }; im.src = 'img/' + n + '.webp'; return im; });
 
   var cv = $('cv'), cx = cv.getContext('2d'), scale = 1, dpr = 1;
   var cs = [], pops = [], cur, nxt, px = W / 2, score = 0, running = false, over = false, lastT = 0, acc = 0, cool = 0, combo = 0, lastMerge = -9, clock = 0, shake = 0, dangerT = 0, idc = 0;
@@ -210,7 +210,12 @@
 
   // ---- つぎのスイーツ ----
   function pickLv(){ var r = Math.random() * 100; return r < 35 ? 0 : r < 65 ? 1 : r < 85 ? 2 : r < 95 ? 3 : 4; }
-  function setNext(){ cur = (nxt == null) ? pickLv() : nxt; nxt = pickLv(); $('nx').src = 'img/' + IMGS[nxt] + '.webp'; }
+  function drawNx(){
+    var c = $('nx'); if (!c || nxt == null) return; var g = c.getContext('2d'), im = imgs[nxt]; g.clearRect(0, 0, c.width, c.height);
+    if (im && im.complete && im.naturalWidth){ var k = Math.min(c.width / im.naturalWidth, c.height / im.naturalHeight); g.drawImage(im, (c.width - im.naturalWidth * k) / 2, (c.height - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k); }
+  }
+  // 「つぎ」は実際に落とすスイーツと同じ画像（imgs）から毎回描く：表示と中身がずれない
+  function setNext(){ cur = (nxt == null) ? pickLv() : nxt; nxt = pickLv(); drawNx(); }
 
   // ---- スイーツのかたち（絵のふちに沿った、小さな円のあつまり）----
   var SHAPES = [{"c":[[-16.9,4.7,54.6],[34.1,-15.3,46.6]],"ic":[2.1,1.7],"rg":51.1,"b":84.0},{"c":[[-16.8,4.7,54.6],[34.2,-15.3,46.5]],"ic":[2.2,1.7],"rg":51.1,"b":84.0},{"c":[[9.8,-7.9,59.0],[-36.2,30.1,30.4],[-49.2,-1.9,18.5]],"ic":[1.3,-0.9],"rg":47.2,"b":77.5},{"c":[[8.5,-7.3,58.9],[-37.5,29.7,30.7],[-50.5,-1.3,19.4]],"ic":[2.5,-0.3],"rg":47.8,"b":78.6},{"c":[[11.2,-4.7,54.5],[-32.8,28.3,30.5],[-43.8,-0.7,18.3]],"ic":[0.7,-2.7],"rg":44.9,"b":73.8},{"c":[[-0.8,14.4,70.5],[-22.8,-52.6,29.5],[31.2,-48.6,28.8]],"ic":[-0.3,-34.6],"rg":59.0,"b":86.8},{"c":[[26.5,20.8,95.6],[-65.5,-9.2,74.5],[85.5,-55.2,49.6],[-139.5,-18.2,39.7]],"ic":[-19.5,4.8],"rg":96.5,"b":180.4},{"c":[[8.3,-1.4,95.7],[-79.7,36.6,71.0],[104.3,-4.4,51.9],[73.3,-72.4,32.4]],"ic":[1.8,-4.4],"rg":92.9,"b":158.8},{"c":[[-7.9,2.5,119.2]],"ic":[-0.4,-5.5],"rg":89.4,"b":127.5},{"c":[[-1.3,15.0,95.8],[-20.3,-79.0,43.7],[25.7,-77.0,43.7]],"ic":[1.7,-8.0],"rg":78.1,"b":125.3}];
