@@ -20,6 +20,14 @@
   .g__s.g__st { color: #C9557B; border-color: #F2B8CB; background: #FFF4F8; } .g__s.g__st.is-done { color: #7C7C7C; border-color: #D9D9D9; background: #F2F2F2; } .g__s.g__st.is-ok { color: #2E8B57; border-color: #A8DDBF; background: #F0FBF4; }
   .g__s.is-tk { color: #D8861F; border-color: #F3D49A; }
   .g::after { content: "›"; font-size: 24px; color: var(--rose); opacity: .7; }
+  /* スマホは2列のタイル：アイコンを上に、せつめいは出さずにスッキリ */
+  .gg { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .gg .g { flex-direction: column; justify-content: flex-start; text-align: center; gap: 6px; padding: 14px 8px 16px; }
+  .gg .g::after, .gg .g__d, .gg .g__s.is-tk, .gg .g__b > br { display: none; }
+  .gg .g__ic { width: 88px; height: 88px; } .gg .g__ic img { max-width: 70px; max-height: 70px; }
+  .gg .g__b { flex: none; width: 100%; }
+  .gg .g__t { display: block; font-size: 15px; letter-spacing: .02em; }
+  .gg .g__s { display: block; width: fit-content; max-width: 100%; margin: 6px auto 0; padding: 1px 9px; }
   .gacha { background: linear-gradient(110deg, #FFF8E6, #FFEBC4); border-color: #fff; box-shadow: 0 4px 0 #E3B450; }
   .rankc { background: linear-gradient(110deg, #FFD66B, #F7B24A); box-shadow: 0 4px 0 #D9902A; }
   .rankc:active { box-shadow: 0 1px 0 #D9902A; }
@@ -40,6 +48,7 @@
   <span class="chip">🎟 チケット <b id="tk">0</b> 枚</span>
   <p class="bn" id="bn" style="margin:10px auto 0;max-width:30em;font-size:.82rem;line-height:1.7;opacity:.9;text-align:center;text-wrap:pretty"></p>
 
+  <div class="gg">
   <a class="g" href="game.html">
     <span class="g__ic"><img src="img/cake-1.webp" alt=""></span>
     <span class="g__b"><span class="g__t">スイーツキャッチ</span><br><span class="g__d">しぃを動かして、降ってくるスイーツを30秒キャッチ！ピーマンはよけてね。</span><br><span class="g__s" id="b-game">ベスト —</span> <span class="g__s is-tk">🎟 +1〜3（1日5枚まで）</span> <span class="g__s g__st" id="st-game"></span></span>
@@ -62,6 +71,7 @@
     <span class="g__ic"><img src="img/cake-2.webp" alt=""></span>
     <span class="g__b"><span class="g__t">スイーツナイン</span><br><span class="g__d">9まいのパネルをひっくり返して入れ替えて、お手本と同じならびに！</span><br><span class="g__s" id="b-nine">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span> <span class="g__s g__st" id="st-nine"></span></span>
   </a>
+  </div>
 
   <a class="g rankc" href="rank.html">
     <span class="g__ic" aria-hidden="true">👑</span>
@@ -96,9 +106,9 @@
   var ts = SHP.todayStatus();
   function st(id, n, max, goText){
     var e = $(id); if (!e) return;
-    if (n >= max){ e.className = 'g__s g__st is-done'; e.textContent = '✅ 今日はゲット済み'; }
-    else if (n > 0){ e.className = 'g__s g__st is-ok'; e.textContent = '🎟 今日 ' + n + '/' + max + '（まだもらえる）'; }
-    else { e.className = 'g__s g__st'; e.textContent = goText || '🎟 今日はまだもらえるよ'; }
+    if (n >= max){ e.className = 'g__s g__st is-done'; e.textContent = '✅ ゲット済み'; }
+    else if (n > 0){ e.className = 'g__s g__st is-ok'; e.textContent = '🎟 今日 ' + n + '/' + max; }
+    else { e.className = 'g__s g__st'; e.textContent = goText || '🎟 今日はまだ'; }
   }
   st('st-game', ts.game, 5); st('st-mem', ts.memory, 1); st('st-tow', ts.tower, 2); st('st-ref', ts.reflex, 2); st('st-nine', ts.nine, 2);
   var nb = SHP.rd('shii_nine_best'); if (nb && ((nb.e && nb.e.m) || (nb.h && nb.h.m))) $('b-nine').textContent = 'ベスト ' + Math.min(nb.e && nb.e.m || 1e9, nb.h && nb.h.m || 1e9) + '手';
