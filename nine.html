@@ -45,6 +45,10 @@
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   .fin { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
   .fin .score { font-size: 48px; }
+  @supports not (aspect-ratio: 1) {
+    .cell::after, .mini span::after { content: ""; display: block; width: 0; padding-bottom: 100%; }
+    .cell .back { height: 30%; }
+  }
 </style>
 </head>
 <body>

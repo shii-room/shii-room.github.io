@@ -1,6 +1,6 @@
 // しぃの部屋：ガチャ・神経衰弱・タワーで共通のしくみ（スイーツ図鑑の記録・ガチャチケット）
 (function(){
-  var SW = window.SW, LS = window.localStorage;
+  var SW = window.SW, LS; try { LS = window.localStorage; } catch (e) {} if (!LS) LS = { getItem: function(){ return null; }, setItem: function(){} };
   function pad(n){ return ('0' + n).slice(-2); }
   function today(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function ymNow(){ return SW.ym ? SW.ym() : today().slice(0, 7); }

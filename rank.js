@@ -1,7 +1,7 @@
 /* しぃゲームズ ランキング（Supabase RPC）。記録は各ゲームの「ベスト更新」のときだけ送る */
 (function(){
   var SB = 'https://uglxilcwbgqoofnzngux.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_R83zSq90hslRd5jl04sIPg_hZlLxfRC';
-  var LS = window.localStorage;
+  var LS; try { LS = window.localStorage; } catch (e) {} if (!LS) LS = { getItem: function(){ return null; }, setItem: function(){} };
   function g(k){ try { return LS.getItem(k); } catch (e) { return null; } }
   function s(k, v){ try { LS.setItem(k, v); } catch (e) {} }
   function rpc(fn, body){

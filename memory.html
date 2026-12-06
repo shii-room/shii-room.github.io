@@ -36,6 +36,7 @@
   @keyframes no { 25% { transform: rotateY(180deg) translateX(-4px); } 75% { transform: rotateY(180deg) translateX(4px); } }
   .fin { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
   .fin .score { font-size: 48px; }
+  @supports not (aspect-ratio: 1) { .c::after { content: ""; display: block; width: 0; padding-bottom: 133%; } }
 </style>
 </head>
 <body>
