@@ -58,14 +58,14 @@
 
   <section class="page" id="sel" style="padding:0">
     <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
-    <p class="lead">9まいのパネルは、<b>おもてとうらで ちがうスイーツ</b>。<br><b>同じパネルを2回タップ</b>でひっくり返し、<b>ちがう2まい</b>をタップで入れ替え。<br><b>お手本と同じならび</b>にしよう！<br>全部で3問。早くそろえるほど高得点だよ。</p>
+    <p class="lead">9まいのパネルは、<b>おもてとうらで ちがうスイーツ</b>。<br><b>同じパネルを2回タップ</b>でひっくり返し、<b>ちがう2まい</b>をタップで入れ替え。<br><b>お手本と同じならび</b>にしよう！<br>全部で3問。手数が少ないほど高得点だよ。</p>
     <div class="lv" id="lv">
       <button type="button" data-v="e" aria-pressed="true">やさしい<small>うらのスイーツが ちいさく見える</small></button>
       <button type="button" data-v="h" aria-pressed="false">むずかしい<small>うらは ひっくり返すまで ひみつ</small></button>
     </div>
     <button class="btn" id="start" type="button">スタート</button>
     <p class="lead" id="best"></p>
-    <p class="lead">クリアで 🎟ガチャチケット <b>+1</b>（1日1回）<br>はやくクリアできたら <b>さらに +1</b>（1日1回）</p>
+    <p class="lead">ランキングにものるよ👑（手が少ない順・同じなら速い順）<br>クリアで 🎟ガチャチケット <b>+1</b>（1日1回）<br>はやくクリアできたら <b>さらに +1</b>（1日1回）</p>
   </section>
 
   <section class="page" id="play" style="padding:0" hidden>
@@ -89,12 +89,14 @@
     <span class="new" id="f-new" hidden>NEW RECORD!</span>
     <p class="lead" id="f-detail"></p>
     <p class="tk" id="f-tk" hidden></p>
+    <p class="tk" id="f-rk" hidden></p>
     <div class="row">
       <button class="btn" id="f-again" type="button">もう一度あそぶ</button>
       <a class="btn btn--sub" id="f-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
     </div>
     <div class="row">
       <a class="btn btn--sub" href="gacha.html">ガチャへ 🎟</a>
+      <a class="btn btn--sub btn--rank" href="rank.html">👑 ランキング</a>
       <a class="btn btn--sub" href="games.html">しぃゲームズへ</a>
     </div>
   </section>
@@ -102,12 +104,13 @@
 
 <script src="sweets-data.js"></script>
 <script src="play.js"></script>
+<script src="rank.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var ROUNDS = 3, BEST = 'shii_nine_best', GAME_URL = 'https://shii-room.github.io/nine.html', KINDS = 6;
   var BONUS = { e: 60000, h: 90000 };      // このタイム以内なら +1枚（ミリ秒）
-  var HINT = 'パネルをタップしてね', lv = 'e', sel = -1, round = 0, running = false, locked = false, pool = [], panels = [], target = [], t0 = 0, total = 0, timer = 0, flips = 0, swaps = 0, cells = [];
+  var HINT = 'パネルをタップしてね', lv = 'e', sel = -1, round = 0, running = false, locked = false, pool = [], panels = [], target = [], t0 = 0, total = 0, mv = 0, timer = 0, flips = 0, swaps = 0, cells = [];
 
   // ---- おと ----
   var AC = null, soundOn = true; try { soundOn = localStorage.getItem('shii_sound') !== '0'; } catch (e) {}
@@ -120,7 +123,8 @@
 
   function sec(ms, d){ return (ms / 1000).toFixed(d == null ? 1 : d); }
   function bests(){ var b = SHP.rd(BEST); return b && typeof b === 'object' ? b : {}; }
-  function showBest(){ var b = bests(), h = ''; if (b.e) h += 'やさしい ベスト：<b>' + sec(b.e) + '</b>びょう'; if (b.h) h += (h ? '<br>' : '') + 'むずかしい ベスト：<b>' + sec(b.h) + '</b>びょう'; $('best').innerHTML = h; }
+  function fmtB(x){ return '<b>' + x.m + '</b>手・' + sec(x.s * 1000, 0) + 'びょう'; }
+  function showBest(){ var b = bests(), h = ''; if (b.e && b.e.m) h += 'やさしい ベスト：' + fmtB(b.e); if (b.h && b.h.m) h += (h ? '<br>' : '') + 'むずかしい ベスト：' + fmtB(b.h); $('best').innerHTML = h; }
 
   function makePool(){
     var p = SHP.ownedList(); SHP.all().filter(function(s){ return s.t === 'n'; }).forEach(function(s){ if (!p.some(function(o){ return o.t === s.t && o.i === s.i; })) p.push(s); });
@@ -169,7 +173,7 @@
   }
 
   function startRound(){
-    $('pchibi').src = 'img/chibi-b.webp'; deal(); sel = -1; flips = 0; swaps = 0; locked = false;
+    $('pchibi').src = 'img/chibi-b.webp'; deal(); sel = -1; locked = false;
     $('rd').textContent = (round + 1) + '/' + ROUNDS; $('say').textContent = HINT;
     drawMini(); draw(); t0 = performance.now(); tick();
   }
@@ -182,10 +186,10 @@
     if (!running || locked) return;
     if (sel < 0){ sel = i; tone(520, .06, 'triangle', .08); draw(); $('say').textContent = 'もういちど → ひっくり返す\nべつのパネル → 入れ替え'; return; }
     if (sel === i){     // おなじパネルを2回タップ：ひっくり返す
-      panels[i].s = 1 - panels[i].s; flips++; sel = -1; tone(660, .08, 'triangle', .1);
+      panels[i].s = 1 - panels[i].s; mv++; sel = -1; tone(660, .08, 'triangle', .1);
       var left = draw(); cells[i].classList.add('is-flip'); $('say').textContent = HINT; check(left); return;
     }
-    var t = panels[sel]; panels[sel] = panels[i]; panels[i] = t; var a = sel; sel = -1; swaps++; tone(740, .1, 'triangle', .1);   // ちがう2まい：入れ替え
+    var t = panels[sel]; panels[sel] = panels[i]; panels[i] = t; var a = sel; sel = -1; mv++; tone(740, .1, 'triangle', .1);   // ちがう2まい：入れ替え
     var l2 = draw(); cells[a].classList.add('is-flip'); cells[i].classList.add('is-flip'); $('say').textContent = HINT; check(l2);
   }
 
@@ -203,10 +207,11 @@
   function rankOf(ms){ var s = ms / 1000, k = lv === 'e' ? 1 : 1.5; return s <= 36 * k ? 'パネルの名人👑' : s <= 60 * k ? 'めいじん' : s <= 90 * k ? 'なれてきたね' : 'ゆっくりさん'; }
   function finish(){
     running = false; clearInterval(timer);
-    var b = bests(), prev = b[lv] || 0, isNew = !prev || total < prev; if (isNew){ b[lv] = total; SHP.wr(BEST, b); }
+    var b = bests(), prev = b[lv] && b[lv].m ? b[lv] : null, secs = Math.round(total / 1000), isNew = !prev || mv < prev.m || (mv === prev.m && secs < prev.s);
+    if (isNew){ b[lv] = { m: mv, s: secs }; SHP.wr(BEST, b); SHR.submit('nine_' + (lv === 'e' ? 'easy' : 'hard'), mv, secs).then(function(r){ SHR.note($('f-rk'), r); }); }
     var r = rankOf(total), tk = SHP.reward('nine', 1) + (total <= BONUS[lv] ? SHP.reward('nine2', 1) : 0), lb = lv === 'e' ? 'やさしい' : 'むずかしい';
     $('f-rank').textContent = r; $('f-chibi').src = total <= BONUS[lv] ? 'img/chibi-a.webp' : 'img/chibi-b.webp'; $('f-ms').textContent = sec(total); $('f-new').hidden = !isNew;
-    $('f-detail').innerHTML = lb + 'モード<br>ベスト：' + sec(Math.min(prev || total, total)) + 'びょう';
+    $('f-detail').innerHTML = lb + 'モード・' + mv + '手<br>ベスト：' + (isNew ? mv + '手・' + secs : prev.m + '手・' + prev.s) + 'びょう';
     $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！';
     var msg = 'しぃのスイーツナイン（' + lb + '）を ' + sec(total) + 'びょうでクリア！（' + r.replace('👑', '') + '）\n#しぃの部屋';
     $('f-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
@@ -216,7 +221,7 @@
   function start(){
     SHP.daily();
     pool = makePool(); var six = SHP.shuffle(pool.slice()).slice(0, KINDS); kindImg = six.map(function(s){ return s.img; });
-    total = 0; round = 0; running = true;
+    total = 0; mv = 0; round = 0; running = true;
     $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false; $('tot').textContent = '0.0';
     startRound();
   }

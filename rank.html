@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="play.css">
 <style>
-  .tabs { width:100%; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-  .tab { padding:8px 2px; border:2px solid #fff; border-radius:14px; background:rgba(255,255,255,.55); color:var(--ink-sub); font-weight:700; font-size:12px; line-height:1.3; box-shadow:0 3px 0 rgba(230,166,190,.6); }
+  .tabs { width:100%; display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .tab { padding:8px 2px; border:2px solid #fff; border-radius:14px; background:rgba(255,255,255,.55); color:var(--ink-sub); font-weight:700; font-size:11px; line-height:1.3; box-shadow:0 3px 0 rgba(230,166,190,.6); }
   .tab[aria-selected="true"] { color:#fff; background:linear-gradient(145deg,#EC86A6,#DC6C90); box-shadow:0 3px 0 var(--rose-deep); }
   .sub { width:100%; display:flex; gap:6px; justify-content:center; }
   .sub button { padding:5px 14px; border-radius:999px; border:1.5px solid #F2B8CB; background:#fff; color:var(--rose-deep); font-weight:700; font-size:12px; }
@@ -48,6 +48,7 @@
     <button class="tab" role="tab" data-g="tower" aria-selected="false">🏰<br>タワー</button>
     <button class="tab" role="tab" data-g="memory" aria-selected="false">🃏<br>神経衰弱</button>
     <button class="tab" role="tab" data-g="reflex" aria-selected="false">⚡<br>早押し</button>
+    <button class="tab" role="tab" data-g="nine" aria-selected="false">🔲<br>ナイン</button>
   </div>
   <div class="sub" id="sub" hidden>
     <button type="button" data-k="easy" aria-selected="true">かんたん</button>
@@ -75,13 +76,13 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var G = 'catch', K = 'easy', seq = 0;
-  var HEAD = { catch: 'スイーツキャッチ（てんが高い順）', tower: 'スイーツタワー（だんが高い順）', memory: 'スイーツ神経衰弱（手が少ない順・同じなら速い順）', reflex: 'スイーツ早押し（へいきんが速い順）' };
-  function key(){ return G === 'memory' ? 'memory_' + K : G; }
+  var HEAD = { catch: 'スイーツキャッチ（てんが高い順）', tower: 'スイーツタワー（だんが高い順）', memory: 'スイーツ神経衰弱（手が少ない順・同じなら速い順）', reflex: 'スイーツ早押し（へいきんが速い順）', nine: 'スイーツナイン（手が少ない順・同じなら速い順）' };
+  function key(){ return G === 'memory' ? 'memory_' + K : G === 'nine' ? 'nine_' + K : G; }
   function fmt(t){ t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
   function val(v, v2){
     if (G === 'catch') return [v + 'てん', ''];
     if (G === 'tower') return [v + 'だん', ''];
-    if (G === 'memory') return [v + '手', v2 ? fmt(v2) : ''];
+    if (G === 'memory' || G === 'nine') return [v + '手', v2 ? fmt(v2) : ''];
     return [(v / 1000).toFixed(2) + 'びょう', ''];
   }
   function row(r){
@@ -91,8 +92,13 @@
     var v = val(r.v, r.v2), vv = document.createElement('span'); vv.className = 'rk__v'; vv.textContent = v[0]; if (v[1]){ var s = document.createElement('small'); s.textContent = v[1]; vv.appendChild(s); }
     li.appendChild(n); li.appendChild(nm); li.appendChild(vv); return li;
   }
+  function subLabel(){
+    var nine = G === 'nine', bs = $('sub').children;
+    bs[0].textContent = nine ? 'やさしい' : 'かんたん'; bs[1].hidden = nine; bs[2].textContent = 'むずかしい';
+    if (nine && K === 'mid'){ K = 'easy'; [].forEach.call(bs, function(t){ t.setAttribute('aria-selected', t.dataset.k === K ? 'true' : 'false'); }); }
+  }
   function load(){
-    var my = ++seq, ol = $('rk'); $('rk-h').textContent = HEAD[G] + (G === 'memory' ? '' : ''); $('sub').hidden = G !== 'memory';
+    var my = ++seq, ol = $('rk'); $('rk-h').textContent = HEAD[G] + (G === 'memory' ? '' : ''); $('sub').hidden = G !== 'memory' && G !== 'nine'; subLabel();
     ol.textContent = ''; $('rk-me').hidden = true; var e = $('rk-e'); e.hidden = false; e.textContent = 'よみこみ中…';
     SHR.get(key()).then(function(d){
       if (my !== seq) return; ol.textContent = '';
