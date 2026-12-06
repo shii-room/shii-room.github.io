@@ -248,6 +248,11 @@
   window.addEventListener('resize', function(){ if (running) resize(); });
   $('start').addEventListener('click', start);
   $('f-again').addEventListener('click', start);
+  // ダブルタップ・ピンチのズームを止める（連打しても拡大されない）
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }, { passive: false }); });
+  var lastTap = 0;
+  $('field').addEventListener('touchend', function(e){ var t = Date.now(); if (t - lastTap < 350) e.preventDefault(); lastTap = t; }, { passive: false });
+  document.addEventListener('dblclick', function(e){ e.preventDefault(); }, { passive: false });
   $('giveup').addEventListener('click', menu);
   showBest();
 })();

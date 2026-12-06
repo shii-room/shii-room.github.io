@@ -74,3 +74,5 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rose); outline-
 .tk { font-size: 12px; font-weight: 700; color: #D8861F; }
 .tk a { text-decoration: underline; text-underline-offset: 3px; }
 .btn--ghost { color: var(--rose-deep); background: rgba(255,255,255,.75); border: 1.5px solid #fff; box-shadow: 0 3px 0 #E6A6BE; }
+
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
