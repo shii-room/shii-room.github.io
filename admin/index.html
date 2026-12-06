@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build" content="20261128020000">
+<meta name="build" content="20261206145000">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F6E4E9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -212,7 +212,7 @@
       <button type="button" data-t="post"><span class="ic">✕</span><span class="lb">Xのポスト</span><span class="st">HPにのせる</span></button>
       <button type="button" data-t="sch"><span class="ic">◷</span><span class="lb">予定表の画像</span><span class="st">画像をつくる</span></button>
       <button type="button" data-t="wall"><span class="ic">✿</span><span class="lb">ごほうび壁紙</span><span class="st">スタンプの壁紙</span></button>
-      <button type="button" data-t="cal"><span class="ic">♛</span><span class="lb">ランキング</span><span class="st">TOP10に入った日を記録</span></button>
+      <button type="button" data-t="cal"><span class="ic">♛</span><span class="lb">実績</span><span class="st">TOP10に入った日を記録</span></button>
       <button type="button" data-t="evt"><span class="ic">✦</span><span class="lb">カウントダウン</span><span class="st">誕生日・周年・イベント</span></button>
       <button type="button" data-t="txt"><span class="ic">✎</span><span class="lb">プロフィール</span><span class="st">自己紹介・文面・弾幕など</span></button>
     </div>
@@ -225,7 +225,7 @@
       <button class="tab" id="tabSch" role="tab" aria-selected="false" type="button">予定表画像</button>
       <button class="tab" id="tabWall" role="tab" aria-selected="false" type="button">ごほうび壁紙</button>
       <button class="tab" id="tabEvt" role="tab" aria-selected="false" type="button">カウントダウン</button>
-      <button class="tab" id="tabCal" role="tab" aria-selected="false" type="button">ランキング</button>
+      <button class="tab" id="tabCal" role="tab" aria-selected="false" type="button">実績</button>
       <button class="tab" id="tabTxt" role="tab" aria-selected="false" type="button">プロフィール</button>
     </div>
 
@@ -478,7 +478,7 @@
 
     <div id="calView" hidden>
       <div class="card">
-        <p class="hint" style="margin-top:0">ランキングのTOP10に入った日を記録します。HPの「カレンダー」に 👑 と順位が出ます。同じ日をもう一度記録すると、上書きされます。</p>
+        <p class="hint" style="margin-top:0">ランキングのTOP10に入った日を記録します。HPの「実績」に 👑 と順位が一覧で出ます。同じ日をもう一度記録すると、上書きされます。</p>
         <label for="calDay" style="margin-top:16px">日付</label>
         <input id="calDay" type="date">
         <label style="margin-top:16px">順位</label>
@@ -711,7 +711,7 @@
   $('tabTxt').onclick=function(){ showTab('txt'); loadTxt(); };
 
   // ---- タッチパネル方式：トップは大きなボタン、えらぶと中身が開く ----
-  var TILE={song:['tabSong','歌える曲'],req:['tabReq','リクエスト'],msg:['tabMsg','メッセージ'],post:['tabPost','Xのポスト'],sch:['tabSch','予定表の画像'],wall:['tabWall','ごほうび壁紙'],evt:['tabEvt','カウントダウン'],cal:['tabCal','ランキング'],txt:['tabTxt','プロフィール']};
+  var TILE={song:['tabSong','歌える曲'],req:['tabReq','リクエスト'],msg:['tabMsg','メッセージ'],post:['tabPost','Xのポスト'],sch:['tabSch','予定表の画像'],wall:['tabWall','ごほうび壁紙'],evt:['tabEvt','カウントダウン'],cal:['tabCal','実績'],txt:['tabTxt','プロフィール']};
   var VIEWS=['reqView','msgView','postView','songView','schView','wallView','evtView','calView','txtView'];
   function openPanel(){ VIEWS.forEach(function(id){ $(id).hidden=true; }); $('panel').hidden=false; $('backbar').hidden=true; window.scrollTo(0,0); }
   function openTile(t,fromPop){
