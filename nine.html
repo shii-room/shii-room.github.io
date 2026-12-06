@@ -157,18 +157,34 @@
   var HINT = 'パネルをタップしてね', lv = 'e', sel = -1, round = 0, running = false, locked = false, pool = [], panels = [], target = [], t0 = 0, total = 0, mv = 0, timer = 0, flips = 0, swaps = 0, cells = [];
 
   // ---- おと ----
-  var AC = null, soundOn = true, vp = 70, bp = 50, VM = 1, BM = 1;
+  var AC = null, soundOn = true, vp = 70, bp = 40, VM = 1, BM = 1;
   // 0〜100のメーター値を、小さい音ほど細かく調整できる曲線に変換
   function seGain(p){ return 2 * Math.pow(p / 100, 2); }
-  function bgmGain(p){ return .2 * Math.pow(p / 100, 3); }
+  function bgmGain(p){ return .35 * Math.pow(p / 100, 2.5); }
   try { var sv = localStorage.getItem('shii_vol2'); if (sv !== null) vp = Math.max(0, Math.min(100, +sv || 0)); var sb = localStorage.getItem('shii_bgmvol2'); if (sb !== null) bp = Math.max(0, Math.min(100, +sb || 0)); } catch (e) {}
   VM = seGain(vp); soundOn = vp > 0; BM = bgmGain(bp);
   // 動画や音楽など、ほかのアプリの音を止めない（iPhoneのSafariで有効）
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
-  var bgm = null;
-  function bgmVol(){ if (bgm) bgm.volume = Math.min(1, BM); }
-  function bgmPlay(){ if (bp <= 0) return; try { if (!bgm){ bgm = new Audio('se/bgm-nine.mp3'); bgm.loop = true; } bgmVol(); var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} }
-  function bgmStop(){ try { if (bgm){ bgm.pause(); bgm.currentTime = 0; } } catch (e) {} }
+  // iPhoneのSafariは audio.volume が効かないので、BGMもWeb Audio（GainNode）で鳴らして音量を調整する
+  var bgmBuf = null, bgmSrc = null, bgmG = null, bgmLoading = false, bgmWant = false;
+  function acx(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+  function bgmVol(){ try { if (bgmG) bgmG.gain.value = BM; } catch (e) {} }
+  function bgmStart(){
+    if (!bgmWant || bgmSrc || !bgmBuf || !AC) return;
+    try { bgmG = AC.createGain(); bgmG.gain.value = BM; bgmSrc = AC.createBufferSource(); bgmSrc.buffer = bgmBuf; bgmSrc.loop = true; bgmSrc.connect(bgmG); bgmG.connect(AC.destination); bgmSrc.start(0); } catch (e) { bgmSrc = null; }
+  }
+  function bgmPlay(){
+    if (bp <= 0) return; bgmWant = true;
+    try { acx(); } catch (e) { return; }
+    if (bgmBuf){ bgmStart(); return; }
+    if (bgmLoading) return; bgmLoading = true;
+    try {
+      fetch('se/bgm-nine.mp3').then(function(r){ return r.arrayBuffer(); }).then(function(ab){
+        return new Promise(function(res, rej){ var pr = AC.decodeAudioData(ab, res, rej); if (pr && pr.catch) pr.catch(rej); });
+      }).then(function(buf){ bgmBuf = buf; bgmLoading = false; bgmStart(); }).catch(function(){ bgmLoading = false; });
+    } catch (e) { bgmLoading = false; }
+  }
+  function bgmStop(){ bgmWant = false; try { if (bgmSrc){ bgmSrc.stop(0); bgmSrc.disconnect(); } } catch (e) {} bgmSrc = null; }
   function volLabels(){ [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.value = r.dataset.k === 'bgm' ? bp : vp; }); [].forEach.call(document.querySelectorAll('.vol-n'), function(n){ n.textContent = n.dataset.k === 'bgm' ? bp : vp; }); }
   function setVol(k, v){
     v = Math.max(0, Math.min(100, +v || 0));
