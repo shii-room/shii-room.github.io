@@ -128,7 +128,7 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var BEST = 'shii_gattai_best', GAME_URL = 'https://shii-room.github.io/gattai.html';
-  var W = 320, H = 440, LINE = 84, GRAV = 1500, REST = .05, MU = .5, DT = 1 / 120;
+  var W = 320, H = 440, LINE = 84, GRAV = 1500, REST = .05, MU = .75, DT = 1 / 120;
   // 進化の順番（ちいさい → おおきい）。図鑑のスイーツの絵をそのまま使う
   var IMGS = ['cake-9', 'cake-8', 'cake-3', 'cake-4', 'cake-1', 'lux-4', 'lux-11', 'lux-3', 'lux-2', 'lux-1'];
   var R = [14, 19, 24, 30, 36, 43, 50, 58, 67, 77];             // レベルごとの半径
@@ -292,7 +292,7 @@
     });
   }
   function step(){
-    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .9995; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT; c.w *= .998; if (c.vx * c.vx + c.vy * c.vy < 100 && Math.abs(c.w) < .6){ c.vx *= .97; c.w *= .94; } c.age += DT; upd(c); });
+    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .9995; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT; c.w *= .996; if (c.vx * c.vx + c.vy * c.vy < 100 && Math.abs(c.w) < .6){ c.vx *= .96; c.w *= .92; } c.age += DT; upd(c); });
     walls(); pend.length = 0;
     solve(true); walls(); solve(false); walls(); solve(false); walls(); solve(false); walls();
     pend.forEach(function(pp){ merge(pp[0], pp[1]); });
