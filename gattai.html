@@ -106,7 +106,7 @@
       g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
   }
 
-  // 効果音（conte-de-fees）：読み込めなかったときは、これまでの電子音でなる
+  // 効果音（小森平「効果音で遊ぼう！」）：読み込めなかったときは、これまでの電子音でなる
   var BUF = {}, loading = false;
   function loadSe(){
     if (loading || !soundOn) return; loading = true;
