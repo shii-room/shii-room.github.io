@@ -149,48 +149,90 @@
   function pickLv(){ var r = Math.random() * 100; return r < 35 ? 0 : r < 65 ? 1 : r < 85 ? 2 : r < 95 ? 3 : 4; }
   function setNext(){ cur = (nxt == null) ? pickLv() : nxt; nxt = pickLv(); $('nx').src = 'img/' + IMGS[nxt] + '.webp'; }
 
-  function mk(x, y, lv){ return { id: ++idc, x: x, y: y, vx: 0, vy: 0, lv: lv, r: R[lv], a: 0, w: 0, age: 0, merging: false, dead: false }; }
+  // ---- スイーツのかたち（絵のふちに沿った、小さな円のあつまり）----
+  var SHAPES = [{"c":[[-16.9,4.7,54.6],[34.1,-15.3,46.6]],"ic":[2.1,1.7],"rg":51.1,"b":84.0},{"c":[[-16.8,4.7,54.6],[34.2,-15.3,46.5]],"ic":[2.2,1.7],"rg":51.1,"b":84.0},{"c":[[9.8,-7.9,59.0],[-36.2,30.1,30.4],[-49.2,-1.9,18.5]],"ic":[1.3,-0.9],"rg":47.2,"b":77.5},{"c":[[8.5,-7.3,58.9],[-37.5,29.7,30.7],[-50.5,-1.3,19.4]],"ic":[2.5,-0.3],"rg":47.8,"b":78.6},{"c":[[11.2,-4.7,54.5],[-32.8,28.3,30.5],[-43.8,-0.7,18.3]],"ic":[0.7,-2.7],"rg":44.9,"b":73.8},{"c":[[-0.8,14.4,70.5],[-22.8,-52.6,29.5],[31.2,-48.6,28.8]],"ic":[-0.3,-34.6],"rg":59.0,"b":86.8},{"c":[[26.5,20.8,95.6],[-65.5,-9.2,74.5],[85.5,-55.2,49.6],[-139.5,-18.2,39.7]],"ic":[-19.5,4.8],"rg":96.5,"b":180.4},{"c":[[8.3,-1.4,95.7],[-79.7,36.6,71.0],[104.3,-4.4,51.9],[73.3,-72.4,32.4]],"ic":[1.8,-4.4],"rg":92.9,"b":158.8},{"c":[[-7.9,2.5,119.2]],"ic":[-0.4,-5.5],"rg":89.4,"b":127.5},{"c":[[-1.3,15.0,95.8],[-20.3,-79.0,43.7],[25.7,-77.0,43.7]],"ic":[1.7,-8.0],"rg":78.1,"b":125.3}];
+  var ER = [78.8, 78.8, 76.4, 77.8, 74.0, 116.8, 163.8, 147.8, 132.0, 120.2];   // 絵のふち(98%)までのきょり（px）
+  var LV = SHAPES.map(function(sh, i){
+    var k = 1.1 * R[i] / ER[i], m = R[i] * R[i];
+    return { k: k, m: m, I: m * Math.pow(sh.rg * k, 2), r: sh.b * k, ic: [sh.ic[0] * k, sh.ic[1] * k],
+             cl: sh.c.map(function(q){ return [q[0] * k, q[1] * k, q[2] * k]; }) };
+  });
+  function mk(x, y, lv){
+    var L = LV[lv], c = { id: ++idc, x: x, y: y, vx: 0, vy: 0, lv: lv, L: L, m: L.m, I: L.I, r: L.r, a: 0, w: 0, age: 0, merging: false, dead: false, wc: [] };
+    for (var q = 0; q < L.cl.length; q++) c.wc.push([0, 0, L.cl[q][2]]);
+    upd(c); return c;
+  }
+  function upd(c){            // 円のせかいざひょうを つくりなおす
+    var co = Math.cos(c.a), si = Math.sin(c.a), cl = c.L.cl, wc = c.wc;
+    for (var q = 0; q < cl.length; q++){ wc[q][0] = c.x + cl[q][0] * co - cl[q][1] * si; wc[q][1] = c.y + cl[q][0] * si + cl[q][1] * co; }
+  }
+  function topY(c){ var t = 1e9; for (var q = 0; q < c.wc.length; q++) t = Math.min(t, c.wc[q][1] - c.wc[q][2]); return t; }
 
-  // ---- ぶつかり・かさなり ----
+  // ---- ぶつかり（ふちの円どうし。回転・まさつつき）----
   var pend = [];
+  function contact(a, b, px, py, nx, ny, depth){          // b が a から n の向きにある。pは接点
+    var ima = 1 / a.m, imb = 1 / b.m, rax = px - a.x, ray = py - a.y, rbx = px - b.x, rby = py - b.y;
+    // 位置のめりこみ直し
+    var corr = Math.max(depth - .2, 0) * .8, sum = ima + imb;
+    a.x -= nx * corr * ima / sum; a.y -= ny * corr * ima / sum; b.x += nx * corr * imb / sum; b.y += ny * corr * imb / sum;
+    var vax = a.vx - a.w * ray, vay = a.vy + a.w * rax, vbx = b.vx - b.w * rby, vby = b.vy + b.w * rbx;
+    var vn = (vbx - vax) * nx + (vby - vay) * ny, j = 0;
+    if (vn < 0){
+      var ca = rax * ny - ray * nx, cb = rbx * ny - rby * nx;
+      j = -(1 + REST) * vn / (ima + imb + ca * ca / a.I + cb * cb / b.I);
+      a.vx -= j * nx * ima; a.vy -= j * ny * ima; b.vx += j * nx * imb; b.vy += j * ny * imb; a.w -= (rax * ny - ray * nx) * j / a.I; b.w += (rbx * ny - rby * nx) * j / b.I;
+      vax = a.vx - a.w * ray; vay = a.vy + a.w * rax; vbx = b.vx - b.w * rby; vby = b.vy + b.w * rbx;
+    }
+    // まさつ
+    var tx = -ny, ty = nx, vt = (vbx - vax) * tx + (vby - vay) * ty, cta = rax * ty - ray * tx, ctb = rbx * ty - rby * tx,
+        jt = -vt / (ima + imb + cta * cta / a.I + ctb * ctb / b.I), jmax = MU * (j + .5 * GRAV * DT / sum);
+    if (jt > jmax) jt = jmax; else if (jt < -jmax) jt = -jmax;
+    a.vx -= jt * tx * ima; a.vy -= jt * ty * ima; b.vx += jt * tx * imb; b.vy += jt * ty * imb; a.w -= cta * jt / a.I; b.w += ctb * jt / b.I;
+  }
   function solve(first){
-    var n = cs.length, i, j, a, b, dx, dy, rr, d2, d, nx, ny, ov, ma, mb, t, rvx, rvy, vn, imp;
+    var n = cs.length, i, j, a, b, p, q, pa, pb, dx, dy, rr, d2, d, dd, hit;
     for (i = 0; i < n; i++){ a = cs[i]; if (a.dead) continue;
       for (j = i + 1; j < n; j++){ b = cs[j]; if (b.dead) continue;
-        dx = b.x - a.x; dy = b.y - a.y; rr = a.r + b.r; d2 = dx * dx + dy * dy;
-        if (d2 >= rr * rr) continue;
-        if (first && a.lv === b.lv && !a.merging && !b.merging){ a.merging = true; b.merging = true; pend.push([a, b]); continue; }
+        dx = b.x - a.x; dy = b.y - a.y; rr = a.r + b.r; if (dx * dx + dy * dy >= rr * rr) continue;
         if (a.merging || b.merging) continue;
-        d = Math.sqrt(d2) || .001; nx = dx / d; ny = dy / d; ov = rr - d;
-        ma = a.r * a.r; mb = b.r * b.r; t = ma + mb;
-        a.x -= nx * ov * (mb / t); a.y -= ny * ov * (mb / t); b.x += nx * ov * (ma / t); b.y += ny * ov * (ma / t);
-        rvx = b.vx - a.vx; rvy = b.vy - a.vy; vn = rvx * nx + rvy * ny;
-        imp = 0;
-        if (vn < 0){ imp = -(1 + REST) * vn / (1 / ma + 1 / mb); a.vx -= imp * nx / ma; a.vy -= imp * ny / ma; b.vx += imp * nx / mb; b.vy += imp * ny / mb; }
-        // まさつ：ふれたところがすべらないように、回転とよこのはやさを うつしかえる（ころがる）
-        var tx = -ny, ty = nx, Ia = .5 * ma * a.r * a.r, Ib = .5 * mb * b.r * b.r,
-            vt = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty - b.w * b.r - a.w * a.r,
-            den = 1 / ma + 1 / mb + a.r * a.r / Ia + b.r * b.r / Ib,
-            jt = -vt / den, jmax = MU * (imp + ov * 40 / (1 / ma + 1 / mb) * .02);
-        if (jt > jmax) jt = jmax; else if (jt < -jmax) jt = -jmax;
-        a.vx -= jt * tx / ma; a.vy -= jt * ty / ma; b.vx += jt * tx / mb; b.vy += jt * ty / mb;
-        a.w -= a.r * jt / Ia; b.w -= b.r * jt / Ib;
+        hit = false;
+        for (p = 0; p < a.wc.length && !hit; p++){ pa = a.wc[p];
+          for (q = 0; q < b.wc.length; q++){ pb = b.wc[q];
+            dx = pb[0] - pa[0]; dy = pb[1] - pa[1]; rr = pa[2] + pb[2]; d2 = dx * dx + dy * dy;
+            if (d2 >= rr * rr) continue;
+            if (first && a.lv === b.lv){ a.merging = true; b.merging = true; pend.push([a, b]); hit = true; break; }
+            d = Math.sqrt(d2) || .001; dd = rr - d;
+            contact(a, b, pa[0] + dx / d * (pa[2] - dd / 2), pa[1] + dy / d * (pa[2] - dd / 2), dx / d, dy / d, dd);
+            upd(a); upd(b);
+          }
+        }
       }
     }
   }
+  function wall(c, nx, ny, px, py, depth, mu){            // かべ・ゆか：向き n は かべから物へ
+    var rx = px - c.x, ry = py - c.y, im = 1 / c.m;
+    c.x += nx * depth; c.y += ny * depth;
+    var vx = c.vx - c.w * ry, vy = c.vy + c.w * rx, vn = vx * nx + vy * ny, j = 0;
+    if (vn < 0){ var cr = rx * ny - ry * nx; j = -(1 + .05) * vn / (im + cr * cr / c.I);
+      c.vx += j * nx * im; c.vy += j * ny * im; c.w += cr * j / c.I; vx = c.vx - c.w * ry; vy = c.vy + c.w * rx; }
+    var tx = -ny, ty = nx, vt = vx * tx + vy * ty, ct = rx * ty - ry * tx, jt = -vt / (im + ct * ct / c.I), jmax = mu * (j + .5 * GRAV * DT * c.m);
+    if (jt > jmax) jt = jmax; else if (jt < -jmax) jt = -jmax;
+    c.vx += jt * tx * im; c.vy += jt * ty * im; c.w += ct * jt / c.I;
+  }
   function walls(){
     cs.forEach(function(c){
-      if (c.x < c.r){ c.x = c.r; if (c.vx < 0) c.vx *= -.2; }
-      if (c.x > W - c.r){ c.x = W - c.r; if (c.vx > 0) c.vx *= -.2; }
-      if (c.y > H - c.r){ c.y = H - c.r; if (c.vy > 0) c.vy *= -.1; c.w += (c.vx / c.r - c.w) * .2; c.vx *= .985; }
-      if (c.x <= c.r + .01 || c.x >= W - c.r - .01) c.w *= .96;
+      for (var q = 0; q < c.wc.length; q++){ var o = c.wc[q], d;
+        if ((d = (o[1] + o[2]) - H) > 0){ wall(c, 0, -1, o[0], H, d, .6); upd(c); }
+        if ((d = o[2] - o[0]) > 0){ wall(c, 1, 0, 0, o[1], d, .2); upd(c); }
+        if ((d = (o[0] + o[2]) - W) > 0){ wall(c, -1, 0, W, o[1], d, .2); upd(c); }
+      }
     });
   }
   function step(){
-    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .9995; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT; c.w *= .9993; c.age += DT; });
+    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .9995; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT; c.w *= .998; if (c.vx * c.vx + c.vy * c.vy < 100 && Math.abs(c.w) < .6){ c.vx *= .97; c.w *= .94; } c.age += DT; upd(c); });
     walls(); pend.length = 0;
-    solve(true); walls(); solve(false); walls(); solve(false); walls();
-    pend.forEach(function(p){ merge(p[0], p[1]); });
+    solve(true); walls(); solve(false); walls(); solve(false); walls(); solve(false); walls();
+    pend.forEach(function(pp){ merge(pp[0], pp[1]); });
     if (pend.length) cs = cs.filter(function(c){ return !c.dead; });
   }
 
@@ -204,7 +246,7 @@
       gain = Math.round(PTS[MAXLV - 1] * 2 * mult); se('big', 1, .8, function(){ tone(1568, .35, 'triangle', .16); setTimeout(function(){ tone(2093, .4, 'sine', .14); }, 120); }); shake = 10;
       pops.push({ x: x, y: y, t: 0, txt: '+' + gain + ' 🎉' });
     } else {
-      gain = Math.round(PTS[lv] * mult); var n = mk(x, y, lv); n.vx = (a.vx + b.vx) / 2; n.vy = (a.vy + b.vy) / 2 - 60; n.age = 1; n.w = (a.w + b.w) / 4; cs.push(n);
+      gain = Math.round(PTS[lv] * mult); var n = mk(x, y, lv); n.vx = (a.vx + b.vx) / 2; n.vy = (a.vy + b.vy) / 2 - 60; n.age = 1; n.w = (a.w + b.w) / 4; n.a = (a.a + b.a) / 2; upd(n); cs.push(n);
       se('merge0', .8 + Math.min(lv, 9) * .06, .9, function(){ tone(330 + lv * 70, .16, 'triangle', .13); }); if (lv >= 8) se('big', 1.3, .35); if (lv >= 6) shake = Math.max(shake, 4 + lv);
       pops.push({ x: x, y: y, t: 0, txt: '+' + gain });
     }
@@ -226,22 +268,20 @@
     cx.beginPath(); cx.moveTo(0, LINE); cx.lineTo(W, LINE); cx.stroke(); cx.restore();
     // 落とすスイーツ（ガイドつき）
     if (running && cur != null && cool <= 0){
-      var rr = R[cur], x = Math.max(rr, Math.min(W - rr, px));
+      var rr = LV[cur].r, x = Math.max(rr, Math.min(W - rr, px));
       cx.save(); cx.strokeStyle = 'rgba(224,116,150,.35)'; cx.setLineDash([4, 6]); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, 40 + rr); cx.lineTo(x, H); cx.stroke(); cx.restore();
-      sprite(cur, x, 34 + rr * .2, rr);
+      sprite(cur, x, 34 + rr * .2, 0);
     }
-    cs.forEach(function(c){ sprite(c.lv, c.x, c.y, c.r, c.a); });
+    cs.forEach(function(c){ sprite(c.lv, c.x, c.y, c.a); });
     // てんの ふわっと表示
     cx.textAlign = 'center'; cx.font = '700 17px "Zen Maru Gothic", sans-serif';
     pops.forEach(function(p){ var a = 1 - p.t / .9; cx.globalAlpha = Math.max(0, a); cx.lineWidth = 4; cx.strokeStyle = '#fff'; cx.strokeText(p.txt, p.x, p.y - p.t * 40); cx.fillStyle = '#D9487A'; cx.fillText(p.txt, p.x, p.y - p.t * 40); });
     cx.globalAlpha = 1;
   }
-  var ER = [78.8, 78.8, 76.4, 77.8, 74.0, 116.8, 163.8, 147.8, 132.0, 120.2];   // 絵のふち(98%)までのきょり：当たり判定の円に合わせてつかう
-  function sprite(lv, x, y, r, ang){
-    cx.fillStyle = 'rgba(255,255,255,.45)'; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill();
-    var im = imgs[lv];
-    if (im.complete && im.naturalWidth){ var k = 1.05 * r / ER[lv], w = im.naturalWidth * k, h = im.naturalHeight * k;
-      cx.save(); cx.translate(x, y); if (ang) cx.rotate(ang); cx.drawImage(im, -w / 2, -h / 2, w, h); cx.restore(); }
+  function sprite(lv, x, y, ang){
+    var im = imgs[lv], L = LV[lv];
+    if (im.complete && im.naturalWidth){ var w = im.naturalWidth * L.k, h = im.naturalHeight * L.k;
+      cx.save(); cx.translate(x, y); if (ang) cx.rotate(ang); cx.drawImage(im, L.ic[0] - w / 2, L.ic[1] - h / 2, w, h); cx.restore(); }
   }
 
   // ---- ゲームのながれ ----
@@ -253,14 +293,14 @@
     if (shake > 0) shake = Math.max(0, shake - dt * 30);
     pops.forEach(function(p){ p.t += dt; }); pops = pops.filter(function(p){ return p.t < .9; });
     // いっぱいになったか
-    var danger = cs.some(function(c){ return c.age > 1.2 && c.y - c.r < LINE && Math.abs(c.vy) < 60; });
+    var danger = cs.some(function(c){ return c.age > 1.2 && topY(c) < LINE && Math.abs(c.vy) < 60; });
     dangerT = danger ? dangerT + dt : 0; if (!danger) dangerT = 0;
     if (dangerT > 2){ draw(); return finish(); }
     draw(); requestAnimationFrame(frame);
   }
   function drop(){
     if (!running || cool > 0) return;
-    var rr = R[cur], x = Math.max(rr, Math.min(W - rr, px)), c = mk(x, 34 + rr * .2, cur); c.vy = 80; cs.push(c);
+    var rr = LV[cur].r, x = Math.max(rr, Math.min(W - rr, px)), c = mk(x, 34 + rr * .2, cur); c.vy = 80; cs.push(c);
     se('drop', .95 + Math.random() * .2, 1, function(){ tone(520, .07, 'sine', .1); }); cool = .5; setNext();
   }
   function rankOf(s){ return s >= 2500 ? 'ホールケーキの名人👑' : s >= 1200 ? 'パティシエ' : s >= 500 ? 'なれてきたね' : 'ゆっくりさん'; }
