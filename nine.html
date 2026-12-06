@@ -58,7 +58,7 @@
 
   <section class="page" id="sel" style="padding:0">
     <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
-    <p class="lead">9まいのパネルは、<b>おもてとうらで ちがうスイーツ</b>。<br><b>同じパネルを2回タップ</b>でひっくり返し、<b>ちがう2まい</b>をタップで入れ替え。<br><b>お手本と同じならび</b>にしよう！<br>全部で5問。早くそろえるほど高得点だよ。</p>
+    <p class="lead">9まいのパネルは、<b>おもてとうらで ちがうスイーツ</b>。<br><b>同じパネルを2回タップ</b>でひっくり返し、<b>ちがう2まい</b>をタップで入れ替え。<br><b>お手本と同じならび</b>にしよう！<br>全部で3問。早くそろえるほど高得点だよ。</p>
     <div class="lv" id="lv">
       <button type="button" data-v="e" aria-pressed="true">やさしい<small>うらのスイーツが ちいさく見える</small></button>
       <button type="button" data-v="h" aria-pressed="false">むずかしい<small>うらは ひっくり返すまで ひみつ</small></button>
@@ -70,7 +70,7 @@
 
   <section class="page" id="play" style="padding:0" hidden>
     <div class="stat">
-      <div><small>もんだい</small><b id="rd">1/5</b></div>
+      <div><small>もんだい</small><b id="rd">1/3</b></div>
       <div><small>この問題</small><b id="now">0.0</b></div>
       <div><small>ごうけい</small><b id="tot">0.0</b></div>
     </div>
@@ -105,8 +105,8 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var ROUNDS = 5, BEST = 'shii_nine_best', GAME_URL = 'https://shii-room.github.io/nine.html', KINDS = 6;
-  var BONUS = { e: 100000, h: 150000 };      // このタイム以内なら +1枚（ミリ秒）
+  var ROUNDS = 3, BEST = 'shii_nine_best', GAME_URL = 'https://shii-room.github.io/nine.html', KINDS = 6;
+  var BONUS = { e: 60000, h: 90000 };      // このタイム以内なら +1枚（ミリ秒）
   var HINT = 'パネルをタップしてね', lv = 'e', sel = -1, round = 0, running = false, locked = false, pool = [], panels = [], target = [], t0 = 0, total = 0, timer = 0, flips = 0, swaps = 0, cells = [];
 
   // ---- おと ----
@@ -200,7 +200,7 @@
     if (round >= ROUNDS) setTimeout(finish, 900); else setTimeout(startRound, 1000);
   }
 
-  function rankOf(ms){ var s = ms / 1000, k = lv === 'e' ? 1 : 1.5; return s <= 60 * k ? 'パネルの名人👑' : s <= 100 * k ? 'めいじん' : s <= 150 * k ? 'なれてきたね' : 'ゆっくりさん'; }
+  function rankOf(ms){ var s = ms / 1000, k = lv === 'e' ? 1 : 1.5; return s <= 36 * k ? 'パネルの名人👑' : s <= 60 * k ? 'めいじん' : s <= 90 * k ? 'なれてきたね' : 'ゆっくりさん'; }
   function finish(){
     running = false; clearInterval(timer);
     var b = bests(), prev = b[lv] || 0, isNew = !prev || total < prev; if (isNew){ b[lv] = total; SHP.wr(BEST, b); }
