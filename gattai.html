@@ -106,6 +106,26 @@
       g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
   }
 
+  // 効果音（conte-de-fees）：読み込めなかったときは、これまでの電子音でなる
+  var BUF = {}, loading = false;
+  function loadSe(){
+    if (loading || !soundOn) return; loading = true;
+    try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    ['drop', 'merge', 'big', 'over'].forEach(function(n){
+      fetch('se/' + n + '.mp3').then(function(r){ return r.arrayBuffer(); }).then(function(ab){
+        return new Promise(function(ok, ng){ AC.decodeAudioData(ab, ok, ng); });
+      }).then(function(b){ BUF[n] = b; }).catch(function(){});
+    });
+  }
+  function se(n, rate, vol, fb){
+    if (!soundOn) return;
+    var b = BUF[n]; if (!b || !AC){ if (fb) fb(); return; }
+    try { if (AC.state === 'suspended') AC.resume();
+      var o = AC.createBufferSource(), g = AC.createGain(); o.buffer = b; o.playbackRate.value = rate || 1; g.gain.value = vol == null ? .7 : vol;
+      o.connect(g); g.connect(AC.destination); o.start(); } catch (e) { if (fb) fb(); }
+  }
+  var SEMI = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+
   function bestV(){ return Math.max(0, Math.floor(+SHP.rd(BEST)) || 0); }
   function showBest(){ var b = bestV(); $('best').innerHTML = b ? 'ベスト：<b>' + b + '</b> てん' : ''; }
   function evoHtml(){ var h = ""; IMGS.forEach(function(n, i){ h += (i ? "<span>›</span>" : "") + "<img src=\"img/" + n + ".webp\" alt=\"\" style=\"transform:scale(" + (0.6 + i * 0.045).toFixed(2) + ")\">"; }); return h; }
@@ -158,11 +178,11 @@
     combo = clock - lastMerge < .8 ? combo + 1 : 0; lastMerge = clock;
     var mult = 1 + Math.min(combo, 8) * .5;
     if (lv >= MAXLV){          // いちばん上どうしは、ドカンと消える（大ボーナス）
-      gain = Math.round(PTS[MAXLV - 1] * 2 * mult); tone(1568, .35, 'triangle', .16); setTimeout(function(){ tone(2093, .4, 'sine', .14); }, 120); shake = 10;
+      gain = Math.round(PTS[MAXLV - 1] * 2 * mult); se('big', 1, .8, function(){ tone(1568, .35, 'triangle', .16); setTimeout(function(){ tone(2093, .4, 'sine', .14); }, 120); }); shake = 10;
       pops.push({ x: x, y: y, t: 0, txt: '+' + gain + ' 🎉' });
     } else {
       gain = Math.round(PTS[lv] * mult); var n = mk(x, y, lv); n.vx = (a.vx + b.vx) / 2; n.vy = (a.vy + b.vy) / 2 - 60; n.age = 1; cs.push(n);
-      tone(330 + lv * 70, .16, 'triangle', .13); if (lv >= 6) shake = Math.max(shake, 4 + lv);
+      se('merge', Math.pow(2, SEMI[Math.min(lv, 9)] / 12) * .85, .55, function(){ tone(330 + lv * 70, .16, 'triangle', .13); }); if (lv >= 8) se('big', 1.3, .35); if (lv >= 6) shake = Math.max(shake, 4 + lv);
       pops.push({ x: x, y: y, t: 0, txt: '+' + gain });
     }
     score += gain; $('sc').textContent = score;
@@ -216,11 +236,11 @@
   function drop(){
     if (!running || cool > 0) return;
     var rr = R[cur], x = Math.max(rr, Math.min(W - rr, px)), c = mk(x, 34 + rr * .2, cur); c.vy = 80; cs.push(c);
-    tone(520, .07, 'sine', .1); cool = .5; setNext();
+    se('drop', 1, .7, function(){ tone(520, .07, 'sine', .1); }); cool = .5; setNext();
   }
   function rankOf(s){ return s >= 2500 ? 'ホールケーキの名人👑' : s >= 1200 ? 'パティシエ' : s >= 500 ? 'なれてきたね' : 'ゆっくりさん'; }
   function finish(){
-    running = false; over = true;
+    running = false; over = true; se('over', 1, .6);
     var prev = bestV(), isNew = score > prev;
     if (isNew){ SHP.wr(BEST, score); SHR.submit('gattai', score, 0).then(function(r){ SHR.note($('f-rk'), r); }); }
     var r = rankOf(score), tk = score >= TK1 ? SHP.reward('gattai', 1) : 0; if (score >= TK2) tk += SHP.reward('gattai2', 1);
@@ -246,7 +266,7 @@
   fld.addEventListener('pointermove', function(e){ setX(e); });
   fld.addEventListener('pointerup', function(e){ setX(e); drop(); });
   window.addEventListener('resize', function(){ if (running) resize(); });
-  $('start').addEventListener('click', start);
+  $('start').addEventListener('click', function(){ loadSe(); start(); });
   $('f-again').addEventListener('click', start);
   // ダブルタップ・ピンチのズームを止める（連打しても拡大されない）
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }, { passive: false }); });
