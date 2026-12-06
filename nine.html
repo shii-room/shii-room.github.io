@@ -36,6 +36,11 @@
   .lv button { flex: 1; min-height: 52px; border-radius: 18px; border: 2.5px solid #fff; background: rgba(255,255,255,.7); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; box-shadow: 0 3px 0 #E6A6BE; cursor: pointer; }
   .lv button small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-sub); }
   .lv button[aria-pressed="true"] { background: linear-gradient(180deg, #F7A6C0, #E07496); color: #fff; } .lv button[aria-pressed="true"] small { color: #fff; }
+  .sayrow { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .sayrow .say { text-align: left; flex: 0 1 auto; }
+  .mini-chibi { flex: none; height: 68px; width: auto; filter: drop-shadow(0 3px 4px rgba(201,85,123,.25)); }
+  .mini-chibi.is-hop { animation: hop .5s; }
+  @keyframes hop { 30% { transform: translateY(-12px); } 60% { transform: translateY(0); } 80% { transform: translateY(-5px); } }
   .chibi { height: 120px; width: auto; filter: drop-shadow(0 4px 6px rgba(201,85,123,.25)); animation: bob 2.4s ease-in-out infinite; }
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   .fin { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
@@ -70,7 +75,7 @@
       <div><small>ごうけい</small><b id="tot">0.0</b></div>
     </div>
     <div class="target"><div class="mini" id="mini"></div><p class="target__t"><span>この ならびに しよう！</span><b id="t-ok">あと <span id="left">9</span>まい</b></p></div>
-    <p class="say" id="say">パネルをタップしてね</p>
+    <div class="sayrow"><img class="mini-chibi" id="pchibi" src="img/chibi-b.webp" alt="" width="38" height="68"><p class="say" id="say">パネルをタップしてね</p></div>
     <div class="grid" id="grid"></div>
     <div class="modes" id="modes">
       <button type="button" data-m="flip" aria-pressed="true">🔄 ひっくり返す</button>
@@ -167,7 +172,7 @@
   }
 
   function startRound(){
-    deal(); sel = -1; flips = 0; swaps = 0; locked = false;
+    $('pchibi').src = 'img/chibi-b.webp'; deal(); sel = -1; flips = 0; swaps = 0; locked = false;
     $('rd').textContent = (round + 1) + '/' + ROUNDS; $('say').textContent = mode === 'flip' ? 'パネルをタップして ひっくり返そう' : '入れ替えたい2まいを タップしてね';
     drawMini(); draw(); t0 = performance.now(); tick();
   }
@@ -199,6 +204,7 @@
     var ms = Math.round(performance.now() - t0); total += ms; round++;
     $('now').textContent = sec(ms); $('tot').textContent = sec(total);
     cells.forEach(function(c){ c.classList.add('is-ok'); }); tone(1320, .18, 'sine', .14); setTimeout(function(){ tone(1760, .2, 'sine', .12); }, 120);
+    $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop');
     $('say').textContent = ms <= 12000 ? 'はやい！！✨' : ms <= 25000 ? 'そろった！' : 'ナイス！';
     if (round >= ROUNDS) setTimeout(finish, 900); else setTimeout(startRound, 1000);
   }
