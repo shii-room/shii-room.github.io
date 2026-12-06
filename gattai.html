@@ -147,7 +147,7 @@
 
   // ---- つぎのスイーツ ----
   function pickLv(){ var r = Math.random() * 100; return r < 35 ? 0 : r < 65 ? 1 : r < 85 ? 2 : r < 95 ? 3 : 4; }
-  function setNext(){ cur = nxt || pickLv(); nxt = pickLv(); $('nx').src = 'img/' + IMGS[nxt] + '.webp'; }
+  function setNext(){ cur = (nxt == null) ? pickLv() : nxt; nxt = pickLv(); $('nx').src = 'img/' + IMGS[nxt] + '.webp'; }
 
   function mk(x, y, lv){ return { id: ++idc, x: x, y: y, vx: 0, vy: 0, lv: lv, r: R[lv], a: 0, w: 0, age: 0, merging: false, dead: false }; }
 
@@ -278,7 +278,7 @@
   }
   function start(){
     SHP.daily();
-    cs = []; pops = []; score = 0; combo = 0; lastMerge = -9; clock = 0; acc = 0; cool = .3; shake = 0; dangerT = 0; nxt = 0; over = false; px = W / 2;
+    cs = []; pops = []; score = 0; combo = 0; lastMerge = -9; clock = 0; acc = 0; cool = .3; shake = 0; dangerT = 0; nxt = null; over = false; px = W / 2;
     $('sc').textContent = '0'; $('bs').textContent = bestV(); setNext();
     $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false;
     resize(); running = true; lastT = performance.now(); requestAnimationFrame(frame);
