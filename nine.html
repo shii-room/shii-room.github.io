@@ -58,7 +58,7 @@
 
   <section class="page" id="sel" style="padding:0">
     <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
-    <p class="lead">9まいのパネルは、<b>おもてとうらで ちがうスイーツ</b>。<br>ひっくり返したり、入れ替えたりして、<b>お手本と同じならび</b>にしよう！<br>全部で5問。早くそろえるほど高得点だよ。</p>
+    <p class="lead">9まいのパネルは、<b>おもてとうらで ちがうスイーツ</b>。<br><b>同じパネルを2回タップ</b>でひっくり返し、<b>ちがう2まい</b>をタップで入れ替え。<br><b>お手本と同じならび</b>にしよう！<br>全部で5問。早くそろえるほど高得点だよ。</p>
     <div class="lv" id="lv">
       <button type="button" data-v="e" aria-pressed="true">やさしい<small>うらのスイーツが ちいさく見える</small></button>
       <button type="button" data-v="h" aria-pressed="false">むずかしい<small>うらは ひっくり返すまで ひみつ</small></button>
@@ -77,10 +77,7 @@
     <div class="target"><div class="mini" id="mini"></div><p class="target__t"><span>この ならびに しよう！</span><b id="t-ok">あと <span id="left">9</span>まい</b></p></div>
     <div class="sayrow"><img class="mini-chibi" id="pchibi" src="img/chibi-b.webp" alt="" width="38" height="68"><p class="say" id="say">パネルをタップしてね</p></div>
     <div class="grid" id="grid"></div>
-    <div class="modes" id="modes">
-      <button type="button" data-m="flip" aria-pressed="true">🔄 ひっくり返す</button>
-      <button type="button" data-m="swap" aria-pressed="false">↔️ 入れ替える</button>
-    </div>
+    <p class="lead" style="margin:0;font-size:13px">👆 おなじパネルを<b>2回タップ</b>＝ひっくり返す／ちがう<b>2まい</b>をタップ＝入れ替え</p>
     <button class="btn btn--sub" id="giveup" type="button">やめる</button>
   </section>
 
@@ -110,7 +107,7 @@
   var $ = function(id){ return document.getElementById(id); };
   var ROUNDS = 5, BEST = 'shii_nine_best', GAME_URL = 'https://shii-room.github.io/nine.html', KINDS = 6;
   var BONUS = { e: 100000, h: 150000 };      // このタイム以内なら +1枚（ミリ秒）
-  var lv = 'e', mode = 'flip', sel = -1, round = 0, running = false, locked = false, pool = [], panels = [], target = [], t0 = 0, total = 0, timer = 0, flips = 0, swaps = 0, cells = [];
+  var HINT = 'パネルをタップしてね', lv = 'e', sel = -1, round = 0, running = false, locked = false, pool = [], panels = [], target = [], t0 = 0, total = 0, timer = 0, flips = 0, swaps = 0, cells = [];
 
   // ---- おと ----
   var AC = null, soundOn = true; try { soundOn = localStorage.getItem('shii_sound') !== '0'; } catch (e) {}
@@ -173,7 +170,7 @@
 
   function startRound(){
     $('pchibi').src = 'img/chibi-b.webp'; deal(); sel = -1; flips = 0; swaps = 0; locked = false;
-    $('rd').textContent = (round + 1) + '/' + ROUNDS; $('say').textContent = mode === 'flip' ? 'パネルをタップして ひっくり返そう' : '入れ替えたい2まいを タップしてね';
+    $('rd').textContent = (round + 1) + '/' + ROUNDS; $('say').textContent = HINT;
     drawMini(); draw(); t0 = performance.now(); tick();
   }
   function tick(){
@@ -181,21 +178,15 @@
     timer = setInterval(function(){ var d = performance.now() - t0; $('now').textContent = sec(d); $('tot').textContent = sec(total + d); }, 100);
   }
 
-  function setMode(m){
-    mode = m; sel = -1; [].forEach.call($('modes').children, function(b){ b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'); });
-    if (running && !locked){ draw(); $('say').textContent = m === 'flip' ? 'パネルをタップして ひっくり返そう' : '入れ替えたい2まいを タップしてね'; }
-  }
-
   function tap(i){
     if (!running || locked) return;
-    if (mode === 'flip'){
+    if (sel < 0){ sel = i; tone(520, .06, 'triangle', .08); draw(); $('say').textContent = 'もういちど → ひっくり返す\nべつのパネル → 入れ替え'; return; }
+    if (sel === i){     // おなじパネルを2回タップ：ひっくり返す
       panels[i].s = 1 - panels[i].s; flips++; sel = -1; tone(660, .08, 'triangle', .1);
-      var left = draw(); cells[i].classList.add('is-flip'); check(left); return;
+      var left = draw(); cells[i].classList.add('is-flip'); $('say').textContent = HINT; check(left); return;
     }
-    if (sel < 0){ sel = i; tone(520, .06, 'triangle', .08); draw(); $('say').textContent = 'もう1まい えらんでね'; return; }
-    if (sel === i){ sel = -1; draw(); $('say').textContent = '入れ替えたい2まいを タップしてね'; return; }
-    var t = panels[sel]; panels[sel] = panels[i]; panels[i] = t; var a = sel; sel = -1; swaps++; tone(740, .1, 'triangle', .1);
-    var l2 = draw(); cells[a].classList.add('is-flip'); cells[i].classList.add('is-flip'); $('say').textContent = '入れ替えたいパネルを えらんでね'; check(l2);
+    var t = panels[sel]; panels[sel] = panels[i]; panels[i] = t; var a = sel; sel = -1; swaps++; tone(740, .1, 'triangle', .1);   // ちがう2まい：入れ替え
+    var l2 = draw(); cells[a].classList.add('is-flip'); cells[i].classList.add('is-flip'); $('say').textContent = HINT; check(l2);
   }
 
   function check(left){
@@ -225,14 +216,13 @@
   function start(){
     SHP.daily();
     pool = makePool(); var six = SHP.shuffle(pool.slice()).slice(0, KINDS); kindImg = six.map(function(s){ return s.img; });
-    total = 0; round = 0; running = false; setMode('flip'); running = true;
+    total = 0; round = 0; running = true;
     $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false; $('tot').textContent = '0.0';
     startRound();
   }
   function menu(){ running = false; clearInterval(timer); $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
 
   [].forEach.call($('lv').children, function(b){ b.addEventListener('click', function(){ lv = b.dataset.v; [].forEach.call($('lv').children, function(c){ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); }); });
-  [].forEach.call($('modes').children, function(b){ b.addEventListener('click', function(){ setMode(b.dataset.m); }); });
   $('grid').addEventListener('pointerdown', function(e){ var c = e.target.closest('.cell'); if (c){ e.preventDefault(); tap(+c.dataset.i); } });
   $('start').addEventListener('click', start);
   $('f-again').addEventListener('click', start);
