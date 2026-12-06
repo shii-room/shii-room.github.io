@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build" content="20261206145000">
+<meta name="build" content="20261206160000">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F6E4E9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -478,12 +478,12 @@
 
     <div id="calView" hidden>
       <div class="card">
-        <p class="hint" style="margin-top:0">ランキングのTOP10に入った日を記録します。HPの「実績」に 👑 と順位が一覧で出ます。同じ日をもう一度記録すると、上書きされます。</p>
+        <p class="hint" style="margin-top:0">ランキングのTOP10に入った日を記録します。HPの「実績」に 👑 と順位が一覧で出ます。順位がないもの（デビュー日・Bタッチなど）は順位を「なし」にして、イベント名に書いてね。同じ日をもう一度記録すると、上書きされます。</p>
         <label for="calDay" style="margin-top:16px">日付</label>
         <input id="calDay" type="date">
         <label style="margin-top:16px">順位</label>
         <div class="seg" id="calRank">
-          <button type="button" data-v="1" aria-pressed="true">1位</button><button type="button" data-v="2" aria-pressed="false">2位</button><button type="button" data-v="3" aria-pressed="false">3位</button><button type="button" data-v="4" aria-pressed="false">4位</button><button type="button" data-v="5" aria-pressed="false">5位</button><button type="button" data-v="6" aria-pressed="false">6位</button><button type="button" data-v="7" aria-pressed="false">7位</button><button type="button" data-v="8" aria-pressed="false">8位</button><button type="button" data-v="9" aria-pressed="false">9位</button><button type="button" data-v="10" aria-pressed="false">10位</button>
+          <button type="button" data-v="1" aria-pressed="true">1位</button><button type="button" data-v="2" aria-pressed="false">2位</button><button type="button" data-v="3" aria-pressed="false">3位</button><button type="button" data-v="4" aria-pressed="false">4位</button><button type="button" data-v="5" aria-pressed="false">5位</button><button type="button" data-v="6" aria-pressed="false">6位</button><button type="button" data-v="7" aria-pressed="false">7位</button><button type="button" data-v="8" aria-pressed="false">8位</button><button type="button" data-v="9" aria-pressed="false">9位</button><button type="button" data-v="10" aria-pressed="false">10位</button><button type="button" data-v="0" aria-pressed="false">なし</button>
         </div>
         <label for="calEvent" style="margin-top:16px">イベント名<small style="font-weight:500;color:var(--sub)">（なくてもOK）</small></label>
         <input id="calEvent" maxlength="40" autocomplete="off" placeholder="例）歌枠イベント">
@@ -799,11 +799,11 @@
     keys.forEach(function(k){
       var r=cal[k], p=k.split('-');
       var li=document.createElement('li'); li.className='song';
-      var d=document.createElement('div'); var b=document.createElement('b'); b.textContent='👑 '+r.r+'位　'+(+p[1])+'/'+(+p[2])+(r.e?'　'+r.e:''); d.appendChild(b);
+      var d=document.createElement('div'); var b=document.createElement('b'); b.textContent=(r.r?'👑 '+r.r+'位　':'📌 ')+(+p[1])+'/'+(+p[2])+(r.e?'　'+r.e:''); d.appendChild(b);
       var sm=document.createElement('small'); sm.textContent=p[0]+'年'+(r.m?'・'+r.m:''); d.appendChild(sm);
       var bx=document.createElement('div'); bx.style.cssText='display:flex;gap:6px;flex:none';
       var e=document.createElement('button'); e.className='del'; e.type='button'; e.textContent='直す';
-      e.onclick=function(){ calEdit=k; calRankSet(r.r); $('calDay').value=k; $('calEvent').value=r.e||''; $('calMemo').value=r.m||''; $('calSave').textContent='この内容で保存する'; $('calCancel').hidden=false; $('calRank').scrollIntoView({behavior:'smooth',block:'center'}); };
+      e.onclick=function(){ calEdit=k; calRankSet(r.r||0); $('calDay').value=k; $('calEvent').value=r.e||''; $('calMemo').value=r.m||''; $('calSave').textContent='この内容で保存する'; $('calCancel').hidden=false; $('calRank').scrollIntoView({behavior:'smooth',block:'center'}); };
       var del=document.createElement('button'); del.className='del'; del.type='button'; del.textContent='消す';
       del.onclick=function(){ if(!confirm((+p[1])+'/'+(+p[2])+' の記録を消す？')) return; del.disabled=true;
         ccall('delete',k).then(function(d){ cal=d||{}; renderCal(); if(calEdit===k) calReset(); say($('calMsg'),'消しました'); }).catch(function(err){ del.disabled=false; fail(err,$('calMsg')); }); };
@@ -815,9 +815,10 @@
   $('calSave').onclick=function(){
     var day=$('calDay').value;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){ say($('calMsg'),'日付を選んでね',true); return; }
+    if(!calRank&&!$('calEvent').value.trim()){ say($('calMsg'),'順位なしのときは、イベント名を入れてね（例：配信デビュー）',true); return; }
     var b=this; b.disabled=true; say($('calMsg'),'保存しています…');
     var moved=calEdit&&calEdit!==day ? ccall('delete',calEdit) : Promise.resolve();   // 日付を直したときは、元の日の記録を消して移す
-    moved.then(function(){ return ccall('save',day,calRank,$('calEvent').value.trim(),$('calMemo').value.trim()); })
+    moved.then(function(){ return ccall('save',day,calRank||null,$('calEvent').value.trim(),$('calMemo').value.trim()); })
       .then(function(d){ cal=d||{}; renderCal(); var was=calEdit; calReset(); say($('calMsg'),was?'保存しました！HPにも反映されます':'記録しました！HPにも反映されます'); })
       .catch(function(err){ fail(err,$('calMsg')); }).then(function(){ b.disabled=false; });
   };

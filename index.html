@@ -8,7 +8,7 @@
 <title>しぃの部屋｜しぃ公式サイト</title>
 <meta name="description" content="ほにゃららLIVERS所属・Mirrativ配信者しぃの公式サイト。">
 <meta name="theme-color" content="#F3DDE3">
-<meta name="build" content="20261206144500">
+<meta name="build" content="20261206160000">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="しぃの部屋">
 <meta property="og:title" content="しぃの部屋｜しぃ公式サイト">
@@ -3675,11 +3675,11 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   var list=document.getElementById('rlogList'); if(!list) return;
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function render(cal){
-    var keys=Object.keys(cal).filter(function(k){ return cal[k]&&cal[k].r; }).sort().reverse(), h='', y='';
+    var keys=Object.keys(cal).filter(function(k){ return cal[k]&&(cal[k].r||cal[k].e); }).sort().reverse(), h='', y='';
     keys.forEach(function(k){
       var e=cal[k], p=k.split('-');
       if(p[0]!==y){ y=p[0]; h+='<li class="yr">'+y+'</li>'; }
-      h+='<li><time>'+p[1]+'.'+p[2]+'</time><span class="rlog__body">'+esc(e.e||'ランキング')+(e.m?'<small>'+esc(e.m)+'</small>':'')+'</span><b class="rlog__rk '+(e.r<=3?'r'+e.r:'rx')+'">👑 '+esc(e.r)+'位</b></li>';
+      h+='<li><time>'+p[1]+'.'+p[2]+'</time><span class="rlog__body">'+esc(e.e||'ランキング')+(e.m?'<small>'+esc(e.m)+'</small>':'')+'</span>'+(e.r?'<b class="rlog__rk '+(e.r<=3?'r'+e.r:'rx')+'">👑 '+esc(e.r)+'位</b>':'')+'</li>';
     });
     list.innerHTML=h;
     document.getElementById('rlogEmpty').hidden=keys.length>0;
