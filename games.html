@@ -58,6 +58,11 @@
     <span class="g__b"><span class="g__t">スイーツ早押し</span><br><span class="g__d">お手本と同じスイーツを9つの中から見つけてタップ！</span><br><span class="g__s" id="b-ref">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span> <span class="g__s g__st" id="st-ref"></span></span>
   </a>
 
+  <a class="g" href="nine.html">
+    <span class="g__ic"><img src="img/cake-2.webp" alt=""></span>
+    <span class="g__b"><span class="g__t">スイーツナイン</span><br><span class="g__d">9まいのパネルをひっくり返して入れ替えて、お手本と同じならびに！</span><br><span class="g__s" id="b-nine">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span> <span class="g__s g__st" id="st-nine"></span></span>
+  </a>
+
   <a class="g rankc" href="rank.html">
     <span class="g__ic" aria-hidden="true">👑</span>
     <span class="g__b"><span class="g__t">ベスト記録ランキング</span><br><span class="g__d">4つのゲームの上位30人！ベストを更新すると自動でのるよ🏆</span></span>
@@ -95,7 +100,8 @@
     else if (n > 0){ e.className = 'g__s g__st is-ok'; e.textContent = '🎟 今日 ' + n + '/' + max + '（まだもらえる）'; }
     else { e.className = 'g__s g__st'; e.textContent = goText || '🎟 今日はまだもらえるよ'; }
   }
-  st('st-game', ts.game, 5); st('st-mem', ts.memory, 1); st('st-tow', ts.tower, 2); st('st-ref', ts.reflex, 2);
+  st('st-game', ts.game, 5); st('st-mem', ts.memory, 1); st('st-tow', ts.tower, 2); st('st-ref', ts.reflex, 2); st('st-nine', ts.nine, 2);
+  var nb = SHP.rd('shii_nine_best'); if (nb && (nb.e || nb.h)) $('b-nine').textContent = 'ベスト ' + (Math.min(nb.e || 1e12, nb.h || 1e12) / 1000).toFixed(1) + 'びょう';
   var rf = SHP.rd('shii_reflex2_best'); if (rf && rf.ms) $('b-ref').textContent = 'ベスト ' + (rf.ms / 1000).toFixed(2) + 'びょう';
 })();
 </script>

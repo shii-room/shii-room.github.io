@@ -418,6 +418,7 @@
       <li><span>神経衰弱をクリア <b>+1</b>（1日1回）<em class="ws" id="ws-m"></em></span><a href="memory.html">あそぶ</a></li>
       <li><span>スイーツタワーを高く積む <b>+1〜2</b><em class="ws" id="ws-t"></em></span><a href="tower.html">あそぶ</a></li>
       <li><span>スイーツ早押しでクリア <b>+1〜2</b><em class="ws" id="ws-r"></em></span><a href="reflex.html">あそぶ</a></li>
+      <li><span>スイーツナインでクリア <b>+1〜2</b><em class="ws" id="ws-n"></em></span><a href="nine.html">あそぶ</a></li>
     </ul>
     <p class="note" id="bn" style="margin:10px 2px 0;font-size:.82rem;line-height:1.6;opacity:.85"></p>
   </div>
@@ -456,7 +457,7 @@
     $('tk').textContent = n; var lx = SHP.luxTk(); $('spinlx').hidden = lx < 1; $('spinlx').disabled = busy; $('spinlx').textContent = '🎁 ★3確定ガチャ（確定チケット ' + lx + ' 枚）'; $('spin').disabled = busy || n < 1; $('spin10').disabled = busy || n < 10; $('spin10').textContent = n < 10 ? '🎰 10連ガチャ（🎟 あと ' + (10 - n) + ' 枚）' : '🎰 10連ガチャ（🎟 10枚）';
     $('pg-t').textContent = have + ' / ' + all.length; $('pg-b').style.width = (all.length ? have / all.length * 100 : 0) + '%';
     var ts = SHP.todayStatus();
-    [['ws-d', ts.daily, 1], ['ws-g', ts.game, 5], ['ws-m', ts.memory, 1], ['ws-t', ts.tower, 2], ['ws-r', ts.reflex, 2]].forEach(function(a){
+    [['ws-d', ts.daily, 1], ['ws-g', ts.game, 5], ['ws-m', ts.memory, 1], ['ws-t', ts.tower, 2], ['ws-r', ts.reflex, 2], ['ws-n', ts.nine, 2]].forEach(function(a){
       var e = $(a[0]); if (!e) return; var n = a[1], mx = a[2];
       e.className = 'ws' + (n >= mx ? ' is-done' : n > 0 ? ' is-ok' : ''); e.textContent = n >= mx ? '✅ 今日はゲット済み' : n > 0 ? '今日 ' + n + '/' + mx + '（まだもらえる）' : '今日はまだもらえるよ'; });
     var gv = SHP.gauge(); $('gg-b').style.width = (gv.g / SHP.GMAX * 100) + '%'; $('gg-g').textContent = gv.g; $('gg-m').textContent = SHP.GMAX; $('gg-c').textContent = gv.c; $('gg-ex').disabled = gv.c < 1;

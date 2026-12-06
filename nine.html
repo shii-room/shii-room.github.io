@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://shii-room.github.io/nine.html">
+<title>スイーツナイン｜しぃの部屋</title>
+<meta name="description" content="9まいのパネルをひっくり返して、入れ替えて、お手本と同じスイーツのならびに！クリアでガチャチケットがもらえるよ。">
+<meta name="theme-color" content="#F3DDE3">
+<meta property="og:title" content="しぃのスイーツナイン"><meta property="og:description" content="パネルをひっくり返して、入れ替えて、お手本と同じならびにしよう！"><meta property="og:type" content="website"><meta property="og:url" content="https://shii-room.github.io/nine.html"><meta property="og:image" content="https://shii-room.github.io/img/ogp.jpg">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="play.css">
+<style>
+  .stat { display: flex; gap: 8px; width: 100%; }
+  .stat div { flex: 1; text-align: center; padding: 4px 6px 6px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1.5px solid #fff; }
+  .stat small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--ink-sub); line-height: 1.5; }
+  .stat b { font-family: var(--en); font-weight: 500; font-size: 22px; line-height: 1.1; color: var(--rose-deep); }
+  .say { min-height: 30px; font-size: 16px; font-weight: 700; color: var(--rose-deep); text-align: center; white-space: pre-line; }
+  .target { width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 22px; background: rgba(255,255,255,.8); border: 2px solid #fff; box-shadow: 0 4px 0 #E6A6BE; }
+  .mini { flex: none; width: 108px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 5px; border-radius: 14px; background: linear-gradient(180deg, #fff, #FFF1C9); border: 2.5px solid #FFD46B; }
+  .mini span { aspect-ratio: 1; border-radius: 6px; background: #fff; display: flex; align-items: center; justify-content: center; }
+  .mini img { width: 100%; height: 100%; object-fit: contain; padding: 1px; }
+  .target__t { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.6; } .target__t b { display: block; font-size: 17px; color: var(--rose-deep); }
+  .grid { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .cell { position: relative; min-width: 0; min-height: 0; aspect-ratio: 1; border: 2.5px solid #fff; border-radius: 18px; padding: 8px; background: linear-gradient(180deg, #fff, #FDEBF1); box-shadow: 0 4px 0 #E6A6BE; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s; }
+  .cell img { width: 100%; height: 100%; min-width: 0; object-fit: contain; pointer-events: none; }
+  .cell .back { position: absolute; right: 4px; bottom: 4px; width: 30%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 2px solid #F2A9C0; padding: 2px; display: flex; align-items: center; justify-content: center; }
+  .cell .back img { padding: 0; }
+  .cell.is-sel { transform: translateY(-4px) scale(1.04); box-shadow: 0 0 0 3px #FFD46B, 0 6px 0 #E6A6BE; background: linear-gradient(180deg, #FFFBEA, #FFE9A8); }
+  .cell.is-flip { animation: flip .26s; }
+  @keyframes flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(.05); } 100% { transform: scaleX(1); } }
+  .cell.is-match::after { content: "✓"; position: absolute; left: 6px; top: 2px; font-size: 14px; font-weight: 700; color: #3E9E6B; }
+  .cell.is-ok { background: radial-gradient(circle, #FFFBEA, #FFE08A); box-shadow: 0 0 0 3px #FFD46B, 0 0 18px 4px rgba(255,200,70,.9); }
+  .modes { width: 100%; display: flex; gap: 8px; }
+  .modes button { flex: 1; height: 46px; border-radius: 999px; border: 2.5px solid #fff; background: rgba(255,255,255,.7); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 3px 0 #E6A6BE; cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: linear-gradient(180deg, #F7A6C0, #E07496); color: #fff; }
+  .lv { width: 100%; display: flex; gap: 8px; }
+  .lv button { flex: 1; min-height: 52px; border-radius: 18px; border: 2.5px solid #fff; background: rgba(255,255,255,.7); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; box-shadow: 0 3px 0 #E6A6BE; cursor: pointer; }
+  .lv button small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-sub); }
+  .lv button[aria-pressed="true"] { background: linear-gradient(180deg, #F7A6C0, #E07496); color: #fff; } .lv button[aria-pressed="true"] small { color: #fff; }
+  .chibi { height: 120px; width: auto; filter: drop-shadow(0 4px 6px rgba(201,85,123,.25)); animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .fin { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .fin .score { font-size: 48px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <span class="bar__r"><a class="bar__home" href="games.html">← しぃゲームズ</a><a class="bar__home" href="./">HP ↗</a></span>
+</div>
+
+<main class="page">
+  <div class="ttl"><p class="ttl__en">SWEETS NINE</p><h1 class="ttl__ja">スイーツナイン</h1></div>
+
+  <section class="page" id="sel" style="padding:0">
+    <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
+    <p class="lead">9まいのパネルは、<b>おもてとうらで ちがうスイーツ</b>。<br>ひっくり返したり、入れ替えたりして、<b>お手本と同じならび</b>にしよう！<br>全部で5問。早くそろえるほど高得点だよ。</p>
+    <div class="lv" id="lv">
+      <button type="button" data-v="e" aria-pressed="true">やさしい<small>うらのスイーツが ちいさく見える</small></button>
+      <button type="button" data-v="h" aria-pressed="false">むずかしい<small>うらは ひっくり返すまで ひみつ</small></button>
+    </div>
+    <button class="btn" id="start" type="button">スタート</button>
+    <p class="lead" id="best"></p>
+    <p class="lead">クリアで 🎟ガチャチケット <b>+1</b>（1日1回）<br>はやくクリアできたら <b>さらに +1</b>（1日1回）</p>
+  </section>
+
+  <section class="page" id="play" style="padding:0" hidden>
+    <div class="stat">
+      <div><small>もんだい</small><b id="rd">1/5</b></div>
+      <div><small>この問題</small><b id="now">0.0</b></div>
+      <div><small>ごうけい</small><b id="tot">0.0</b></div>
+    </div>
+    <div class="target"><div class="mini" id="mini"></div><p class="target__t"><span>この ならびに しよう！</span><b id="t-ok">あと <span id="left">9</span>まい</b></p></div>
+    <p class="say" id="say">パネルをタップしてね</p>
+    <div class="grid" id="grid"></div>
+    <div class="modes" id="modes">
+      <button type="button" data-m="flip" aria-pressed="true">🔄 ひっくり返す</button>
+      <button type="button" data-m="swap" aria-pressed="false">↔️ 入れ替える</button>
+    </div>
+    <button class="btn btn--sub" id="giveup" type="button">やめる</button>
+  </section>
+
+  <section class="card fin" id="fin" hidden>
+    <p class="ttl__en">FINISH!</p>
+    <img class="chibi" id="f-chibi" src="img/chibi-a.webp" alt="" width="68" height="120" style="height:96px">
+    <span class="rank" id="f-rank"></span>
+    <p class="score"><span id="f-ms">0</span><small>びょう（ごうけい）</small></p>
+    <span class="new" id="f-new" hidden>NEW RECORD!</span>
+    <p class="lead" id="f-detail"></p>
+    <p class="tk" id="f-tk" hidden></p>
+    <div class="row">
+      <button class="btn" id="f-again" type="button">もう一度あそぶ</button>
+      <a class="btn btn--sub" id="f-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
+    </div>
+    <div class="row">
+      <a class="btn btn--sub" href="gacha.html">ガチャへ 🎟</a>
+      <a class="btn btn--sub" href="games.html">しぃゲームズへ</a>
+    </div>
+  </section>
+</main>
+
+<script src="sweets-data.js"></script>
+<script src="play.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ROUNDS = 5, BEST = 'shii_nine_best', GAME_URL = 'https://shii-room.github.io/nine.html', KINDS = 6;
+  var BONUS = { e: 100000, h: 150000 };      // このタイム以内なら +1枚（ミリ秒）
+  var lv = 'e', mode = 'flip', sel = -1, round = 0, running = false, locked = false, pool = [], panels = [], target = [], t0 = 0, total = 0, timer = 0, flips = 0, swaps = 0, cells = [];
+
+  // ---- おと ----
+  var AC = null, soundOn = true; try { soundOn = localStorage.getItem('shii_sound') !== '0'; } catch (e) {}
+  function tone(f, d, type, vol){
+    if (!soundOn) return;
+    try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
+  }
+
+  function sec(ms, d){ return (ms / 1000).toFixed(d == null ? 1 : d); }
+  function bests(){ var b = SHP.rd(BEST); return b && typeof b === 'object' ? b : {}; }
+  function showBest(){ var b = bests(), h = ''; if (b.e) h += 'やさしい ベスト：<b>' + sec(b.e) + '</b>びょう'; if (b.h) h += (h ? '<br>' : '') + 'むずかしい ベスト：<b>' + sec(b.h) + '</b>びょう'; $('best').innerHTML = h; }
+
+  function makePool(){
+    var p = SHP.ownedList(); SHP.all().filter(function(s){ return s.t === 'n'; }).forEach(function(s){ if (!p.some(function(o){ return o.t === s.t && o.i === s.i; })) p.push(s); });
+    return p;
+  }
+
+  // ---- 1問ぶんをつくる：パネル9まい(おもて・うら)、18面に6しゅるいが3面ずつ ----
+  function deal(){
+    var faces = [], k, i, ok;
+    for (k = 0; k < KINDS; k++) faces.push(k, k, k);
+    do {
+      SHP.shuffle(faces); ok = true;
+      for (i = 0; i < 9; i++) if (faces[i * 2] === faces[i * 2 + 1]) { ok = false; break; }
+    } while (!ok);
+    panels = []; for (i = 0; i < 9; i++) panels.push({ f: [faces[i * 2], faces[i * 2 + 1]], s: Math.random() < .5 ? 1 : 0 });
+    // お手本：いまのならびから ランダムに入れ替え・ひっくり返しをしてつくる（かならず解ける）
+    var diff = 0, tp;
+    do {
+      tp = panels.map(function(p){ return { f: p.f, s: p.s }; });
+      var n = 10 + Math.floor(Math.random() * 6);
+      for (i = 0; i < n; i++){
+        if (Math.random() < .5){ var a = Math.floor(Math.random() * 9); tp[a].s = 1 - tp[a].s; }
+        else { var x = Math.floor(Math.random() * 9), y = Math.floor(Math.random() * 9), t = tp[x]; tp[x] = tp[y]; tp[y] = t; }
+      }
+      target = tp.map(function(p){ return p.f[p.s]; });
+      diff = 0; for (i = 0; i < 9; i++) if (target[i] !== panels[i].f[panels[i].s]) diff++;
+    } while (diff < 5);
+  }
+
+  function vis(i){ return panels[i].f[panels[i].s]; }
+  function img(k){ return kindImg[k]; }
+  var kindImg = [];
+
+  function draw(){
+    var left = 0, h = '';
+    for (var i = 0; i < 9; i++){
+      var p = panels[i], m = vis(i) === target[i]; if (!m) left++;
+      h += '<button class="cell' + (i === sel ? ' is-sel' : '') + (m ? ' is-match' : '') + '" type="button" data-i="' + i + '" aria-label="パネル"><img src="' + img(p.f[p.s]) + '" alt="">' +
+        (lv === 'e' ? '<span class="back"><img src="' + img(p.f[1 - p.s]) + '" alt=""></span>' : '') + '</button>';
+    }
+    $('grid').innerHTML = h; cells = [].slice.call($('grid').children); $('left').textContent = left;
+    return left;
+  }
+  function drawMini(){
+    var h = ''; target.forEach(function(k){ h += '<span><img src="' + img(k) + '" alt=""></span>'; }); $('mini').innerHTML = h;
+  }
+
+  function startRound(){
+    deal(); sel = -1; flips = 0; swaps = 0; locked = false;
+    $('rd').textContent = (round + 1) + '/' + ROUNDS; $('say').textContent = mode === 'flip' ? 'パネルをタップして ひっくり返そう' : '入れ替えたい2まいを タップしてね';
+    drawMini(); draw(); t0 = performance.now(); tick();
+  }
+  function tick(){
+    clearInterval(timer);
+    timer = setInterval(function(){ var d = performance.now() - t0; $('now').textContent = sec(d); $('tot').textContent = sec(total + d); }, 100);
+  }
+
+  function setMode(m){
+    mode = m; sel = -1; [].forEach.call($('modes').children, function(b){ b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'); });
+    if (running && !locked){ draw(); $('say').textContent = m === 'flip' ? 'パネルをタップして ひっくり返そう' : '入れ替えたい2まいを タップしてね'; }
+  }
+
+  function tap(i){
+    if (!running || locked) return;
+    if (mode === 'flip'){
+      panels[i].s = 1 - panels[i].s; flips++; sel = -1; tone(660, .08, 'triangle', .1);
+      var left = draw(); cells[i].classList.add('is-flip'); check(left); return;
+    }
+    if (sel < 0){ sel = i; tone(520, .06, 'triangle', .08); draw(); $('say').textContent = 'もう1まい えらんでね'; return; }
+    if (sel === i){ sel = -1; draw(); $('say').textContent = '入れ替えたい2まいを タップしてね'; return; }
+    var t = panels[sel]; panels[sel] = panels[i]; panels[i] = t; var a = sel; sel = -1; swaps++; tone(740, .1, 'triangle', .1);
+    var l2 = draw(); cells[a].classList.add('is-flip'); cells[i].classList.add('is-flip'); $('say').textContent = '入れ替えたいパネルを えらんでね'; check(l2);
+  }
+
+  function check(left){
+    if (left) return;
+    locked = true; clearInterval(timer);
+    var ms = Math.round(performance.now() - t0); total += ms; round++;
+    $('now').textContent = sec(ms); $('tot').textContent = sec(total);
+    cells.forEach(function(c){ c.classList.add('is-ok'); }); tone(1320, .18, 'sine', .14); setTimeout(function(){ tone(1760, .2, 'sine', .12); }, 120);
+    $('say').textContent = ms <= 12000 ? 'はやい！！✨' : ms <= 25000 ? 'そろった！' : 'ナイス！';
+    if (round >= ROUNDS) setTimeout(finish, 900); else setTimeout(startRound, 1000);
+  }
+
+  function rankOf(ms){ var s = ms / 1000, k = lv === 'e' ? 1 : 1.5; return s <= 60 * k ? 'パネルの名人👑' : s <= 100 * k ? 'めいじん' : s <= 150 * k ? 'なれてきたね' : 'ゆっくりさん'; }
+  function finish(){
+    running = false; clearInterval(timer);
+    var b = bests(), prev = b[lv] || 0, isNew = !prev || total < prev; if (isNew){ b[lv] = total; SHP.wr(BEST, b); }
+    var r = rankOf(total), tk = SHP.reward('nine', 1) + (total <= BONUS[lv] ? SHP.reward('nine2', 1) : 0), lb = lv === 'e' ? 'やさしい' : 'むずかしい';
+    $('f-rank').textContent = r; $('f-chibi').src = total <= BONUS[lv] ? 'img/chibi-a.webp' : 'img/chibi-b.webp'; $('f-ms').textContent = sec(total); $('f-new').hidden = !isNew;
+    $('f-detail').innerHTML = lb + 'モード<br>ベスト：' + sec(Math.min(prev || total, total)) + 'びょう';
+    $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！';
+    var msg = 'しぃのスイーツナイン（' + lb + '）を ' + sec(total) + 'びょうでクリア！（' + r.replace('👑', '') + '）\n#しぃの部屋';
+    $('f-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
+    $('play').hidden = true; $('fin').hidden = false; $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function start(){
+    SHP.daily();
+    pool = makePool(); var six = SHP.shuffle(pool.slice()).slice(0, KINDS); kindImg = six.map(function(s){ return s.img; });
+    total = 0; round = 0; running = false; setMode('flip'); running = true;
+    $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false; $('tot').textContent = '0.0';
+    startRound();
+  }
+  function menu(){ running = false; clearInterval(timer); $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
+
+  [].forEach.call($('lv').children, function(b){ b.addEventListener('click', function(){ lv = b.dataset.v; [].forEach.call($('lv').children, function(c){ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); }); });
+  [].forEach.call($('modes').children, function(b){ b.addEventListener('click', function(){ setMode(b.dataset.m); }); });
+  $('grid').addEventListener('pointerdown', function(e){ var c = e.target.closest('.cell'); if (c){ e.preventDefault(); tap(+c.dataset.i); } });
+  $('start').addEventListener('click', start);
+  $('f-again').addEventListener('click', start);
+  $('giveup').addEventListener('click', menu);
+  showBest();
+  SHP.preload(SHP.ownedList().concat(SHP.all().filter(function(s){ return s.t === 'n'; })), function(){});
+})();
+</script>
+</body></html>
