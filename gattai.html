@@ -89,7 +89,7 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var BEST = 'shii_gattai_best', GAME_URL = 'https://shii-room.github.io/gattai.html';
-  var W = 320, H = 440, LINE = 84, GRAV = 1500, REST = .05, DT = 1 / 120;
+  var W = 320, H = 440, LINE = 84, GRAV = 1500, REST = .05, MU = .5, DT = 1 / 120;
   // 進化の順番（ちいさい → おおきい）。図鑑のスイーツの絵をそのまま使う
   var IMGS = ['cake-9', 'cake-8', 'cake-3', 'cake-4', 'cake-1', 'lux-4', 'lux-11', 'lux-3', 'lux-2', 'lux-1'];
   var R = [14, 19, 24, 30, 36, 43, 50, 58, 67, 77];             // レベルごとの半径
@@ -149,7 +149,7 @@
   function pickLv(){ var r = Math.random() * 100; return r < 35 ? 0 : r < 65 ? 1 : r < 85 ? 2 : r < 95 ? 3 : 4; }
   function setNext(){ cur = nxt || pickLv(); nxt = pickLv(); $('nx').src = 'img/' + IMGS[nxt] + '.webp'; }
 
-  function mk(x, y, lv){ return { id: ++idc, x: x, y: y, vx: 0, vy: 0, lv: lv, r: R[lv], age: 0, merging: false, dead: false }; }
+  function mk(x, y, lv){ return { id: ++idc, x: x, y: y, vx: 0, vy: 0, lv: lv, r: R[lv], a: 0, w: 0, age: 0, merging: false, dead: false }; }
 
   // ---- ぶつかり・かさなり ----
   var pend = [];
@@ -165,8 +165,16 @@
         ma = a.r * a.r; mb = b.r * b.r; t = ma + mb;
         a.x -= nx * ov * (mb / t); a.y -= ny * ov * (mb / t); b.x += nx * ov * (ma / t); b.y += ny * ov * (ma / t);
         rvx = b.vx - a.vx; rvy = b.vy - a.vy; vn = rvx * nx + rvy * ny;
-        if (vn < 0){ imp = -(1 + REST) * vn / (1 / ma + 1 / mb); a.vx -= imp * nx / ma; a.vy -= imp * ny / ma; b.vx += imp * nx / mb; b.vy += imp * ny / mb;
-          var tx = -ny, ty = nx, vt = rvx * tx + rvy * ty; a.vx += tx * vt * .02; a.vy += ty * vt * .02; b.vx -= tx * vt * .02; b.vy -= ty * vt * .02; }
+        imp = 0;
+        if (vn < 0){ imp = -(1 + REST) * vn / (1 / ma + 1 / mb); a.vx -= imp * nx / ma; a.vy -= imp * ny / ma; b.vx += imp * nx / mb; b.vy += imp * ny / mb; }
+        // まさつ：ふれたところがすべらないように、回転とよこのはやさを うつしかえる（ころがる）
+        var tx = -ny, ty = nx, Ia = .5 * ma * a.r * a.r, Ib = .5 * mb * b.r * b.r,
+            vt = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty - b.w * b.r - a.w * a.r,
+            den = 1 / ma + 1 / mb + a.r * a.r / Ia + b.r * b.r / Ib,
+            jt = -vt / den, jmax = MU * (imp + ov * 40 / (1 / ma + 1 / mb) * .02);
+        if (jt > jmax) jt = jmax; else if (jt < -jmax) jt = -jmax;
+        a.vx -= jt * tx / ma; a.vy -= jt * ty / ma; b.vx += jt * tx / mb; b.vy += jt * ty / mb;
+        a.w -= a.r * jt / Ia; b.w -= b.r * jt / Ib;
       }
     }
   }
@@ -174,11 +182,12 @@
     cs.forEach(function(c){
       if (c.x < c.r){ c.x = c.r; if (c.vx < 0) c.vx *= -.2; }
       if (c.x > W - c.r){ c.x = W - c.r; if (c.vx > 0) c.vx *= -.2; }
-      if (c.y > H - c.r){ c.y = H - c.r; if (c.vy > 0) c.vy *= -.1; c.vx *= .985; }
+      if (c.y > H - c.r){ c.y = H - c.r; if (c.vy > 0) c.vy *= -.1; c.w += (c.vx / c.r - c.w) * .2; c.vx *= .985; }
+      if (c.x <= c.r + .01 || c.x >= W - c.r - .01) c.w *= .96;
     });
   }
   function step(){
-    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .9995; c.x += c.vx * DT; c.y += c.vy * DT; c.age += DT; });
+    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .9995; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT; c.w *= .9993; c.age += DT; });
     walls(); pend.length = 0;
     solve(true); walls(); solve(false); walls(); solve(false); walls();
     pend.forEach(function(p){ merge(p[0], p[1]); });
@@ -195,7 +204,7 @@
       gain = Math.round(PTS[MAXLV - 1] * 2 * mult); se('big', 1, .8, function(){ tone(1568, .35, 'triangle', .16); setTimeout(function(){ tone(2093, .4, 'sine', .14); }, 120); }); shake = 10;
       pops.push({ x: x, y: y, t: 0, txt: '+' + gain + ' 🎉' });
     } else {
-      gain = Math.round(PTS[lv] * mult); var n = mk(x, y, lv); n.vx = (a.vx + b.vx) / 2; n.vy = (a.vy + b.vy) / 2 - 60; n.age = 1; cs.push(n);
+      gain = Math.round(PTS[lv] * mult); var n = mk(x, y, lv); n.vx = (a.vx + b.vx) / 2; n.vy = (a.vy + b.vy) / 2 - 60; n.age = 1; n.w = (a.w + b.w) / 4; cs.push(n);
       se('merge0', .8 + Math.min(lv, 9) * .06, .9, function(){ tone(330 + lv * 70, .16, 'triangle', .13); }); if (lv >= 8) se('big', 1.3, .35); if (lv >= 6) shake = Math.max(shake, 4 + lv);
       pops.push({ x: x, y: y, t: 0, txt: '+' + gain });
     }
@@ -221,16 +230,18 @@
       cx.save(); cx.strokeStyle = 'rgba(224,116,150,.35)'; cx.setLineDash([4, 6]); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, 40 + rr); cx.lineTo(x, H); cx.stroke(); cx.restore();
       sprite(cur, x, 34 + rr * .2, rr);
     }
-    cs.forEach(function(c){ sprite(c.lv, c.x, c.y, c.r); });
+    cs.forEach(function(c){ sprite(c.lv, c.x, c.y, c.r, c.a); });
     // てんの ふわっと表示
     cx.textAlign = 'center'; cx.font = '700 17px "Zen Maru Gothic", sans-serif';
     pops.forEach(function(p){ var a = 1 - p.t / .9; cx.globalAlpha = Math.max(0, a); cx.lineWidth = 4; cx.strokeStyle = '#fff'; cx.strokeText(p.txt, p.x, p.y - p.t * 40); cx.fillStyle = '#D9487A'; cx.fillText(p.txt, p.x, p.y - p.t * 40); });
     cx.globalAlpha = 1;
   }
-  function sprite(lv, x, y, r){
+  var ER = [78.8, 78.8, 76.4, 77.8, 74.0, 116.8, 163.8, 147.8, 132.0, 120.2];   // 絵のふち(98%)までのきょり：当たり判定の円に合わせてつかう
+  function sprite(lv, x, y, r, ang){
     cx.fillStyle = 'rgba(255,255,255,.45)'; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill();
-    var im = imgs[lv], s = r * 2.0;
-    if (im.complete && im.naturalWidth){ var k = Math.min(s * 1.0 / Math.sqrt(im.naturalWidth * im.naturalHeight), s * 1.3 / im.naturalWidth, s * 1.3 / im.naturalHeight); cx.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); }
+    var im = imgs[lv];
+    if (im.complete && im.naturalWidth){ var k = 1.05 * r / ER[lv], w = im.naturalWidth * k, h = im.naturalHeight * k;
+      cx.save(); cx.translate(x, y); if (ang) cx.rotate(ang); cx.drawImage(im, -w / 2, -h / 2, w, h); cx.restore(); }
   }
 
   // ---- ゲームのながれ ----
