@@ -1,5 +1,35 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="ja"><head>
+<script>
+/* 真っ白になったときの保険：読み込み・実行に失敗して何も見えない場合だけ、再読み込みの案内を出す */
+(function(){
+  var shown = false;
+  function blank(){ try { return !document.body || document.body.innerText.replace(/\s+/g, '').length < 40; } catch (e) { return false; } }
+  function show(){
+    if (shown || !blank()) return; shown = true;
+    try {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#f9e6ec;color:#6b3a4d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font:700 15px/1.8 sans-serif';
+      d.innerHTML = '<div>うまく読み込めませんでした🙇<br>もういちど読み込んでみてね</div><button type="button" style="margin:16px 0 10px;padding:12px 28px;border:0;border-radius:999px;background:#e0679a;color:#fff;font:700 16px sans-serif">再読み込み</button><div style="font-size:12px;font-weight:400">それでもだめなときは、SafariやChromeで開き直してね</div>';
+      d.getElementsByTagName('button')[0].onclick = function(){
+        var go = function(){ location.reload(); };
+        try {
+          var ps = [];
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) ps.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
+          if (window.caches && caches.keys) ps.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }));
+          Promise.all(ps).then(go, go); setTimeout(go, 1500);
+        } catch (e) { go(); }
+      };
+      document.body.appendChild(d);
+    } catch (e) {}
+  }
+  window.addEventListener('error', function(){ setTimeout(show, 400); });
+  window.addEventListener('unhandledrejection', function(){ setTimeout(show, 400); });
+  window.addEventListener('load', function(){ setTimeout(show, 3500); });
+  setTimeout(show, 6000);
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://shii-room.github.io/gattai.html">
 <title>スイーツ合体｜しぃの部屋</title>
 <meta name="description" content="同じスイーツをくっつけて進化させよう！いちばん上の2段ホールケーキを目指すパズル。クリアでガチャチケットがもらえるよ。">
