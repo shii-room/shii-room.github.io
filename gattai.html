@@ -111,7 +111,7 @@
   function loadSe(){
     if (loading || !soundOn) return; loading = true;
     try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    ['drop', 'merge', 'big', 'over'].forEach(function(n){
+    ['drop', 'merge', 'big', 'over', 'ticket'].forEach(function(n){
       fetch('se/' + n + '.mp3').then(function(r){ return r.arrayBuffer(); }).then(function(ab){
         return new Promise(function(ok, ng){ AC.decodeAudioData(ab, ok, ng); });
       }).then(function(b){ BUF[n] = b; }).catch(function(){});
@@ -246,7 +246,7 @@
     var r = rankOf(score), tk = score >= TK1 ? SHP.reward('gattai', 1) : 0; if (score >= TK2) tk += SHP.reward('gattai2', 1);
     $('f-rank').textContent = r; $('f-chibi').src = score >= TK1 ? 'img/chibi-a.webp' : 'img/chibi-b.webp'; $('f-sc').textContent = score; $('f-new').hidden = !isNew;
     $('f-detail').innerHTML = 'ベスト：' + Math.max(prev, score) + 'てん';
-    $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！';
+    if (tk) setTimeout(function(){ se('ticket', 1, .7); }, 700); $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！';
     var msg = 'しぃのスイーツ合体で ' + score + 'てん だったよ！（' + r.replace('👑', '') + '）\n#しぃの部屋';
     $('f-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
     $('play').hidden = true; $('fin').hidden = false; $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' });
