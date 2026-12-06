@@ -115,7 +115,7 @@
     else { e.className = 'g__s g__st'; e.textContent = goText || '🎟 今日はまだ'; }
   }
   st('st-game', ts.game, 5); st('st-mem', ts.memory, 1); st('st-tow', ts.tower, 2); st('st-ref', ts.reflex, 2); st('st-nine', ts.nine, 2); st('st-gat', ts.gattai, 2);
-  var nb = SHP.rd('shii_nine_best'); if (nb && ((nb.e && nb.e.m) || (nb.h && nb.h.m))) $('b-nine').textContent = 'ベスト ' + Math.min(nb.e && nb.e.m || 1e9, nb.h && nb.h.m || 1e9) + '手';
+  var nb = SHP.rd('shii_nine_best'); if (nb && ((nb.e && nb.e.m) || (nb.h && nb.h.m))) $('b-nine').textContent = 'ベスト ' + Math.min(nb.e && nb.e.s || 1e9, nb.h && nb.h.s || 1e9) + '秒';
   var gb = Math.floor(+SHP.rd('shii_gattai_best')) || 0; if (gb) $('b-gat').textContent = 'ベスト ' + gb + 'てん';
   var rf = SHP.rd('shii_reflex2_best'); if (rf && rf.ms) $('b-ref').textContent = 'ベスト ' + (rf.ms / 1000).toFixed(2) + 'びょう';
 })();

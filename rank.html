@@ -77,13 +77,14 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var G = 'catch', K = 'easy', seq = 0;
-  var HEAD = { catch: 'スイーツキャッチ（てんが高い順）', tower: 'スイーツタワー（だんが高い順）', memory: 'スイーツ神経衰弱（手が少ない順・同じなら速い順）', reflex: 'スイーツ早押し（へいきんが速い順）', nine: 'スイーツナイン（手が少ない順・同じなら速い順）', gattai: 'スイーツ合体（てんが高い順）' };
-  function key(){ return G === 'memory' ? 'memory_' + K : G === 'nine' ? 'nine_' + K : G; }
+  var HEAD = { catch: 'スイーツキャッチ（てんが高い順）', tower: 'スイーツタワー（だんが高い順）', memory: 'スイーツ神経衰弱（手が少ない順・同じなら速い順）', reflex: 'スイーツ早押し（へいきんが速い順）', nine: 'スイーツナイン（タイムが速い順）', gattai: 'スイーツ合体（てんが高い順）' };
+  function key(){ return G === 'memory' ? 'memory_' + K : G === 'nine' ? 'ninet_' + K : G; }
   function fmt(t){ t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
   function val(v, v2){
     if (G === 'catch' || G === 'gattai') return [v + 'てん', ''];
     if (G === 'tower') return [v + 'だん', ''];
-    if (G === 'memory' || G === 'nine') return [v + '手', v2 ? fmt(v2) : ''];
+    if (G === 'nine') return [(v / 10).toFixed(1) + 'びょう', ''];
+    if (G === 'memory') return [v + '手', v2 ? fmt(v2) : ''];
     return [(v / 1000).toFixed(2) + 'びょう', ''];
   }
   function row(r){
