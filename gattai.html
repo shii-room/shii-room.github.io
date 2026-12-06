@@ -128,7 +128,7 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var BEST = 'shii_gattai_best', GAME_URL = 'https://shii-room.github.io/gattai.html';
-  var W = 320, H = 440, LINE = 84, GRAV = 1500, REST = .05, MU = .85, DT = 1 / 120;
+  var W = 320, H = 440, LINE = 84, GRAV = 1500, REST = .05, MU = 1.2, DT = 1 / 120;
   // 進化の順番（ちいさい → おおきい）。図鑑のスイーツの絵をそのまま使う
   var IMGS = ['cake-9', 'cake-8', 'cake-3', 'cake-4', 'cake-1', 'lux-4', 'lux-11', 'lux-3', 'lux-2', 'lux-1'];
   var R = [14, 19, 24, 30, 36, 43, 50, 58, 67, 77];             // レベルごとの半径
@@ -254,7 +254,7 @@
     }
     // まさつ
     var tx = -ny, ty = nx, vt = (vbx - vax) * tx + (vby - vay) * ty, cta = rax * ty - ray * tx, ctb = rbx * ty - rby * tx,
-        jt = -vt / (ima + imb + cta * cta / a.I + ctb * ctb / b.I), jmax = MU * (j + 1.5 * GRAV * DT / sum);
+        jt = -vt / (ima + imb + cta * cta / a.I + ctb * ctb / b.I), jmax = MU * (j + 3 * GRAV * DT / sum);
     if (jt > jmax) jt = jmax; else if (jt < -jmax) jt = -jmax;
     a.vx -= jt * tx * ima; a.vy -= jt * ty * ima; b.vx += jt * tx * imb; b.vy += jt * ty * imb; a.w -= cta * jt / a.I; b.w += ctb * jt / b.I;
   }
@@ -292,18 +292,19 @@
   function walls(){
     cs.forEach(function(c){
       for (var q = 0; q < c.wc.length; q++){ var o = c.wc[q], d;
-        if ((d = (o[1] + o[2]) - H) > 0){ wall(c, 0, -1, o[0], H, d, .9); upd(c); }
-        if ((d = o[2] - o[0]) > 0){ wall(c, 1, 0, 0, o[1], d, .35); upd(c); }
-        if ((d = (o[0] + o[2]) - W) > 0){ wall(c, -1, 0, W, o[1], d, .35); upd(c); }
+        if ((d = (o[1] + o[2]) - H) > 0){ wall(c, 0, -1, o[0], H, d, 1.3); upd(c); }
+        if ((d = o[2] - o[0]) > 0){ wall(c, 1, 0, 0, o[1], d, .5); upd(c); }
+        if ((d = (o[0] + o[2]) - W) > 0){ wall(c, -1, 0, W, o[1], d, .5); upd(c); }
       }
     });
   }
   function step(){
-    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .9995; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT; c.w *= .996; if (c.vx * c.vx + c.vy * c.vy < 100 && Math.abs(c.w) < .6){ c.vx *= .96; c.w *= .92; }
+    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .999; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT; c.w *= .993; if (c.vx * c.vx + c.vy * c.vy < 100 && Math.abs(c.w) < .6){ c.vx *= .96; c.w *= .92; }
       // 何かに触れていて、ゆっくりなときは、回転のころがりにくさ（転がり抵抗）を強くして、勝手にくるくる回るのを防ぐ
-      if (c.tc && c.vx * c.vx + c.vy * c.vy < 2500 && Math.abs(c.w) < 2.5){ c.w *= .9; c.vx *= .985; } c.tc = false; c.age += DT; upd(c); });
+      if (c.tc && c.vx * c.vx + c.vy * c.vy < 6400 && Math.abs(c.w) < 4){ c.w *= .82; c.vx *= .96; if (c.vx * c.vx + c.vy * c.vy < 400 && Math.abs(c.w) < .35){ c.w = 0; c.vx = 0; } } c.tc = false; c.age += DT; upd(c); });
     walls(); pend.length = 0;
     solve(true); walls(); solve(false); walls(); solve(false); walls(); solve(false); walls();
+    cs.forEach(function(c){ if (c.tc && Math.abs(c.w) < .6 && c.vx * c.vx + c.vy * c.vy < 900){ c.w *= .5; } });   // ほぼ止まっているものは、ぶつかり直後の小さな回転も消す
     pend.forEach(function(pp){ merge(pp[0], pp[1]); });
     if (pend.length) cs = cs.filter(function(c){ return !c.dead; });
   }
