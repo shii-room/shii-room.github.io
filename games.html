@@ -71,11 +71,15 @@
     <span class="g__ic"><img src="img/cake-2.webp" alt=""></span>
     <span class="g__b"><span class="g__t">スイーツナイン</span><br><span class="g__d">9まいのパネルをひっくり返して入れ替えて、お手本と同じならびに！</span><br><span class="g__s" id="b-nine">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span> <span class="g__s g__st" id="st-nine"></span></span>
   </a>
+  <a class="g" href="gattai.html">
+    <span class="g__ic"><img src="img/cake-8.webp" alt=""></span>
+    <span class="g__b"><span class="g__t">スイーツ合体</span><br><span class="g__d">同じスイーツをくっつけて、2段ホールケーキまで進化させよう！</span><br><span class="g__s" id="b-gat">ベスト —</span> <span class="g__s is-tk">🎟 +1〜2（1日1回ずつ）</span> <span class="g__s g__st" id="st-gat"></span></span>
+  </a>
   </div>
 
   <a class="g rankc" href="rank.html">
     <span class="g__ic" aria-hidden="true">👑</span>
-    <span class="g__b"><span class="g__t">ベスト記録ランキング</span><br><span class="g__d">5つのゲームの上位30人！ベストを更新すると自動でのるよ🏆</span></span>
+    <span class="g__b"><span class="g__t">ベスト記録ランキング</span><br><span class="g__d">6つのゲームの上位30人！ベストを更新すると自動でのるよ🏆</span></span>
   </a>
 
   <a class="g gacha" href="gacha.html">
@@ -110,8 +114,9 @@
     else if (n > 0){ e.className = 'g__s g__st is-ok'; e.textContent = '🎟 今日 ' + n + '/' + max; }
     else { e.className = 'g__s g__st'; e.textContent = goText || '🎟 今日はまだ'; }
   }
-  st('st-game', ts.game, 5); st('st-mem', ts.memory, 1); st('st-tow', ts.tower, 2); st('st-ref', ts.reflex, 2); st('st-nine', ts.nine, 2);
+  st('st-game', ts.game, 5); st('st-mem', ts.memory, 1); st('st-tow', ts.tower, 2); st('st-ref', ts.reflex, 2); st('st-nine', ts.nine, 2); st('st-gat', ts.gattai, 2);
   var nb = SHP.rd('shii_nine_best'); if (nb && ((nb.e && nb.e.m) || (nb.h && nb.h.m))) $('b-nine').textContent = 'ベスト ' + Math.min(nb.e && nb.e.m || 1e9, nb.h && nb.h.m || 1e9) + '手';
+  var gb = Math.floor(+SHP.rd('shii_gattai_best')) || 0; if (gb) $('b-gat').textContent = 'ベスト ' + gb + 'てん';
   var rf = SHP.rd('shii_reflex2_best'); if (rf && rf.ms) $('b-ref').textContent = 'ベスト ' + (rf.ms / 1000).toFixed(2) + 'びょう';
 })();
 </script>

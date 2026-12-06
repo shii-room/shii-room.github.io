@@ -38,10 +38,10 @@
     try { if (window.sessionStorage.getItem('shii_rank_sync') === '1') return; window.sessionStorage.setItem('shii_rank_sync', '1'); } catch (e) {}
     function num(k){ return Math.max(0, Math.floor(+g(k) || 0)); }
     function js(k){ try { return JSON.parse(g(k)) || null; } catch (e) { return null; } }
-    var q = [], c = num('shii_game_best'), t = num('shii_tower_best'), m = js('shii_memory_best') || {}, r = js('shii_reflex2_best'), nn = js('shii_nine_best') || {};
+    var q = [], c = num('shii_game_best'), t = num('shii_tower_best'), m = js('shii_memory_best') || {}, r = js('shii_reflex2_best'), nn = js('shii_nine_best') || {}, gt = num('shii_gattai_best');
     if (c) q.push(['catch', c, 0]); if (t) q.push(['tower', t, 0]);
     ['easy', 'mid', 'hard'].forEach(function(k){ if (m[k] && m[k].m) q.push(['memory_' + k, m[k].m, m[k].s || 0]); });
-    if (r && r.ms) q.push(['reflex', r.ms, 0]);
+    if (r && r.ms) q.push(['reflex', r.ms, 0]); if (gt) q.push(['gattai', gt, 0]);
     [['e', 'easy'], ['h', 'hard']].forEach(function(k){ if (nn[k[0]] && nn[k[0]].m) q.push(['nine_' + k[1], nn[k[0]].m, nn[k[0]].s || 0]); });
     q.reduce(function(p, a){ return p.then(function(){ return submit(a[0], a[1], a[2]); }); }, Promise.resolve());
   }

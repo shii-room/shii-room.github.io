@@ -79,7 +79,7 @@
   function useCoupon(){ var v = gg(); if (v.c < 1) return false; v.c--; v.u++; wr('shii_gauge', v); return true; }
   function todayStatus(){      // きょうのチケット獲得状況（ゲームごと）
     var g = gs(), t = today(), r = g.r || {};
-    return { game: g.gd === t ? Math.min(5, g.gn || 0) : 0, memory: r.memory === t ? 1 : 0, tower: (r.tower === t ? 1 : 0) + (r.tower2 === t ? 1 : 0), reflex: (r.reflex === t ? 1 : 0) + (r.reflex2 === t ? 1 : 0), nine: (r.nine === t ? 1 : 0) + (r.nine2 === t ? 1 : 0), daily: g.free === t ? 1 : 0 };
+    return { game: g.gd === t ? Math.min(5, g.gn || 0) : 0, memory: r.memory === t ? 1 : 0, tower: (r.tower === t ? 1 : 0) + (r.tower2 === t ? 1 : 0), reflex: (r.reflex === t ? 1 : 0) + (r.reflex2 === t ? 1 : 0), nine: (r.nine === t ? 1 : 0) + (r.nine2 === t ? 1 : 0), gattai: (r.gattai === t ? 1 : 0) + (r.gattai2 === t ? 1 : 0), daily: g.free === t ? 1 : 0 };
   }
   function use(){ var g = gs(); if (g.t < 1) return false; g.t -= 1; wr('shii_gacha', g); return true; }
   // ★3確定チケット（スタンプのごほうび）。shii_gacha.lx に枚数だけ足す（既存の形は変えない）
