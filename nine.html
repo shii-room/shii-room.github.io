@@ -129,7 +129,7 @@
   // 動画や音楽など、ほかのアプリの音を止めない（iPhoneのSafariで有効）
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
   var bgm = null;
-  function bgmVol(){ if (bgm) bgm.volume = Math.min(1, .12 * BM); }
+  function bgmVol(){ if (bgm) bgm.volume = [0, .015, .04, .09][bi]; }
   function bgmPlay(){ if (BM <= 0) return; try { if (!bgm){ bgm = new Audio('se/bgm-nine.mp3'); bgm.loop = true; } bgmVol(); var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} }
   function bgmStop(){ try { if (bgm){ bgm.pause(); bgm.currentTime = 0; } } catch (e) {} }
   function volLabels(){ [].forEach.call(document.querySelectorAll('.volbtn'), function(b){ b.textContent = b.dataset.k === 'bgm' ? IC[bi] + ' BGM：' + NM[bi] : IC[vi] + ' こうかおん：' + NM[vi]; }); }
