@@ -49,6 +49,8 @@
     .cell::after, .mini span::after { content: ""; display: block; width: 0; padding-bottom: 100%; }
     .cell .back { height: 30%; }
   }
+  .volrow { display: flex; gap: 8px; justify-content: center; width: 100%; }
+  .volrow .btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -68,7 +70,9 @@
       <button type="button" data-v="h" aria-pressed="false">むずかしい<small>うらは ひっくり返すまで ひみつ</small></button>
     </div>
     <button class="btn" id="start" type="button">スタート</button>
+    <div class="volrow"><button class="btn btn--sub volbtn" data-k="se" type="button"></button><button class="btn btn--sub volbtn" data-k="bgm" type="button"></button></div>
     <p class="lead" id="best"></p>
+    <p class="lead" style="font-size:11px;opacity:.8">BGM：<a href="https://musmus.main.jp/" target="_blank" rel="noopener">MusMus</a>「キミにあげる！」 / watson</p>
     <p class="lead">ランキングにものるよ👑（タイムが速い順）<br>クリアで 🎟ガチャチケット <b>+1</b>（1日1回）<br>はやくクリアできたら <b>さらに +1</b>（1日1回）</p>
   </section>
 
@@ -82,6 +86,7 @@
     <div class="sayrow"><img class="mini-chibi" id="pchibi" src="img/chibi-b.webp" alt="" width="38" height="68"><p class="say" id="say">パネルをタップしてね</p></div>
     <div class="grid" id="grid"></div>
     <p class="lead" style="margin:0;font-size:13px">👆 おなじパネルを<b>2回タップ</b>＝ひっくり返す／ちがう<b>2まい</b>をタップ＝入れ替え</p>
+    <div class="volrow"><button class="btn btn--sub volbtn" data-k="se" type="button"></button><button class="btn btn--sub volbtn" data-k="bgm" type="button"></button></div>
     <button class="btn btn--sub" id="giveup" type="button">やめる</button>
   </section>
 
@@ -117,12 +122,28 @@
   var HINT = 'パネルをタップしてね', lv = 'e', sel = -1, round = 0, running = false, locked = false, pool = [], panels = [], target = [], t0 = 0, total = 0, mv = 0, timer = 0, flips = 0, swaps = 0, cells = [];
 
   // ---- おと ----
-  var AC = null, soundOn = true; try { soundOn = localStorage.getItem('shii_sound') !== '0'; } catch (e) {}
+  var AC = null, soundOn = true, VOLS = [0, .6, 1, 1.6], vi = 2, VM = 1, bi = 2, BM = 1;
+  var NM = ['なし', '小', '中', '大'], IC = ['🔇', '🔈', '🔉', '🔊'];
+  try { var sv = localStorage.getItem('shii_vol'); vi = sv === null ? 2 : Math.max(0, Math.min(3, +sv || 0)); var sb = localStorage.getItem('shii_bgmvol'); bi = sb === null ? 2 : Math.max(0, Math.min(3, +sb || 0)); } catch (e) {}
+  VM = VOLS[vi]; soundOn = VM > 0; BM = VOLS[bi];
+  // 動画や音楽など、ほかのアプリの音を止めない（iPhoneのSafariで有効）
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+  var bgm = null;
+  function bgmVol(){ if (bgm) bgm.volume = Math.min(1, .12 * BM); }
+  function bgmPlay(){ if (BM <= 0) return; try { if (!bgm){ bgm = new Audio('se/bgm-nine.mp3'); bgm.loop = true; } bgmVol(); var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} }
+  function bgmStop(){ try { if (bgm){ bgm.pause(); bgm.currentTime = 0; } } catch (e) {} }
+  function volLabels(){ [].forEach.call(document.querySelectorAll('.volbtn'), function(b){ b.textContent = b.dataset.k === 'bgm' ? IC[bi] + ' BGM：' + NM[bi] : IC[vi] + ' こうかおん：' + NM[vi]; }); }
+  function setVol(k){
+    if (k === 'bgm'){ bi = (bi + 1) % 4; BM = VOLS[bi]; try { localStorage.setItem('shii_bgmvol', String(bi)); } catch (e) {}
+      if (BM <= 0) bgmStop(); else if (!$('play').hidden && running){ bgmVol(); bgmPlay(); } else bgmVol(); }
+    else { vi = (vi + 1) % 4; VM = VOLS[vi]; soundOn = VM > 0; try { localStorage.setItem('shii_vol', String(vi)); } catch (e) {} }
+    volLabels();
+  }
   function tone(f, d, type, vol){
     if (!soundOn) return;
     try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
       var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
+      g.gain.setValueAtTime((vol || .12) * VM, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
   }
 
   function sec(ms, d){ return (ms / 1000).toFixed(d == null ? 1 : d); }
@@ -210,6 +231,7 @@
 
   function rankOf(ms){ var s = ms / 1000, k = lv === 'e' ? 1 : 1.5; return s <= 36 * k ? 'パネルの名人👑' : s <= 60 * k ? 'めいじん' : s <= 90 * k ? 'なれてきたね' : 'ゆっくりさん'; }
   function finish(){
+    bgmStop();
     running = false; clearInterval(timer);
     var b = bests(), prev = b[lv] && b[lv].m ? b[lv] : null, secs = Math.round(total / 1000), tn = Math.max(1, Math.round(total / 100)), pt = prev ? (prev.t || prev.s * 10) : 0, isNew = !prev || tn < pt;
     if (isNew){ b[lv] = { m: mv, s: secs, t: tn }; SHP.wr(BEST, b); SHR.submit('ninet_' + (lv === 'e' ? 'easy' : 'hard'), tn, 0).then(function(r){ SHR.note($('f-rk'), r); }); }
@@ -229,12 +251,13 @@
     $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false; $('tot').textContent = '0.0';
     startRound();
   }
-  function menu(){ running = false; clearInterval(timer); $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
+  function menu(){ running = false; bgmStop(); clearInterval(timer); $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
 
   [].forEach.call($('lv').children, function(b){ b.addEventListener('click', function(){ lv = b.dataset.v; [].forEach.call($('lv').children, function(c){ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); }); });
   $('grid').addEventListener('pointerdown', function(e){ var c = e.target.closest('.cell'); if (c){ e.preventDefault(); tap(+c.dataset.i); } });
-  $('start').addEventListener('click', start);
-  $('f-again').addEventListener('click', start);
+  volLabels(); [].forEach.call(document.querySelectorAll('.volbtn'), function(b){ b.addEventListener('click', function(){ setVol(b.dataset.k); }); });
+  $('start').addEventListener('click', function(){ start(); bgmPlay(); });
+  $('f-again').addEventListener('click', function(){ start(); bgmPlay(); });
   $('giveup').addEventListener('click', menu);
   showBest();
   SHP.preload(SHP.ownedList().concat(SHP.all().filter(function(s){ return s.t === 'n'; })), function(){});
