@@ -103,7 +103,7 @@
     if (!soundOn) return;
     try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
       var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
+      g.gain.setValueAtTime((vol || .12) * .6, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
   }
 
   // 効果音（小森平「効果音で遊ぼう！」）：読み込めなかったときは、これまでの電子音でなる
@@ -121,7 +121,7 @@
     if (!soundOn) return;
     var b = BUF[n]; if (!b || !AC){ if (fb) fb(); return; }
     try { if (AC.state === 'suspended') AC.resume();
-      var o = AC.createBufferSource(), g = AC.createGain(); o.buffer = b; o.playbackRate.value = rate || 1; g.gain.value = vol == null ? .7 : vol;
+      var o = AC.createBufferSource(), g = AC.createGain(); o.buffer = b; o.playbackRate.value = rate || 1; g.gain.value = (vol == null ? .7 : vol) * .5;
       o.connect(g); g.connect(AC.destination); o.start(); } catch (e) { if (fb) fb(); }
   }
   var SEMI = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
