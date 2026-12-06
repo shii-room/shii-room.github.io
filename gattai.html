@@ -111,7 +111,7 @@
   function loadSe(){
     if (loading || !soundOn) return; loading = true;
     try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    ['drop', 'merge0', 'merge1', 'merge2', 'big', 'over', 'ticket'].forEach(function(n){
+    ['drop', 'merge0', 'big', 'over', 'ticket'].forEach(function(n){
       fetch('se/' + n + '.mp3').then(function(r){ return r.arrayBuffer(); }).then(function(ab){
         return new Promise(function(ok, ng){ AC.decodeAudioData(ab, ok, ng); });
       }).then(function(b){ BUF[n] = b; }).catch(function(){});
@@ -182,7 +182,7 @@
       pops.push({ x: x, y: y, t: 0, txt: '+' + gain + ' 🎉' });
     } else {
       gain = Math.round(PTS[lv] * mult); var n = mk(x, y, lv); n.vx = (a.vx + b.vx) / 2; n.vy = (a.vy + b.vy) / 2 - 60; n.age = 1; cs.push(n);
-      se('merge' + Math.floor(Math.random() * 3), .8 + Math.min(lv, 9) * .06, .9, function(){ tone(330 + lv * 70, .16, 'triangle', .13); }); if (lv >= 8) se('big', 1.3, .35); if (lv >= 6) shake = Math.max(shake, 4 + lv);
+      se('merge0', .8 + Math.min(lv, 9) * .06, .9, function(){ tone(330 + lv * 70, .16, 'triangle', .13); }); if (lv >= 8) se('big', 1.3, .35); if (lv >= 6) shake = Math.max(shake, 4 + lv);
       pops.push({ x: x, y: y, t: 0, txt: '+' + gain });
     }
     score += gain; $('sc').textContent = score;
