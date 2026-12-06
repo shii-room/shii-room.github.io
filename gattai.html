@@ -13,6 +13,8 @@
   .stat div { flex: 1; text-align: center; padding: 4px 6px 6px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1.5px solid #fff; }
   .stat small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--ink-sub); line-height: 1.5; }
   .stat b { font-family: var(--en); font-weight: 500; font-size: 22px; line-height: 1.1; color: var(--rose-deep); }
+  .volrow { display: flex; gap: 8px; justify-content: center; width: 100%; }
+  .volrow .btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 14px; }
   .stat .nx { display: flex; flex-direction: column; align-items: center; }
   .stat .nx img { height: 28px; width: auto; max-width: 100%; object-fit: contain; }
   .field { position: relative; width: 100%; aspect-ratio: 320 / 440; border-radius: 22px; border: 3px solid #fff; background: linear-gradient(180deg, #FFF8FB, #FDE3EC); box-shadow: 0 4px 0 #E6A6BE; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -43,7 +45,7 @@
     <p class="lead">スイーツを<b>ゆびで動かして、はなして落とす</b>よ。<br><b>同じスイーツがくっつく</b>と、ひとつ大きなスイーツに進化！<br>いちばん上の<b>2段ホールケーキ</b>を目指そう。<br>箱がいっぱいになったら おしまい。</p>
     <div class="evo" id="evo0"></div>
     <button class="btn" id="start" type="button">スタート</button>
-    <button class="btn btn--sub volbtn" type="button"></button>
+    <div class="volrow"><button class="btn btn--sub volbtn" data-k="se" type="button"></button><button class="btn btn--sub volbtn" data-k="bgm" type="button"></button></div>
     <p class="lead" id="best"></p>
     <p class="lead" style="font-size:11px;opacity:.8">BGM：<a href="https://musmus.main.jp/" target="_blank" rel="noopener">MusMus</a>「HONEY BEE CRASH !」 / watson</p>
     <p class="lead">てんが高いほど上位！ランキングにものるよ👑<br>クリアで 🎟ガチャチケット <b>+1</b>（1日1回）<br>高得点なら <b>さらに +1</b>（1日1回）</p>
@@ -57,8 +59,8 @@
     </div>
     <div class="field" id="field"><canvas id="cv"></canvas><div class="combo" id="combo"></div></div>
     <div class="evo" id="evo1"></div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn--sub volbtn" type="button"></button>
-    <button class="btn btn--sub" id="giveup" type="button">やめる</button></div>
+    <div class="volrow"><button class="btn btn--sub volbtn" data-k="se" type="button"></button><button class="btn btn--sub volbtn" data-k="bgm" type="button"></button></div>
+    <button class="btn btn--sub" id="giveup" type="button">やめる</button>
   </section>
 
   <section class="card fin" id="fin" hidden>
@@ -101,17 +103,20 @@
   var cs = [], pops = [], cur, nxt, px = W / 2, score = 0, running = false, over = false, lastT = 0, acc = 0, cool = 0, combo = 0, lastMerge = -9, clock = 0, shake = 0, dangerT = 0, idc = 0;
 
   // ---- おと ----
-  var AC = null, soundOn = true, VOLS = [0, .6, 1, 1.6], VLAB = ['🔇 おと：なし', '🔈 おと：小', '🔉 おと：中', '🔊 おと：大'], vi = 2, VM = 1;
-  try { var sv = localStorage.getItem('shii_vol'); vi = sv === null ? 2 : Math.max(0, Math.min(3, +sv || 0)); } catch (e) {}
-  VM = VOLS[vi]; soundOn = VM > 0;
+  var AC = null, soundOn = true, VOLS = [0, .6, 1, 1.6], vi = 2, VM = 1, bi = 2, BM = 1;
+  var NM = ['なし', '小', '中', '大'], IC = ['🔇', '🔈', '🔉', '🔊'];
+  try { var sv = localStorage.getItem('shii_vol'); vi = sv === null ? 2 : Math.max(0, Math.min(3, +sv || 0)); var sb = localStorage.getItem('shii_bgmvol'); bi = sb === null ? 2 : Math.max(0, Math.min(3, +sb || 0)); } catch (e) {}
+  VM = VOLS[vi]; soundOn = VM > 0; BM = VOLS[bi];
   var bgm = null;
-  function bgmVol(){ if (bgm) bgm.volume = Math.min(1, .12 * VM); }
-  function bgmPlay(){ if (!soundOn) return; try { if (!bgm){ bgm = new Audio('se/bgm.mp3'); bgm.loop = true; } bgmVol(); var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} }
+  function bgmVol(){ if (bgm) bgm.volume = Math.min(1, .12 * BM); }
+  function bgmPlay(){ if (BM <= 0) return; try { if (!bgm){ bgm = new Audio('se/bgm.mp3'); bgm.loop = true; } bgmVol(); var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} }
   function bgmStop(){ try { if (bgm){ bgm.pause(); bgm.currentTime = 0; } } catch (e) {} }
-  function setVol(n){
-    vi = n; VM = VOLS[vi]; soundOn = VM > 0; try { localStorage.setItem('shii_vol', String(vi)); } catch (e) {}
-    [].forEach.call(document.querySelectorAll('.volbtn'), function(b){ b.textContent = VLAB[vi]; });
-    if (!soundOn) bgmStop(); else if (!$('play').hidden && running){ bgmVol(); bgmPlay(); loadSe(); } else bgmVol();
+  function volLabels(){ [].forEach.call(document.querySelectorAll('.volbtn'), function(b){ b.textContent = b.dataset.k === 'bgm' ? IC[bi] + ' BGM：' + NM[bi] : IC[vi] + ' こうかおん：' + NM[vi]; }); }
+  function setVol(k){
+    if (k === 'bgm'){ bi = (bi + 1) % 4; BM = VOLS[bi]; try { localStorage.setItem('shii_bgmvol', String(bi)); } catch (e) {}
+      if (BM <= 0) bgmStop(); else if (!$('play').hidden && running){ bgmVol(); bgmPlay(); } else bgmVol(); }
+    else { vi = (vi + 1) % 4; VM = VOLS[vi]; soundOn = VM > 0; try { localStorage.setItem('shii_vol', String(vi)); } catch (e) {} if (soundOn) loadSe(); }
+    volLabels();
   }
   function tone(f, d, type, vol){
     if (!soundOn) return;
@@ -331,7 +336,7 @@
   fld.addEventListener('pointermove', function(e){ setX(e); });
   fld.addEventListener('pointerup', function(e){ setX(e); drop(); });
   window.addEventListener('resize', function(){ if (running) resize(); });
-  [].forEach.call(document.querySelectorAll('.volbtn'), function(b){ b.textContent = VLAB[vi]; b.addEventListener('click', function(){ setVol((vi + 1) % 4); }); });
+  volLabels(); [].forEach.call(document.querySelectorAll('.volbtn'), function(b){ b.addEventListener('click', function(){ setVol(b.dataset.k); }); });
   $('start').addEventListener('click', function(){ loadSe(); start(); bgmPlay(); });
   $('f-again').addEventListener('click', function(){ start(); bgmPlay(); });
   // ダブルタップ・ピンチのズームを止める（連打しても拡大されない）
