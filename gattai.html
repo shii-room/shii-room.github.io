@@ -300,9 +300,11 @@
     });
   }
   function step(){
-    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .999; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.w * DT; c.w *= .993; if (c.vx * c.vx + c.vy * c.vy < 100 && Math.abs(c.w) < .6){ c.vx *= .96; c.w *= .92; }
+    cs.forEach(function(c){ c.vy += GRAV * DT; c.vx *= .999; c.x += c.vx * DT; c.y += c.vy * DT; if (c.w > 7) c.w = 7; else if (c.w < -7) c.w = -7;   // 速すぎる回転はおさえる
+      c.a += c.w * DT; c.w *= .993; if (c.vx * c.vx + c.vy * c.vy < 100 && Math.abs(c.w) < .6){ c.vx *= .96; c.w *= .92; }
       // 何かに触れていて、ゆっくりなときは、回転のころがりにくさ（転がり抵抗）を強くして、勝手にくるくる回るのを防ぐ
-      if (c.tc && c.vx * c.vx + c.vy * c.vy < 6400 && Math.abs(c.w) < 4){ c.w *= .82; c.vx *= .96; if (c.vx * c.vx + c.vy * c.vy < 400 && Math.abs(c.w) < .35){ c.w = 0; c.vx = 0; } } c.tc = false; c.age += DT; upd(c); });
+      if (c.tc && c.vx * c.vx + c.vy * c.vy < 22500 && Math.abs(c.w) < 8){ c.w *= .94; c.vx *= .985; }
+      if (c.tc && c.vx * c.vx + c.vy * c.vy < 6400 && Math.abs(c.w) < 4){ c.w *= .88; c.vx *= .975; if (c.vx * c.vx + c.vy * c.vy < 400 && Math.abs(c.w) < .35){ c.w = 0; c.vx = 0; } } c.tc = false; c.age += DT; upd(c); });
     walls(); pend.length = 0;
     solve(true); walls(); solve(false); walls(); solve(false); walls(); solve(false); walls();
     cs.forEach(function(c){ if (c.tc && Math.abs(c.w) < .6 && c.vx * c.vx + c.vy * c.vy < 900){ c.w *= .5; } });   // ほぼ止まっているものは、ぶつかり直後の小さな回転も消す
