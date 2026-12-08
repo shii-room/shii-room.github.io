@@ -253,6 +253,8 @@
   #cutin.is-card .ci__img { width: 60%; height: auto; max-height: 88%; margin-left: -30%; }
   #yfx.y2 .yfx__t { top: 38%; }
   .kk__lb { position: absolute; left: 50%; top: 50%; width: 5.4em; margin-left: -2.7em; text-align: center; font-weight: 700; font-size: 13px; line-height: 1.15; color: #fff; text-shadow: 0 1px 2px rgba(120,50,80,.6); transform: rotate(var(--a)) translateY(-72px) rotate(calc(-1 * var(--a))); }
+  .kkgo { display: block; margin: 8px auto 2px; animation: kkgop .8s ease-in-out infinite alternate; }
+  @keyframes kkgop { to { transform: scale(1.06); } }
   .kkone { text-align: center; margin: 10px 0 4px; }
   .kkone__r { font-size: 20px; font-weight: 700; color: #B8680A; margin: 0 0 6px; }
   .kkone__r b { font-size: 40px; color: #E0457B; }
@@ -264,6 +266,22 @@
   .yfx__t { font-size: 12.5cqw; white-space: pre; padding: 0 3%; box-sizing: border-box; -webkit-text-stroke-width: 1.8cqw; }
   #yfx.y2 .yfx__t { font-size: 10cqw; -webkit-text-stroke-width: 1.6cqw; }
   #yfx.y4 .yfx__t { font-size: 11cqw; -webkit-text-stroke-width: 1.8cqw; }
+  /* LT突入：ルーレット▶プチュン(ブラックアウト)▶ド派手演出 */
+  .fx-crt { position: fixed; inset: 0; z-index: 99990; pointer-events: none; }
+  .fx-crt i { position: absolute; left: 0; right: 0; background: #000; }
+  .fx-crt .t { top: 0; height: 0; animation: crtT .3s cubic-bezier(.6,0,.9,.5) forwards; }
+  .fx-crt .b { bottom: 0; height: 0; animation: crtT .3s cubic-bezier(.6,0,.9,.5) forwards; }
+  .fx-crt .l { top: 50%; height: 3px; margin-top: -1.5px; background: #fff; box-shadow: 0 0 14px 4px #fff; opacity: 0; animation: crtL .26s .3s ease-in forwards; }
+  .fx-crt .k { inset: 0; height: auto; opacity: 0; animation: crtK .01s .56s forwards; }
+  @keyframes crtT { to { height: 50.2%; } }
+  @keyframes crtL { 0% { opacity: 1; transform: scaleX(1); } 70% { opacity: 1; transform: scaleX(.04); } 100% { opacity: 1; transform: scaleX(0); } }
+  @keyframes crtK { to { opacity: 1; } }
+  .fx-rb { position: fixed; inset: -30%; z-index: 99980; pointer-events: none; background: repeating-conic-gradient(from 0deg at 50% 50%, #ff5c8a 0 15deg, #ffd23c 15deg 30deg, #5cd6ff 30deg 45deg, #b07cff 45deg 60deg); opacity: 0; animation: rbspin 2.2s ease-out forwards; mix-blend-mode: screen; }
+  @keyframes rbspin { 0% { opacity: .95; transform: rotate(0) scale(.4); } 60% { opacity: .55; } 100% { opacity: 0; transform: rotate(160deg) scale(1.6); } }
+  .rfail { position: fixed; left: 50%; top: 36%; z-index: 99991; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; padding: 16px 24px; border-radius: 20px; background: rgba(58,48,84,.94); border: 3px solid #B9A5E8; color: #fff; box-shadow: 0 6px 20px rgba(30,20,60,.4); pointer-events: none; animation: rfIn .35s cubic-bezier(.2,1.5,.4,1) both; }
+  .rfail b { display: block; font-size: 26px; letter-spacing: .04em; }
+  .rfail span { display: block; margin-top: 6px; font-size: 18px; font-weight: 700; color: #E0D6FF; }
+  @keyframes rfIn { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
   .ci__s { display: inline-block; font-size: .72em; margin-top: .08em; }
   .ci__t { font-size: 10.5cqw; white-space: pre; left: 5%; width: 72%; -webkit-text-stroke-width: 1.9cqw; }
   #cutin.is-card .ci__t { font-size: 12.5cqw; left: 0; width: 100%; text-align: center; padding: 0 3%; box-sizing: border-box; }
@@ -293,6 +311,10 @@
   .swin .mini-chibi { position: absolute; right: 6px; bottom: 0; height: 94%; max-height: none; width: auto; z-index: 1; transform: translateY(40%) scale(.9); }
   .swin .mini-chibi.is-show { transform: none; }
   .swin .say { position: absolute; left: 10px; top: 50%; z-index: 3; margin: 0; max-width: 52%; padding: 10px 12px; box-sizing: border-box; background: #fff; border: 2.5px solid #F7A6C0; border-radius: 18px; font-size: 15px; line-height: 1.4; text-align: left; color: var(--ink); box-shadow: 0 3px 0 rgba(217,100,143,.3); opacity: 0; transform: translateY(-50%) scale(.4); transform-origin: 90% 60%; pointer-events: none; }
+  .swin .say .ph { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+  .swin .say { transition: left .35s ease; max-width: 60% !important; }
+  .swin .say.r::after { right: auto; left: -9px; transform: rotate(-135deg); }
+  .swin .say.r { transform-origin: 10% 60%; }
   .swin .say::after { content: ""; position: absolute; right: -9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: #fff; border-right: 2.5px solid #F7A6C0; border-top: 2.5px solid #F7A6C0; transform: rotate(45deg); }
   .swin.is-on .say { opacity: 1; animation: swpop .45s cubic-bezier(.2,1.6,.4,1) both; }
   @keyframes swpop { from { transform: translateY(-50%) scale(.3) rotate(-10deg); } to { transform: translateY(-50%) scale(1) rotate(0); } }
@@ -353,6 +375,10 @@
   .credit__ttl { font-weight: 700; font-size: 13px; letter-spacing: .14em; color: #D9648F; text-align: center; cursor: pointer; list-style: none; }
   .credit__ttl::-webkit-details-marker { display: none; } .credit__ttl::after { content: " ▼"; font-size: 10px; } .credit[open] .credit__ttl::after { content: " ▲"; }
   .credit ul { list-style: none; margin: 4px 0 0; padding: 0; text-align: left; } .credit a { color: #D9648F; text-decoration: underline; }
+  /* 演出（カットイン）が重なっても ボイスのセリフが見えるよう、画面の手前にも出す */
+  .vcap { position: fixed; left: 50%; bottom: 11%; z-index: 99995; transform: translateX(-50%); max-width: 88vw; padding: 9px 18px; border-radius: 22px; background: #fff; border: 3px solid #F7A6C0; box-shadow: 0 4px 0 #D9648F, 0 8px 18px rgba(120,30,70,.35); font-size: 19px; font-weight: 700; color: #C0396F; white-space: nowrap; pointer-events: none; animation: vcapIn .3s cubic-bezier(.2,1.6,.4,1) both; }
+  .vcap::before { content: '🎤 '; }
+  @keyframes vcapIn { from { transform: translateX(-50%) scale(.5); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
   .swin #vsay { opacity: 0; animation: none; max-width: 64%; white-space: nowrap; }
   .swin.v-on #vsay { opacity: 1; animation: swpop .35s cubic-bezier(.2,1.6,.4,1) both; font-weight: 700; }
   .swin.v-on #say { opacity: 0 !important; animation: none; }
@@ -434,7 +460,8 @@
         <p class="ttl__en">KAKUHEN CHALLENGE</p>
         <p class="kkpick__t">🌟 ラッシュチャレンジ！</p>
         <div class="kkone"><p class="kkone__r">突破率 <b>70%</b></p><p class="kkone__s">1かいだけ まわして 3つそろえば <b>突破！</b><br>突破すると <b>10かい ぜんぶ 3つそろい！</b><br>あたりは <b>×2</b>🌟</p></div>
-        <p class="lead" id="kkres" style="font-weight:700">3つそろえ〜！いくよ…！</p>
+        <p class="lead" id="kkres" style="font-weight:700">しぃランプで チャンス到来！</p>
+        <button class="btn kkgo" id="kkgo" type="button" hidden>▶ タップで チャレンジスタート！</button>
       </div>
       <div class="pk__ov card roul" id="roul" hidden>
         <p class="ttl__en">CONTINUE ROULETTE</p>
@@ -468,7 +495,7 @@
         <tr><td>★4 ガチャ限定 ×3</td><td data-b="300">300</td></tr>
         <tr><td>★3 豪華スイーツ ×3</td><td data-b="60">60</td></tr>
         <tr><td>★2 ふつうのスイーツ ×3</td><td data-b="24">24</td></tr>
-        <tr><td>今月のテーマ（ちがう3種）</td><td data-b="15">15</td></tr>
+        <tr><td>季節のスイーツ（ちがう3種）</td><td data-b="15">15</td></tr>
         <tr><td>2つそろい</td><td data-b="3">3</td></tr>
         <tr><td>そろわない</td><td data-b="0">0</td></tr>
         <tr><td>そろうライン</td><td>よこ3本・ななめ2本</td></tr>
@@ -515,9 +542,15 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   // 小窓のセリフ：読めるように、ひとつ出したら さいてい 1.7秒は のこす（つぎのセリフは じゅんばんに出す）
+  var placeSay = function(){};
   (function(){
     var el = document.getElementById('say'), de = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent'), HOLD = 1700, last = 0, q = [], tm = 0;
-    function show(t){ de.set.call(el, t); last = performance.now(); }
+    // 文のとちゅうで折り返さないよう、文節（！や、で区切り）ごとに まとめて表示する
+    function show(t){
+      de.set.call(el, '');
+      (String(t).match(/[^、。！？!?…♪\s]+[、。！？!?…♪〜ー]*\s*|\s+/g) || [t]).forEach(function(sg){ var sp = document.createElement('span'); sp.className = 'ph'; sp.textContent = sg; el.appendChild(sp); });
+      last = performance.now(); placeSay();
+    }
     function pump(){ tm = 0; if (!q.length) return; var w = HOLD - (performance.now() - last); if (w > 0){ tm = setTimeout(pump, w); return; } show(q.shift()); if (q.length) tm = setTimeout(pump, HOLD); }
     Object.defineProperty(el, 'textContent', { configurable: true, get: function(){ return de.get.call(el); }, set: function(t){
       t = String(t); if (q.length ? q[q.length - 1] === t : de.get.call(el) === t) return;
@@ -525,6 +558,15 @@
       q.push(t); if (q.length > 2) q.splice(0, q.length - 2);
       if (!tm) tm = setTimeout(pump, Math.max(0, HOLD - (performance.now() - last)));
     } });
+    // ふきだしを ミニキャラの すぐよこへ（遠すぎないように）
+    placeSay = function(){ placeOne(el); placeOne(document.getElementById('vsay')); };
+    function placeOne(el){
+      var w = document.getElementById('swin'), swi = document.getElementById('swi'), pc = document.getElementById('pchibi'); if (!w || !el || !w.clientWidth) return;
+      var W = w.clientWidth, bw = el.offsetWidth, al, aw, left, fl = false, ion = w.classList.contains('is-on') && pc && pc.classList.contains('is-show');
+      if (ion){ aw = pc.offsetWidth; al = W - 6 - aw; } else { aw = swi.offsetWidth; al = (parseFloat(swi.style.left) || 55) / 100 * W; }
+      left = al - 14 - bw; if (left < 6 && !ion && al + aw + 14 + bw <= W - 6){ left = al + aw + 14; fl = true; }
+      left = Math.max(6, Math.min(W - bw - 6, left)); el.style.left = left + 'px'; el.classList.toggle('r', fl);
+    }
   })();
   var SPINS = 10, BEST = 'shii_slot_best', GAME_URL = 'https://shii-room.github.io/slot.html';
   // 試作ページ（本番のドメイン以外）では、ランキング送信とチケット加算をしない
@@ -554,6 +596,13 @@
     var w = $('swin'), vs = $('vsay'); vs.textContent = t; vs.style.fontSize = ''; var ms = document.createElement('span'); ms.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:700;font-size:15px'; ms.textContent = t; w.appendChild(ms);
     var tw = ms.getBoundingClientRect().width, av = w.clientWidth * .64 - 34; ms.remove(); if (tw > av) vs.style.fontSize = Math.max(10, Math.floor(15 * av / tw)) + 'px'; w.classList.remove('v-on'); void w.offsetWidth; w.classList.add('v-on', 'is-on');
     clearTimeout(voiceSay.t); voiceSay.t = setTimeout(function(){ w.classList.remove('v-on'); }, 1700);
+    voiceSay.txt = t; voiceSay.at = performance.now(); vcapShow(); placeSay();
+  }
+  // カットイン中は 画面の手前にもセリフを出す（カットインが小窓をおおうため）
+  function vcapShow(){
+    var ci = $('cutin'), old = document.querySelector('.vcap'), left = 1700 - (performance.now() - (voiceSay.at || 0));
+    if (old) old.remove(); if (!voiceSay.txt || left <= 0 || !ci || ci.hidden) return;
+    var d = document.createElement('div'); d.className = 'vcap'; d.textContent = voiceSay.txt; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, left);
   }
   var SEV = { vz: ['vz', 'vz2', 'vz3', 'vz4', 'vz5'], vh: ['vh', 'vh2'], vk: ['vk', 'vk2'] };
   function sePlay(k, rate, vol){
@@ -660,8 +709,8 @@
       if (!sv && ws.some(function(w){ return w.kind === 'seven'; })) continue;
       var badN;
       if (isMiss || (cur.ch && !cur.pass)) badN = ws.length;
-      else if (cur.ch) badN = ws.length ? ws.filter(function(w){ return !(w.kind === 'tri' && w.syms[0] === cur.syms[0]); }).length : 9;
-      else badN = ws.length ? ws.filter(function(w){ return !(w.kind === cur.kind && (cur.kind !== 'tri' || catEq(w))); }).length : 9;
+      else if (cur.ch) badN = ws.length ? ws.filter(function(w){ return !(w.kind === 'tri' && w.syms[0] === cur.syms[0]); }).length + (ws.length - 1) : 9;
+      else badN = ws.length ? ws.filter(function(w){ return !(w.kind === cur.kind && (cur.kind !== 'tri' || catEq(w))); }).length + (ws.length - 1) : 9;   // ほかの線にも そろうと ふしぜんなので 1本だけにする
       if (badN < bestN){ bestN = badN; best = { c: c, L: isMiss ? null : L, cols: cols }; if (badN === 0) break; }
     }
     if (best){ cur.line = best.L; cur.syms = LINES[best.L == null ? 1 : best.L].map(function(row, ii){ return best.cols[ii][row]; }); return best.c; }
@@ -813,7 +862,7 @@
   function cutIn(txt, card){
     var c = $('cutin'), ct = $('cutint'), pr = String(txt).split('\n🪙'); if (pr.length === 2){ ct.textContent = pr[0]; var sm = document.createElement('small'); sm.className = 'ci__s'; sm.textContent = '🪙' + pr[1]; ct.appendChild(document.createElement('br')); ct.appendChild(sm); } else ct.textContent = txt; $('ciimg').src = card ? 'img/shii-santa-card.webp' : 'img/shii-santa.webp'; c.className = card ? 'is-card' : ''; c.hidden = true; void c.offsetWidth; c.hidden = false;
     tone(330, .12, 'square', .07); setTimeout(function(){ tone(494, .12, 'square', .07); }, 110); setTimeout(function(){ tone(660, .3, 'square', .08); }, 220);
-    clearTimeout(cutIn.t); cutIn.t = setTimeout(function(){ c.hidden = true; }, 2100);
+    clearTimeout(cutIn.t); cutIn.t = setTimeout(function(){ c.hidden = true; var v = document.querySelector('.vcap'); if (v) v.remove(); }, 2100); vcapShow();
   }
   // しぃの小窓：演出のときだけ ミニしぃが出て、ふきだし・パーティクル・背景がかわる
   var SWP = { win: ['⭐', '💖', '✨'], hot: ['🔥', '✨', '🔥'], fail: ['💧', '💧'], reach: ['❗', '❓'], kk: ['🌟', '⭐', '✨'], chance: ['🍀', '✨'] }, SWI = { win: 'a', hot: 'a', kk: 'a', chance: 'a', fail: 'b', reach: 'b' };
@@ -826,8 +875,8 @@
       if (!w.classList.contains('is-on')){
         clr(); void swi.offsetWidth; act = ACT[Math.floor(Math.random() * ACT.length)];
         if (act === 'walk'){
-          nx = 4 + Math.random() * (w.clientWidth ? Math.max(20, 100 - swi.offsetWidth / w.clientWidth * 100 - 8) : 60); d = Math.abs(nx - x);
-          swi.classList.toggle('flip', nx < x); swi.style.setProperty('--wt', (d / 22 + .3).toFixed(2) + 's'); swi.style.left = nx + '%'; x = nx; swi.classList.add('is-walk');
+          nx = 4 + Math.random() * (w.clientWidth ? Math.max(20, 100 - swi.offsetWidth / w.clientWidth * 100 - 8 - 62 / w.clientWidth * 100) : 60); d = Math.abs(nx - x);
+          swi.classList.toggle('flip', nx < x); swi.style.setProperty('--wt', (d / 22 + .3).toFixed(2) + 's'); swi.style.left = nx + '%'; x = nx; swi.classList.add('is-walk'); $('say').style.transitionDuration = (d / 22 + .3).toFixed(2) + 's'; placeSay();
           setTimeout(function(){ swi.classList.remove('is-walk'); }, d / 22 * 1000 + 300);
         } else { swi.classList.add('a-' + act); }
         if (Math.random() < .35){ ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = ICS[Math.floor(Math.random() * ICS.length)]; swi.appendChild(ic); setTimeout(function(){ ic.remove(); }, 1500); }
@@ -841,14 +890,14 @@
     kind = SWP[kind] ? kind : 'win';
     var w = $('swin'), c = $('pchibi'), i, e, n = kind === 'fail' ? 8 : 14, set = SWP[kind];
     c.src = 'img/chibi-' + SWI[kind] + '.webp';
-    var von = w.classList.contains('v-on'); w.className = 'swin'; void w.offsetWidth; w.classList.add('is-on', 'fx-' + kind); if (von) w.classList.add('v-on'); c.classList.add('is-show');
+    var von = w.classList.contains('v-on'); w.className = 'swin'; void w.offsetWidth; w.classList.add('is-on', 'fx-' + kind); if (von) w.classList.add('v-on'); c.classList.add('is-show'); $('say').style.transitionDuration = ''; placeSay();
     for (i = 0; i < n; i++){
       e = document.createElement('span'); e.className = 'swp'; e.textContent = set[i % set.length];
       e.style.left = (20 + Math.random() * 70) + '%'; e.style.setProperty('--dx', (Math.random() * 90 - 45).toFixed(0) + 'px'); e.style.setProperty('--dy', (kind === 'fail' ? 80 : kind === 'hot' ? -90 : -70 - Math.random() * 50).toFixed(0) + 'px');
       e.style.animationDelay = (Math.random() * .5).toFixed(2) + 's'; e.style.fontSize = (14 + Math.random() * 12).toFixed(0) + 'px'; w.appendChild(e);
       (function(x){ setTimeout(function(){ x.remove(); }, 2200); })(e);
     }
-    clearTimeout(chibiPop.t); chibiPop.t = setTimeout(function(){ w.className = 'swin'; c.classList.remove('is-show'); }, 2400);
+    clearTimeout(chibiPop.t); chibiPop.t = setTimeout(function(){ w.className = 'swin'; c.classList.remove('is-show'); placeSay(); }, 2400);
   }
   function kkBg(){ document.body.classList.toggle('kk-on', !!KK && running); }
   var cur = null, landedN = 0;
@@ -894,8 +943,8 @@
   var NVN = ['左', '中', '右'], nv = { order: [], n: 0, miss: false, plan: null, on: false };
   function naviOn(){ return !!(KK && !auto && cur && !cur.ch && !cur.cont); }
   function naviUi(){
-    $('lamps').innerHTML = nv.order.map(function(ri, k){ return '<span class="nv' + (k < nv.n ? ' done' : k === nv.n ? ' now' : '') + '">' + NVN[ri] + '！</span>'; }).join('');
-    $('machine').classList.add('is-navi');
+    // 上の「右！中！…」の じゅんばん表示は なし（リール上の ①②③ とラベルだけ）
+    // (上の順番バーは出さない)
     var cs = $('nvb').children, ri, k;
     for (ri = 0; ri < 3; ri++){ k = nv.order.indexOf(ri); cs[ri].className = k < nv.n ? 'done' : k === nv.n ? 'now' : ''; cs[ri].innerHTML = '<b>' + (k + 1) + '</b><small>' + NVN[ri] + '</small>'; }
     $('nvb').style.display = 'flex';
@@ -953,7 +1002,8 @@
       for (j = 0; j <= SLIDE && !pick; j++){
         var g = withC(c[j]), ok = false, bad = false, ws = gridWins(g);
         for (L = 0; L < 5 && !ok; L++) if (lineOK(lineSyms(g, L))) ok = true;
-        ws.forEach(function(w){ if (!interKind(w)) bad = true; });
+        if (!cur.seven){ ws.forEach(function(w){ if (!interKind(w)) bad = true; }); if (ws.length > 1) bad = true; }   // あたりは1本だけ（ほかの線にも そろうとふしぜん）
+        else ws.forEach(function(w){ if (w.kind === 'tri' || w.kind === 'theme') bad = true; });   // 7そろえ中は ほかの線に3つそろいを出さない（2つそろいは かんけいなし）
         if (ok && !bad) pick = c[j];
       }
       if (!pick) mk.hit = false;
@@ -1063,9 +1113,10 @@
     if (pts >= 15) confetti(Math.min(70, 10 + Math.round(pts / 4)), [], true);
     if (!KK){ if (pts > 0) combo++; else combo = 0; showCombo(); }
     winHi();
-    if (KK || cur.kind === 'tri') say = (KK ? 'スイーツラッシュ！' : '') + (cur.st >= 3 ? 'おおあたりーー！！✨' : 'そろったー！✨'); else if (cur.kind === 'theme') say = '今月のテーマがそろった🎄'; else if (cur.kind === 'pair') say = '2つそろい！メダルもどってきた'; else say = cur.slip ? 'とりこぼし…！おしい！' : 'ざんねん…つぎこそ！';
+    if (KK || cur.kind === 'tri') say = (KK ? 'スイーツラッシュ！' : '') + (cur.st >= 3 ? 'おおあたりーー！！✨' : 'そろったー！✨'); else if (cur.kind === 'theme') say = '🎄 季節のスイーツ そろった！'; else if (cur.kind === 'pair') say = '2つそろい！メダルもどってきた'; else say = cur.slip ? 'とりこぼし…！おしい！' : 'ざんねん…つぎこそ！';
     if (pts){
       popText('🪙+' + pts + '', pts >= 60);
+      if (cur.kind === 'theme') setTimeout(function(){ popText('🎄季節そろい！'); }, 450);
       if (cur.kind === 'pair'){ sePlay('two', 1.1 + Math.min(combo, 8) * .05, .7); confetti(6, [], true); }
       else {
         $('machine').classList.add('is-flash'); sePlay('win', 1 + Math.min(combo, 8) * .03, .8);
@@ -1089,9 +1140,14 @@
   }
   // 当たり ▶ しぃランプ点灯 ▶ 7をそろえる ▶ ラッシュチャレンジ
   function lampOn(){
-    lamp = true; saveM(); state = 'idle'; $('machine').classList.add('is-flash'); sePlay('win', 1.2, .8); setTimeout(function(){ sePlay('vk', 1, 1); }, 250);
-    cutIn('しぃランプ\nてんとう！！', true); popText('💡 しぃランプ点灯！'); chibiPop('chance'); flashScreen();
-    setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
+    lamp = true; saveM(); state = 'idle'; lampUi(); tone(1200, .12, 'sine', .08); setTimeout(function(){ tone(1600, .16, 'sine', .08); }, 130);
+    $('say').textContent = 'しぃランプが ついた…！💡';
+    // ① まずランプが点灯 ▶ ② そのあと演出
+    setTimeout(function(){
+      $('machine').classList.add('is-flash'); sePlay('win', 1.2, .8); setTimeout(function(){ sePlay('vk', 1, 1); }, 250);
+      cutIn('しぃランプ\nてんとう！！', true); popText('💡 しぃランプ点灯！'); chibiPop('chance'); flashScreen();
+    }, 1100);
+    setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 3300);
   }
   function sevenResult(){
     if (cur.kind === 'seven'){
@@ -1110,17 +1166,24 @@
   }
   // チャレンジは1しゅるい（突破70%・あたり×2）
   function kkSpin(){
-    $('kkres').textContent = '3つそろえ〜！いくよ…！';
-    setTimeout(function(){ sePlay('win', 1, .6); }, 900);
-    setTimeout(function(){ pickKK(0); }, 2600);
+    $('kkres').textContent = 'じゅんびが できたら タップしてね！';
+    $('kkgo').hidden = false; setTimeout(function(){ sePlay('win', 1, .6); }, 300);
   }
+  // タップするまで チャレンジは はじまらない
+  $('kkpick').addEventListener('click', function(e){
+    if (state !== 'pick' || $('kkgo').hidden) return; if (e.target.id === 'kkforce') return;
+    $('kkgo').hidden = true; $('kkres').textContent = '3つそろえ〜！いくよ…！'; tone(660, .12, 'square', .07); setTimeout(function(){ pickKK(0); }, 450);
+  });
   function pickKK(i){
     if (state !== 'pick') return;
     $('kkpick').hidden = true; $('machine').classList.remove('is-flash'); cur = chOutcome(KKT[i]);
     $('say').textContent = 'ラッシュチャレンジ中！3つそろえ〜！'; chOn(KKT[i]); launch(true);
   }
-  function chOn(t){ $('chbar').innerHTML = '<b>🌟 ラッシュチャレンジ中！</b><span>3つそろえば とっぱ！（突破' + Math.round(t.rate * 100) + '%・あたり×' + t.mult + '）</span>'; $('chbar').hidden = false; $('stage').classList.add('is-ch'); }
-  function ltUi(){ var on = !!(KK && KK.lt), cb = $('chbar'); $('stage').classList.toggle('is-lt', on); if (on){ cb.innerHTML = '<b>👑 プレミアムラッシュ中！</b><span>あたり×2・継続80%</span>'; cb.hidden = false; } else if (!$('stage').classList.contains('is-ch')) cb.hidden = true; }
+  // バナーで リールが せまくならないよう、きかいの高さを まもる
+  var mhBase = 0;
+  function keepReel(on){ var m = $('machine'); if (on){ if (!mhBase) mhBase = m.offsetHeight; m.style.minHeight = (mhBase + 36) + 'px'; } else { mhBase = 0; m.style.minHeight = ''; } }
+  function chOn(t){ $('chbar').innerHTML = '<b>🌟 ラッシュチャレンジ中！</b><span>3つそろえば とっぱ！（突破' + Math.round(t.rate * 100) + '%・あたり×' + t.mult + '）</span>'; keepReel(true); $('chbar').hidden = false; $('stage').classList.add('is-ch'); }
+  function ltUi(){ var on = !!(KK && KK.lt), cb = $('chbar'); if (on) keepReel(true); $('stage').classList.toggle('is-lt', on); if (on){ cb.innerHTML = '<b>👑 プレミアムラッシュ中！</b><span>あたり×2・継続80%</span>'; cb.hidden = false; } else if (!$('stage').classList.contains('is-ch')){ cb.hidden = true; keepReel(false); } }
   function chOff(){ $('chbar').hidden = true; $('stage').classList.remove('is-ch'); ltUi(); }
   function chResult(){
     chOff();
@@ -1132,8 +1195,9 @@
       $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
     } else {
-      lampHold = false; lampUi(); tone(300, .2, 'sine', .08); sePlay('vz', 1, 1); $('say').textContent = 'ざんねん…とっぱならず'; chibiPop('fail');
-      setTimeout(function(){ if (medals < BET) finish(true); else idleReady(); }, 1400);
+      lampHold = false; lampUi(); tone(300, .2, 'sine', .08); sePlay('vz', 1, 1); $('say').textContent = 'RUSH突入ならず… 通常にもどるよ'; chibiPop('fail');
+      var fb = document.createElement('div'); fb.className = 'rfail'; fb.innerHTML = '<b>RUSH突入失敗…</b><span>通常時にもどる</span>'; document.body.appendChild(fb); setTimeout(function(){ fb.remove(); }, 2500);
+      setTimeout(function(){ if (medals < BET) finish(true); else idleReady(); }, 2600);
     }
   }
   // スイーツラッシュの10かいが おわったら、かならず「継続チャンス」。リールが回って、50% で そろえば つづく
@@ -1181,12 +1245,33 @@
     $('rr-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
     $('rres').hidden = false; sePlay('fin', 1, .8); if (g >= 100) confetti(40, kinds, true);
   }
+  // LT：プチュン（画面がしぼんで まっくら）
+  function crtOff(){
+    var d = document.createElement('div'); d.className = 'fx-crt'; d.innerHTML = '<i class="t"></i><i class="b"></i><i class="l"></i><i class="k"></i>'; document.body.appendChild(d);
+    var f = 2200, n = 0; (function sw(){ if (n++ > 9) return; tone(f, .035, 'sawtooth', .06); f = Math.max(140, f * .72); setTimeout(sw, 28); })();
+    setTimeout(function(){ tone(90, .09, 'square', .09); }, 520);
+    return d;
+  }
+  function ltBurst(){
+    var r = document.createElement('div'); r.className = 'fx-rb'; document.body.appendChild(r); setTimeout(function(){ r.remove(); }, 2300);
+    flashScreen(); setTimeout(flashScreen, 260); shake(); setTimeout(shake, 330); setTimeout(shake, 700);
+    confetti(90, kinds, true); setTimeout(function(){ confetti(70, [], true); }, 350); setTimeout(function(){ confetti(70, kinds, true); }, 750);
+    sePlay('win', 1.3, 1); setTimeout(function(){ sePlay('win', 1.6, .9); }, 220); setTimeout(function(){ sePlay('win', 1.9, .8); }, 440);
+  }
   function kkEndResult(){
     cur.win.forEach(function(i){ reels[i].el.classList.add('is-win'); });
     if (cur.pass && cur.lt){
-      KK.left = KKN; KK.chain++; KK.lt = true; KK.mult *= 2; saveM(); ltUi(); $('machine').classList.add('is-flash'); cutIn('ラッキー\nトリガー！！', true); confetti(70, kinds, true); flashScreen(); shake(); sePlay('win', 1.3, 1); setTimeout(function(){ sePlay('vk', 1, 1); }, 300); popText('👑 プレミアムラッシュ！');
-      $('say').textContent = 'ラッキートリガー！！👑 あたり×2・継続80%'; chibiPop('kk');
-      setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2600);
+      KK.left = KKN; KK.chain++; KK.lt = true; KK.mult *= 2; saveM();
+      $('say').textContent = 'LT…！？'; $('machine').classList.remove('is-flash');
+      var crt = crtOff();   // ① プチュン
+      setTimeout(function(){   // ② まっくらのあと ド派手に
+        crt.remove(); ltUi(); $('machine').classList.add('is-flash');
+        setTimeout(function(){ sePlay('vk', 1, 1); }, 120);
+        ltBurst(); cutIn('ラッキー\nトリガー！！', true); popText('👑 プレミアムラッシュ！', true);
+        $('say').textContent = 'ラッキートリガー！！👑 あたり×2・継続80%'; chibiPop('kk');
+        $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop');
+      }, 1700);
+      setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 4600);
     } else if (cur.pass){
       KK.left = KKN; KK.chain++; saveM(); $('machine').classList.add('is-flash'); cutIn('スイーツラッシュ\nけいぞく！！', false); confetti(46, kinds, true); flashScreen(); shake(); sePlay('win', 1.1, .9); popText('継続！' + KK.chain + 'れん');
       $('say').textContent = '継続とっぱ！！スイーツラッシュけいぞく🎉（' + KK.chain + 'れんめ）';
