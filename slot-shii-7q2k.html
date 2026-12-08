@@ -481,10 +481,12 @@
       return new Promise(function(res, rej){ var pr = AC.decodeAudioData(ab, res, rej); if (pr && pr.catch) pr.catch(rej); });
     }).then(cb).catch(function(){}); } catch (e) {}
   }
-  var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3' };
+  var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
   function seLoad(){ try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (!SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
+  var SEV = { vz: ['vz', 'vz2', 'vz3', 'vz4'], vr: ['vr', 'vr2'], vh: ['vh', 'vh2'] };
   function sePlay(k, rate, vol){
     if (!soundOn) return;
+    if (SEV[k]){ var ok = SEV[k].filter(function(x){ return SE[x]; }); if (ok.length) k = ok[Math.floor(Math.random() * ok.length)]; }
     try { acx(); if (!SE[k]) return; var s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SE[k]; s.playbackRate.value = rate || 1; g.gain.value = (vol || .6) * VM; s.connect(g); g.connect(AC.destination); s.start(0); } catch (e) {}
   }
   function tone(f, d, type, vol){
