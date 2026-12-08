@@ -356,6 +356,7 @@
   .swbg { position: absolute; inset: 0; z-index: 0; background: linear-gradient(rgba(255,245,250,.04), rgba(255,235,244,.1)), var(--room, url(img/room-pastel.webp)) center 60% / cover no-repeat; transition: opacity .3s; }
   .pk__stage.is-kk .swbg { background: linear-gradient(rgba(255,226,150,.38), rgba(255,200,110,.3)), url(img/room-pastel.webp) center 60% / cover no-repeat; }
   .swin.is-on .swbg { opacity: .3; }
+  .say .ph-prev { display: block; font-size: .68em; font-weight: 500; opacity: .6; margin-bottom: 2px; line-height: 1.2; }
   .swgain { position: absolute; left: 8px; top: 28px; z-index: 5; font-family: var(--en); font-weight: 900; font-size: 15px; line-height: 1; color: #B8680A; background: linear-gradient(#FFF6C9, #FFE07A); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #F0B648, 0 2px 4px rgba(150,90,20,.3); border-radius: 12px; padding: 3px 9px; white-space: nowrap; }
   .swgain[hidden] { display: none; }
   .swgain.is-big { font-size: 18px; color: #D9304E; background: linear-gradient(#FFF0F4, #FFC2D3); box-shadow: 0 0 0 1.5px #F7799F, 0 2px 4px rgba(150,40,80,.3); }
@@ -561,14 +562,22 @@
   (function(){
     var el = document.getElementById('say'), de = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent'), HOLD = 1700, last = 0, q = [], tm = 0;
     // 文のとちゅうで折り返さないよう、文節（！や、で区切り）ごとに まとめて表示する
+    var MINV = 1000, ptm = 0;        // どのセリフも 最低1秒は出しておく
     function show(t){
+      var prev = String(curText() || '').replace(/\s+/g, ' ').trim(), fresh = performance.now() - last < 4500;
       de.set.call(el, '');
+      clearTimeout(ptm);
+      if (prev && fresh && prev !== String(t).replace(/\s+/g, ' ').trim()){      // ひとつ前のセリフを 小さく うえに のこす
+        var pv = document.createElement('span'); pv.className = 'ph-prev'; pv.textContent = (prev.length > 16 ? prev.slice(0, 15) + '…' : prev); el.appendChild(pv);
+        ptm = setTimeout(function(){ if (pv.parentNode) pv.remove(); placeSay(); }, 2600);
+      }
       (String(t).match(/[^、。！？!?…♪\s]+[、。！？!?…♪〜ー]*\s*|\s+/g) || [t]).forEach(function(sg){ var sp = document.createElement('span'); sp.className = 'ph'; sp.textContent = sg; el.appendChild(sp); });
       last = performance.now(); placeSay();
     }
+    function curText(){ var o = '', k; for (k = el.firstChild; k; k = k.nextSibling) if (!(k.className === 'ph-prev')) o += k.textContent; return o; }
     function pump(){ tm = 0; if (!q.length) return; var w = HOLD - (performance.now() - last); if (w > 0){ tm = setTimeout(pump, w); return; } show(q.shift()); if (q.length) tm = setTimeout(pump, HOLD); }
-    Object.defineProperty(el, 'textContent', { configurable: true, get: function(){ return de.get.call(el); }, set: function(t){
-      t = String(t); if (q.length ? q[q.length - 1] === t : de.get.call(el) === t) return;
+    Object.defineProperty(el, 'textContent', { configurable: true, get: function(){ return curText(); }, set: function(t){
+      t = String(t); if (q.length ? q[q.length - 1] === t : curText() === t) return;
       if (!q.length && performance.now() - last >= HOLD){ show(t); return; }
       q.push(t); if (q.length > 2) q.splice(0, q.length - 2);
       if (!tm) tm = setTimeout(pump, Math.max(0, HOLD - (performance.now() - last)));
@@ -576,7 +585,11 @@
     // ふきだしを ミニキャラの すぐよこへ（遠すぎないように）
     placeSay = function(){ placeOne(el); placeOne(document.getElementById('vsay')); };
     // リーチ・けっか など「いま」の出来事は、まえのセリフを待たず すぐ出す（あとから出ると ふしぜん）
-    sayNow = function(t){ q.length = 0; clearTimeout(tm); tm = 0; t = String(t); if (de.get.call(el) !== t) show(t); };
+    sayNow = function(t){
+      q.length = 0; clearTimeout(tm); tm = 0; t = String(t); if (curText() === t) return;
+      var w = MINV - (performance.now() - last);
+      if (w > 0) tm = setTimeout(function(){ tm = 0; show(t); if (q.length) tm = setTimeout(pump, HOLD); }, w); else show(t);
+    };
     function placeOne(el){
       var w = document.getElementById('swin'), swi = document.getElementById('swi'), pc = document.getElementById('pchibi'); if (!w || !el || !w.clientWidth) return;
       var W = w.clientWidth, bw = el.offsetWidth, al, aw, left, fl = false, ion = w.classList.contains('is-on') && pc && pc.classList.contains('is-show');
