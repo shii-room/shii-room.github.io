@@ -321,7 +321,7 @@
   .credit__ttl { font-weight: 700; font-size: 13px; letter-spacing: .14em; color: #D9648F; text-align: center; cursor: pointer; list-style: none; }
   .credit__ttl::-webkit-details-marker { display: none; } .credit__ttl::after { content: " ▼"; font-size: 10px; } .credit[open] .credit__ttl::after { content: " ▲"; }
   .credit ul { list-style: none; margin: 4px 0 0; padding: 0; text-align: left; } .credit a { color: #D9648F; text-decoration: underline; }
-  .swin #vsay { opacity: 0; animation: none; max-width: 60%; white-space: nowrap; }
+  .swin #vsay { opacity: 0; animation: none; max-width: 64%; white-space: nowrap; }
   .swin.v-on #vsay { opacity: 1; animation: swpop .35s cubic-bezier(.2,1.6,.4,1) both; font-weight: 700; }
   .swin.v-on #say { opacity: 0 !important; animation: none; }
 </style>
@@ -340,7 +340,7 @@
     <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
     <p class="lead"><b>🪙 メダル50まい</b>からスタート！<br>レバーをひくと <b>1回3まい</b>。まん中のならびに<br><b>同じスイーツがそろう</b>と メダルがふえるよ✨<br>レアなスイーツほど <b>おおあたり</b>！<br>メダルが たりなくなるか、<b>「やめる」</b>でおしまい。<br>ふやして かえるか、すべて つかいきるか…運だめし🎰</p>
     <button class="btn" id="start" type="button">スタート</button>
-    <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
+    <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎤 ボイス</span><input class="vol" data-k="voice" type="range" min="0" max="100" step="1" aria-label="ボイス"><span class="vol-n" data-k="voice"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
     <p class="lead" id="best"></p>
     <button class="btn btn--sub" id="reset" type="button" hidden style="min-width:0;font-size:12px">🧪 メダルを50にもどす（試作用）</button>
     <details class="credit"><summary class="credit__ttl">CREDIT</summary><ul>
@@ -411,7 +411,7 @@
    <div class="sheet" id="sheet" hidden>
     <div class="sheet__in">
       <p class="sheet__t">⚙ せってい・あたり表</p>
-      <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
+      <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎤 ボイス</span><input class="vol" data-k="voice" type="range" min="0" max="100" step="1" aria-label="ボイス"><span class="vol-n" data-k="voice"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
       <p style="font-size:11px;margin:2px 0 0;color:#916DB0">※かけ枚数にあわせて ばいりつがかわるよ</p>
       <div class="kkhelp">
         <p class="kkhelp__t">🌟 確変チャレンジって？</p>
@@ -472,11 +472,12 @@
       var kinds = [], medals = 50, peak = 50, running = false, state = 'idle', spin = 0, total = 0, pool = [], reels = [], S = 0, raf = 0, lastT = 0, hist = [], hits = 0, big = 0;
 
   // ---- おと（スイーツ合体と同じ素材・同じ音量設定）----
-  var AC = null, soundOn = true, vp = 70, bp = 40, VM = 1, BM = 1;
+  var AC = null, soundOn = true, vp = 70, bp = 40, vv = 70, VM = 1, BM = 1, VG = 1.0;
   function seGain(p){ return 2 * Math.pow(p / 100, 2); }
   function bgmGain(p){ return .35 * Math.pow(p / 100, 2.5); }
   try { var sv = localStorage.getItem('shii_vol2'); if (sv !== null) vp = Math.max(0, Math.min(100, +sv || 0)); var sb = localStorage.getItem('shii_bgmvol2'); if (sb !== null) bp = Math.max(0, Math.min(100, +sb || 0)); } catch (e) {}
-  VM = seGain(vp); soundOn = vp > 0; BM = bgmGain(bp);
+  try { var sw = localStorage.getItem('shii_vvol'); if (sw !== null) vv = Math.max(0, Math.min(100, +sw || 0)); } catch (e) {}
+  VM = seGain(vp); soundOn = vp > 0; BM = bgmGain(bp); VG = seGain(vv);
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
   function acx(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
   function load(url, cb){
@@ -484,21 +485,23 @@
       return new Promise(function(res, rej){ var pr = AC.decodeAudioData(ab, res, rej); if (pr && pr.catch) pr.catch(rej); });
     }).then(cb).catch(function(){}); } catch (e) {}
   }
-  var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
+  var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vr3: 'se/v-reach3.mp3', vk: 'se/v-kk.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
   function seLoad(){ try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (!SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
   // ボイスのセリフを、小窓の吹き出しにも出す（空のものは出さない）
-  var VTXT = { vw: 'これだよね！', vz: '家 帰りますぅ〜', vz2: 'つんだ！', vz3: 'つみました…', vz4: 'ぎゃー', vr: 'なんだ？', vr2: 'わかんない…', vh: 'まちがいないっほんとに', vh2: 'やばい！' };
+  var VTXT = { vw: 'これだよね！', vz: '家 帰りますぅ〜', vz2: 'つんだ！', vz3: 'つみました…', vz4: 'ぎゃー', vr: 'なんだ？', vr2: 'わかんない…', vr3: 'これなに？', vk: '過呼吸がはじまる', vh: 'まちがいないっほんとに', vh2: 'やばい！' };
   function voiceSay(k){
     var t = VTXT[k]; if (!t) return;
-    var w = $('swin'); $('vsay').textContent = t; w.classList.remove('v-on'); void w.offsetWidth; w.classList.add('v-on', 'is-on');
+    var w = $('swin'), vs = $('vsay'); vs.textContent = t; vs.style.fontSize = ''; var ms = document.createElement('span'); ms.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:700;font-size:15px'; ms.textContent = t; w.appendChild(ms);
+    var tw = ms.getBoundingClientRect().width, av = w.clientWidth * .64 - 34; ms.remove(); if (tw > av) vs.style.fontSize = Math.max(10, Math.floor(15 * av / tw)) + 'px'; w.classList.remove('v-on'); void w.offsetWidth; w.classList.add('v-on', 'is-on');
     clearTimeout(voiceSay.t); voiceSay.t = setTimeout(function(){ w.classList.remove('v-on'); }, 1700);
   }
-  var SEV = { vz: ['vz', 'vz2', 'vz3', 'vz4'], vr: ['vr', 'vr2'], vh: ['vh', 'vh2'] };
+  var SEV = { vz: ['vz', 'vz2', 'vz3', 'vz4'], vh: ['vh', 'vh2'] };
   function sePlay(k, rate, vol){
-    if (!soundOn) return;
+    var isV = k.charAt(0) === 'v';
+    if (isV ? vv <= 0 : !soundOn) return;
     var kk0 = k;
     if (SEV[k]){ var ok = SEV[k].filter(function(x){ return SE[x]; }); if (ok.length) k = ok[Math.floor(Math.random() * ok.length)]; }
-    try { acx(); if (!SE[k]) return; voiceSay(k); var s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SE[k]; s.playbackRate.value = rate || 1; g.gain.value = (vol || .6) * VM; s.connect(g); g.connect(AC.destination); s.start(0); } catch (e) {}
+    try { acx(); if (!SE[k]) return; voiceSay(k); var s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SE[k]; s.playbackRate.value = rate || 1; g.gain.value = (vol || .6) * (isV ? VG : VM); s.connect(g); g.connect(AC.destination); s.start(0); } catch (e) {}
   }
   function tone(f, d, type, vol){
     if (!soundOn) return;
@@ -521,11 +524,12 @@
   }
   function bgmSwitch(){ if (!running || bp <= 0) return; bgmStop(); bgmPlay(); }
   function bgmStop(){ bgmWant = false; try { if (bgmSrc){ bgmSrc.stop(0); bgmSrc.disconnect(); } } catch (e) {} bgmSrc = null; }
-  function volLabels(){ [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.value = r.dataset.k === 'bgm' ? bp : vp; }); [].forEach.call(document.querySelectorAll('.vol-n'), function(n){ n.textContent = n.dataset.k === 'bgm' ? bp : vp; }); }
+  function volLabels(){ [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.value = r.dataset.k === 'bgm' ? bp : r.dataset.k === 'voice' ? vv : vp; }); [].forEach.call(document.querySelectorAll('.vol-n'), function(n){ n.textContent = n.dataset.k === 'bgm' ? bp : n.dataset.k === 'voice' ? vv : vp; }); }
   function setVol(k, v){
     v = Math.max(0, Math.min(100, +v || 0));
     if (k === 'bgm'){ bp = v; BM = bgmGain(bp); try { localStorage.setItem('shii_bgmvol2', String(bp)); } catch (e) {}
       if (bp <= 0) bgmStop(); else if (!$('play').hidden && running){ bgmVol(); bgmPlay(); } else bgmVol(); }
+    else if (k === 'voice'){ vv = v; VG = seGain(vv); try { localStorage.setItem('shii_vvol', String(vv)); } catch (e) {} }
     else { vp = v; VM = seGain(vp); soundOn = vp > 0; try { localStorage.setItem('shii_vol2', String(vp)); } catch (e) {} }
     volLabels();
   }
@@ -766,7 +770,7 @@
     setTimeout(function(){ land(1, cur.syms[1]); }, 1300 + dl);
     setTimeout(function(){
       var rr = reach && cur.syms[0] === cur.syms[1];
-      if (rr){ sePlay('vr', 1, 1); $('say').textContent = 'リーチ…！？🥺'; chibiPop('reach'); }
+      if (rr){ var strong = yl >= 2 || !!cur.ch || (cur.kind === 'tri' && cur.st >= 3) || Math.random() < .2; var rk = strong ? 'vr' : 'vr2'; if (Math.random() < .5) rk = 'vr3'; if (strong || !KK || rk === 'vr3') sePlay(rk, 1, 1); $('say').textContent = strong ? 'リーチ！！' : 'リーチ…！？🥺'; chibiPop('reach'); }
       land(2, cur.syms[2], rr ? 1 : 0);
     }, 1900 + dl);
   }
@@ -855,7 +859,7 @@
     cur.win.forEach(function(i){ reels[i].el.classList.add('is-win'); });
     if (cur.pass){
       KK = { left: KKN, mult: cur.ch.mult, chain: 1, gain: 0, nm: cur.ch.nm }; saveM(); bgmSwitch(); $('machine').classList.add('is-flash', 'is-kk'); $('stage').classList.add('is-kk'); kkBg(); cutIn('確変\nとつにゅう！！', true); confetti(46, kinds, true); flashScreen(); shake();
-      popText('🌟確変！'); sePlay('win', 1, .9); setTimeout(function(){ sePlay('vw', 1, 1); }, 300); $('say').textContent = '確変とっぱ！！🌟 ' + KKN + 'かいあたり！';
+      popText('🌟確変！'); sePlay('win', 1, .9); setTimeout(function(){ sePlay('vk', 1, 1); }, 300); $('say').textContent = '確変とっぱ！！🌟 ' + KKN + 'かいあたり！';
       $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
     } else {
@@ -948,7 +952,7 @@
   window.addEventListener('resize', function(){ if (running && reels.length){ measure(); reels.forEach(put); } });
   $('gear').addEventListener('click', function(){ $('sheet').hidden = false; });
   $('sheetx').addEventListener('click', function(){ $('sheet').hidden = true; });
-  volLabels(); [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.addEventListener('input', function(){ setVol(r.dataset.k, r.value); }); r.addEventListener('change', function(){ if (r.dataset.k === 'se' && soundOn) tone(660, .12, 'sine', .12); }); });
+  volLabels(); [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.addEventListener('input', function(){ setVol(r.dataset.k, r.value); }); r.addEventListener('change', function(){ if (r.dataset.k === 'se' && soundOn) tone(660, .12, 'sine', .12); if (r.dataset.k === 'voice' && vv > 0){ seLoad(); setTimeout(function(){ sePlay('vw', 1, 1); }, 120); } }); });
   $('start').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
   $('f-again').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
   $('reset').addEventListener('click', function(){ SHP.wr(MK, { m: START, z: '', p: START, sub: 0, sd: '', sn: 0, kk: null }); showBest(); });
