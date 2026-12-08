@@ -329,6 +329,12 @@
   .pk__stage.is-lt .chbar { background: linear-gradient(90deg, #F7B500, #FF6FA3, #8E6FD0, #3CC8FF, #F7B500); background-size: 300% 100%; }
   .pk__stage.is-lt .machine { padding-top: 40px; }
   @keyframes ltglow { to { box-shadow: 0 0 0 4px #FF8EC6, 0 0 32px 10px rgba(255,120,190,.85); } }
+  .bets .mashi { flex: 0 0 auto; min-width: 58px; height: 36px; border-radius: 12px; border: 2px solid #F2B8CB; background: #fff; color: #D9648F; font-weight: 700; font-size: 11px; line-height: 1.1; padding: 0 6px; margin-left: auto; }
+  .bets .mashi small { display: block; font-size: 12px; } .bets .mashi[aria-pressed="true"] { background: #FF8A3C; border-color: #FF8A3C; color: #fff; }
+  .bets .mashi:disabled { opacity: .5; }
+  .reel.is-tap { box-shadow: inset 0 0 0 3px #FF8A3C, 0 0 12px 2px rgba(255,138,60,.7); animation: tappulse .5s ease-in-out infinite alternate; cursor: pointer; touch-action: manipulation; }
+  .reel.is-tap::after { content: "👆"; position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); font-size: 26px; animation: tapbob .5s ease-in-out infinite alternate; z-index: 5; }
+  @keyframes tappulse { to { box-shadow: inset 0 0 0 3px #FFD23C, 0 0 18px 4px rgba(255,210,60,.9); } } @keyframes tapbob { to { transform: translateX(-50%) translateY(-8px); } }
 </style>
 </head>
 <body>
@@ -410,7 +416,7 @@
       <div id="cutin" aria-hidden="true" hidden><div class="ci__bg"></div><img class="ci__img" id="ciimg" src="img/shii-santa.webp" alt=""><p class="ci__t" id="cutint"></p></div>
     </div>
     <div class="pk__ctl">
-      <div class="bets" id="bets"><span class="bets__l" id="betl">かけ枚数</span><button type="button" data-b="3">3</button><button type="button" data-b="6">6</button><button type="button" data-b="15">15</button><button type="button" data-b="30">30</button></div>
+      <div class="bets" id="bets"><span class="bets__l" id="betl">かけ枚数</span><button type="button" data-b="3">3</button><button type="button" data-b="6">6</button><button type="button" data-b="15">15</button><button type="button" data-b="30">30</button><button type="button" class="mashi" id="mashi" aria-pressed="false"></button></div>
       <div class="pk__row"><button class="btn lever" id="lever" type="button">🎰 レバーをひく（🪙3）</button><button class="btn btn--sub pk__auto" id="auto" type="button">▶ オート</button></div>
     </div>
    </div>
@@ -748,9 +754,10 @@
   function clampBet(){ if (KK) return; var i = BETS.indexOf(bet); while (i > 0 && BETS[i] > medals) i--; bet = BETS[i]; }
   function renderBet(dis){
     clampBet();
-    [].forEach.call($('bets').querySelectorAll('button'), function(b){ var v = +b.dataset.b; b.setAttribute('aria-pressed', v === bet ? 'true' : 'false'); b.disabled = !!dis || !!KK || v > medals; });
+    [].forEach.call($('bets').querySelectorAll('button[data-b]'), function(b){ var v = +b.dataset.b; b.setAttribute('aria-pressed', v === bet ? 'true' : 'false'); b.disabled = !!dis || !!KK || v > medals; });
     [].forEach.call(document.querySelectorAll('.pay td[data-b]'), function(td){ td.textContent = Math.round(+td.dataset.b * bet / BET) + ''; });
     $('betl').textContent = KK ? '🔒 かけ枚数' : 'かけ枚数';
+    $('mashi').disabled = !!dis;
     lvLabel();
   }
   function setBet(v){ if (state !== 'idle' || KK) return; bet = v; renderBet(false); saveM(); $('say').textContent = KK ? '確変中！ レバーをひいてね🌟' : bet + 'まい かけるよ。レバーをひいてね'; tone(600, .06, 'triangle', .1); }
@@ -765,6 +772,36 @@
     syncAuto();
     if (auto && (KK ? KK.left > 0 : medals >= BET)) setTimeout(function(){ if (running && state === 'idle' && auto) lever(); }, 800);
   }
+  // ---- 目押し：リールを自分でタップしてとめる（出る絵は あらかじめ決まっている。ひきこみでかならず その絵にとまる）----
+  var mashi = false; try { mashi = localStorage.getItem('shii_mashi') === '1'; } catch (e) {}
+  function mashiOn(){ return mashi && !auto; }
+  function mashiLabel(){ var b = $('mashi'); b.innerHTML = '🎯目押し<small>' + (mashi ? 'ON' : 'OFF') + '</small>'; b.setAttribute('aria-pressed', mashi ? 'true' : 'false'); }
+  var mashiN = 0, mashiT = 0;
+  function mashiStart(wait){
+    mashiN = 0; clearTimeout(mashiT);
+    setTimeout(function(){
+      if (state !== 'spin') return;
+      reels.forEach(function(r){ if (r.mode === 'spin'){ r.can = true; r.el.classList.add('is-tap'); } });
+      $('say').textContent = '👆 リールをタップしてとめよう！';
+      mashiT = setTimeout(function autoStop(){ var i = -1; reels.forEach(function(r, k){ if (i < 0 && r.can && r.mode === 'spin') i = k; }); if (i >= 0){ mashiStop(i); mashiT = setTimeout(autoStop, 500); } }, 12000);
+    }, wait);
+  }
+  function mashiStop(i){
+    var r = reels[i]; if (!r.can || r.mode !== 'spin') return;
+    r.can = false; r.el.classList.remove('is-tap'); mashiN++;
+    var idxs = [], k; for (k = 0; k < r.L; k++) if (r.seq[k] === cur.syms[i]) idxs.push(k);
+    var f = Math.floor(r.pos), best = 1e9, bi = idxs[0];
+    idxs.forEach(function(x){ var d = (((f - (x - 1)) % r.L) + r.L) % r.L; if (d < 1) d += r.L; if (d < best){ best = d; bi = x; } });
+    r.from = r.pos; r.to = f - best; r.dur = 220 + best * 70; r.t0 = performance.now(); r.mode = 'land';
+    if (mashiN === 2){
+      var st = []; reels.forEach(function(q, kk){ if (!q.can && q.mode !== 'spin') st.push(kk); });
+      if (st.length === 2 && cur.syms[st[0]] === cur.syms[st[1]] && (cur.kind === 'tri' || cur.kind === 'pair')){
+        var yl2 = KK ? 0 : ykLevel(cur), strong = yl2 >= 2 || !!cur.ch || (cur.kind === 'tri' && cur.st >= 3) || Math.random() < .2, rk = strong ? 'vr' : 'vr2';
+        if (Math.random() < .5) rk = 'vr3'; if (strong || !KK || rk === 'vr3') sePlay(rk, 1, 1); $('say').textContent = strong ? 'リーチ！！' : 'リーチ…！？🥺'; chibiPop('reach');
+      }
+    }
+    if (mashiN >= 3) clearTimeout(mashiT);
+  }
   function launch(reach){
     landedN = 0; state = 'spin'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true; clearWin(); $('machine').classList.remove('is-flash'); ykClear();
     var yl = KK ? 0 : ykLevel(cur), dl = yl >= 3 ? 1300 : 0;      // 激アツ・ゴールドは「ため」を長めに
@@ -772,6 +809,7 @@
     if (yl >= 3) setTimeout(function(){ ykClear(); }, 350 + dl + 250);
     tone(440, .08, 'triangle', .1); setTimeout(function(){ tone(660, .1, 'triangle', .1); }, 70);
     reels.forEach(function(r){ r.mode = 'spin'; r.speed = 7.5 + Math.random(); });
+    if (mashiOn()) return mashiStart(350 + dl + 300);
     setTimeout(function(){ land(0, cur.syms[0]); }, 700 + dl);
     setTimeout(function(){ land(1, cur.syms[1]); }, 1300 + dl);
     setTimeout(function(){
@@ -970,7 +1008,10 @@
   function menu(){ chOff(); auto = false; document.body.classList.remove('kk-on', 'pk-on'); $('sheet').hidden = true; $('cutin').hidden = true; $('kkpick').hidden = true; $('roul').hidden = true; running = false; state = 'idle'; bgmStop(); cancelAnimationFrame(raf); $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
 
   $('lever').addEventListener('click', lever);
-  [].forEach.call($('bets').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ setBet(+b.dataset.b); }); });
+  [].forEach.call($('bets').querySelectorAll('button[data-b]'), function(b){ b.addEventListener('click', function(){ setBet(+b.dataset.b); }); });
+  $('reels').addEventListener('pointerdown', function(e){ var el = e.target.closest ? e.target.closest('.reel') : null; if (!el) return; var i = [].indexOf.call($('reels').children, el); if (i >= 0 && state === 'spin' && reels[i] && reels[i].can){ e.preventDefault(); mashiStop(i); } });
+  $('mashi').addEventListener('click', function(){ if (state !== 'idle') return; mashi = !mashi; try { localStorage.setItem('shii_mashi', mashi ? '1' : '0'); } catch (e) {} mashiLabel(); $('say').textContent = mashi ? '目押しON！ レバーのあと リールをタップしてね' : '目押しOFF（じどうでとまるよ）'; });
+  mashiLabel();
   $('auto').addEventListener('click', function(){ auto = !auto; syncAuto(); if (auto && running && state === 'idle' && (KK ? KK.left > 0 : medals >= BET)) lever(); });
   $('kkforce').addEventListener('click', function(){ forceKK = true; $('kkforce').textContent = '🧪 つぎのレバーのあと 確変チャレンジが出ます'; $('sheet').hidden = true; });
   window.addEventListener('resize', function(){ if (running && reels.length){ measure(); reels.forEach(put); } });
