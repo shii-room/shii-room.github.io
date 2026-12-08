@@ -361,6 +361,11 @@
   .kkst li { counter-increment: k; position: relative; padding-left: 26px; }
   .kkst li::before { content: counter(k); position: absolute; left: 0; top: 1px; width: 19px; height: 19px; border-radius: 50%; background: #F0A93A; color: #fff; font-weight: 700; font-size: 12px; text-align: center; line-height: 19px; }
   .pk__ov .kkst { font-size: 12px; gap: 3px; margin: 0 4px; } .pk__ov .kkst li { padding-left: 24px; }
+  .flowv { position: fixed; inset: 0; z-index: 95; background: rgba(60,25,50,.88); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 10px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  .flowv[hidden] { display: none; }
+  .flowv__bar { position: sticky; top: 0; z-index: 2; text-align: center; padding: calc(14px + env(safe-area-inset-top)) 0 10px; background: linear-gradient(rgba(60,25,50,.95) 70%, rgba(60,25,50,0)); }
+  .flowv__bar .btn { min-width: 0; padding: 8px 22px; font-size: 14px; }
+  .flowv img { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto 14px; border-radius: 8px; background: #fff; }
   .kkhelp { background: #FFF8E1; border: 2px solid #FFD46B; border-radius: 14px; padding: 10px 10px 8px; margin: 6px 0 8px; }
   .kkhelp__t { font-weight: 700; color: #B8680A; margin: 0 0 6px; font-size: 14px; }
   .kkhelp__n { font-size: 11px; margin: 6px 0 0; color: #916DB0; }
@@ -481,6 +486,12 @@
       <div class="pk__row"><button class="btn lever" id="lever" type="button">🎰 レバーをひく（🪙3）</button><button class="btn btn--sub pk__auto" id="auto" type="button">▶ オート</button></div>
     </div>
    </div>
+   <div class="flowv" id="flowv" hidden>
+    <div class="flowv__bar"><button class="btn" id="flowx" type="button">✕ とじる</button></div>
+    <img src="img/flow-flowchart.webp" alt="スイーツスロットのフローチャート" loading="lazy">
+    <img src="img/flow-pies.webp" alt="ラッシュ終了時の割合" loading="lazy">
+    <div class="flowv__bar"><button class="btn" id="flowx2" type="button">✕ とじる</button></div>
+   </div>
    <div class="sheet" id="sheet" hidden>
     <div class="sheet__in">
       <p class="sheet__t">⚙ せってい・あたり表</p>
@@ -490,6 +501,7 @@
         <p class="kkhelp__t">🌟 ラッシュチャレンジって？</p>
         <ol class="kkst"><li>レバーのあと <b>ときどき</b>（70回に1回くらい）チャンスが くる！突破率は70%なので、スイーツラッシュに入れるのは <b>99回に1回くらい</b></li><li><b>1かいだけ</b>まわす。3つそろえば <b>突破！</b>（突破率 <b>70%</b>）</li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>×2</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>プレミアムラッシュ</b>に！ 以降は <b>あたり×2</b>、継続率は <b>80%</b>！</li></ol>
                 <p class="kkhelp__n">※スイーツラッシュ中は かけ枚数を かえられないよ</p>
+                <button class="btn btn--sub" id="flowbtn" type="button" style="min-width:0;font-size:13px;margin-top:8px">📊 フローチャートと確率を見る</button>
       </div>
       <table class="pay">
         <tr><td>★4 ガチャ限定 ×3</td><td data-b="300">300</td></tr>
@@ -1340,6 +1352,8 @@
   window.addEventListener('resize', function(){ if (running && reels.length){ measure(); reels.forEach(put); } });
   $('gear').addEventListener('click', function(){ $('sheet').hidden = false; });
   $('sheetx').addEventListener('click', function(){ $('sheet').hidden = true; });
+  $('flowbtn').addEventListener('click', function(){ $('flowv').hidden = false; $('flowv').scrollTop = 0; });
+  ['flowx', 'flowx2'].forEach(function(id){ $(id).addEventListener('click', function(){ $('flowv').hidden = true; }); });
   volLabels(); [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.addEventListener('input', function(){ setVol(r.dataset.k, r.value); }); r.addEventListener('change', function(){ if (r.dataset.k === 'se' && soundOn) tone(660, .12, 'sine', .12); if (r.dataset.k === 'voice' && vv > 0){ seLoad(); setTimeout(function(){ sePlay('vw', 1, 1); }, 120); } }); });
   $('start').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
   $('f-again').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
