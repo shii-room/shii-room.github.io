@@ -321,6 +321,9 @@
   .credit__ttl { font-weight: 700; font-size: 13px; letter-spacing: .14em; color: #D9648F; text-align: center; cursor: pointer; list-style: none; }
   .credit__ttl::-webkit-details-marker { display: none; } .credit__ttl::after { content: " ▼"; font-size: 10px; } .credit[open] .credit__ttl::after { content: " ▲"; }
   .credit ul { list-style: none; margin: 4px 0 0; padding: 0; text-align: left; } .credit a { color: #D9648F; text-decoration: underline; }
+  .swin #vsay { opacity: 0; animation: none; max-width: 60%; white-space: nowrap; }
+  .swin.v-on #vsay { opacity: 1; animation: swpop .35s cubic-bezier(.2,1.6,.4,1) both; font-weight: 700; }
+  .swin.v-on #say { opacity: 0 !important; animation: none; }
 </style>
 </head>
 <body>
@@ -372,7 +375,7 @@
           <div class="payline"></div>
         </div>
       </div>
-      <div class="pk__tray"><div class="swin" id="swin"><div class="swbg"></div><span class="swin__lb">✨ しぃの小窓 ✨</span><p class="say" id="say">レバーをひいてね</p><div class="swi" id="swi"><img id="swimg" src="img/chibi-a.webp" alt=""></div><img class="mini-chibi" id="pchibi" src="img/chibi-b.webp" alt="" width="68" height="120"></div></div>
+      <div class="pk__tray"><div class="swin" id="swin"><div class="swbg"></div><span class="swin__lb">✨ しぃの小窓 ✨</span><p class="say vsay" id="vsay"></p><p class="say" id="say">レバーをひいてね</p><div class="swi" id="swi"><img id="swimg" src="img/chibi-a.webp" alt=""></div><img class="mini-chibi" id="pchibi" src="img/chibi-b.webp" alt="" width="68" height="120"></div></div>
       <div class="pk__ov card kkpick" id="kkpick" hidden>
         <p class="ttl__en">KAKUHEN CHALLENGE</p>
         <p class="kkpick__t">🌟 確変チャレンジ！</p>
@@ -483,11 +486,19 @@
   }
   var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
   function seLoad(){ try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (!SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
+  // ボイスのセリフを、小窓の吹き出しにも出す（空のものは出さない）
+  var VTXT = { vw: 'これだよね！', vz: '家 帰りますぅ〜', vz2: 'つんだ！', vz3: 'つみました…', vz4: 'ぎゃー', vr: 'なんだ？', vr2: 'わかんない…', vh: 'まちがいないっほんとに', vh2: 'やばい！' };
+  function voiceSay(k){
+    var t = VTXT[k]; if (!t) return;
+    var w = $('swin'); $('vsay').textContent = t; w.classList.remove('v-on'); void w.offsetWidth; w.classList.add('v-on', 'is-on');
+    clearTimeout(voiceSay.t); voiceSay.t = setTimeout(function(){ w.classList.remove('v-on'); }, 1700);
+  }
   var SEV = { vz: ['vz', 'vz2', 'vz3', 'vz4'], vr: ['vr', 'vr2'], vh: ['vh', 'vh2'] };
   function sePlay(k, rate, vol){
     if (!soundOn) return;
+    var kk0 = k;
     if (SEV[k]){ var ok = SEV[k].filter(function(x){ return SE[x]; }); if (ok.length) k = ok[Math.floor(Math.random() * ok.length)]; }
-    try { acx(); if (!SE[k]) return; var s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SE[k]; s.playbackRate.value = rate || 1; g.gain.value = (vol || .6) * VM; s.connect(g); g.connect(AC.destination); s.start(0); } catch (e) {}
+    try { acx(); if (!SE[k]) return; voiceSay(k); var s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SE[k]; s.playbackRate.value = rate || 1; g.gain.value = (vol || .6) * VM; s.connect(g); g.connect(AC.destination); s.start(0); } catch (e) {}
   }
   function tone(f, d, type, vol){
     if (!soundOn) return;
@@ -712,7 +723,7 @@
     kind = SWP[kind] ? kind : 'win';
     var w = $('swin'), c = $('pchibi'), i, e, n = kind === 'fail' ? 8 : 14, set = SWP[kind];
     c.src = 'img/chibi-' + SWI[kind] + '.webp';
-    w.className = 'swin'; void w.offsetWidth; w.classList.add('is-on', 'fx-' + kind); c.classList.add('is-show');
+    var von = w.classList.contains('v-on'); w.className = 'swin'; void w.offsetWidth; w.classList.add('is-on', 'fx-' + kind); if (von) w.classList.add('v-on'); c.classList.add('is-show');
     for (i = 0; i < n; i++){
       e = document.createElement('span'); e.className = 'swp'; e.textContent = set[i % set.length];
       e.style.left = (20 + Math.random() * 70) + '%'; e.style.setProperty('--dx', (Math.random() * 90 - 45).toFixed(0) + 'px'); e.style.setProperty('--dy', (kind === 'fail' ? 80 : kind === 'hot' ? -90 : -70 - Math.random() * 50).toFixed(0) + 'px');
@@ -943,7 +954,7 @@
   $('reset').addEventListener('click', function(){ SHP.wr(MK, { m: START, z: '', p: START, sub: 0, sd: '', sn: 0, kk: null }); showBest(); });
   $('giveup').addEventListener('click', function(){ if (running && state === 'idle') finish(false); });
   if (PREVIEW){ $('pv').hidden = false; $('kkforce').hidden = false; }
-  if (PREVIEW) window.__dbg = { chibiPop: chibiPop, yokoku: yokoku, cutIn: cutIn, shake: shake };
+  if (PREVIEW) window.__dbg = { voiceSay: voiceSay, chibiPop: chibiPop, yokoku: yokoku, cutIn: cutIn, shake: shake };
   showBest();
   SHP.preload(makePool(), function(){});
 })();
