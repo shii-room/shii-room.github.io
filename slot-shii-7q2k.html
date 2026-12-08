@@ -513,8 +513,8 @@
         <tr><td>そろうライン</td><td>よこ3本・ななめ2本</td></tr>
         <tr><td>予告「チャンス？」</td><td>あたるかも（半分くらい）</td></tr>
         <tr><td>予告「チャンス！」</td><td>何かあたり かくてい</td></tr>
-        <tr><td>予告「激アツ！！」</td><td>3つそろい以上かくてい</td></tr>
-        <tr><td>予告「★ゴールド★」</td><td>★3以上かくてい</td></tr>
+        <tr><td>予告「激アツ！！」</td><td>3つそろい以上＋しぃランプ点灯</td></tr>
+        <tr><td>予告「★ゴールド★」</td><td>★3以上＋しぃランプ点灯</td></tr>
         <tr><td>チャレンジ中の「突破濃厚」</td><td>ほぼ突破</td></tr>
       </table>
       <button class="btn btn--sub" id="kkforce" type="button" hidden style="min-width:0;font-size:12px">🧪 ラッシュチャレンジをためす（試作用）</button>
@@ -810,7 +810,7 @@
   // 通常のレバーのあと、ときどき（2%）「ラッシュチャレンジ」のチャンス。3しゅるいから えらんで、1回だけ挑戦。
   // とっぱすると 10かい れんぞくで3つそろい（メダルもいらない）。10かいおわるたびに 50% で つづく。
   var KKT = [ { nm: 'ラッシュチャレンジ', rate: .70, mult: 2 } ];
-  var KKN = 10, KKCONT = .50, KKTRIG = .01443, KKBASE = .12, PT = { 2: 24, 3: 60, 4: 300 }, forceKK = false;
+  var KKN = 10, KKCONT = .50, KKTRIG = .01443, KKTRIG_X = 0, KKBASE = .12, PT = { 2: 24, 3: 60, 4: 300 }, forceKK = false;
   function kkPts(st){ return Math.max(1, Math.round(PT[st] * KKBASE * KK.mult)); }
   function drawKK(){
     var x = Math.random(), st = x < .03 ? 4 : x < .20 ? 3 : 2, c = kinds.filter(function(s){ return st === 2 ? stars(s) <= 2 : stars(s) === st; });
@@ -1079,7 +1079,7 @@
   }
   function launch(reach){
     landedN = 0; state = 'spin'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true; clearWin(); $('machine').classList.remove('is-flash'); ykClear();
-    var yl = (KK || cur.seven) ? 0 : ykLevel(cur), dl = yl >= 3 ? 1300 : 0;      // 激アツ・ゴールドは「ため」を長めに
+    var yl = (KK || cur.seven) ? 0 : ykLevel(cur), dl = yl >= 3 ? 1300 : 0; cur.yl = yl;      // 激アツ・ゴールドは「ため」を長めに
     setTimeout(function(){ yokoku(yl); }, 350);
     if (yl >= 3) setTimeout(function(){ ykClear(); }, 350 + dl + 250);
     tone(440, .08, 'triangle', .1); setTimeout(function(){ tone(660, .1, 'triangle', .1); }, 70);
@@ -1148,7 +1148,7 @@
       $('machine').classList.remove('is-flash');
       if (KK){ if (KK.left <= 0) kkEnd(); else idleReady(); return; }
       if (medals < BET){ finish(true); return; }
-      var trig = forceKK || Math.random() < KKTRIG; forceKK = false;
+      var trig = forceKK || (!cur.ch && !cur.seven && ((cur.yl || 0) >= 3 || Math.random() < KKTRIG_X)); forceKK = false;      // 激アツ・ゴールド予告が出たら かならずランプ点灯（ほかは ごくまれ）
       if (trig) lampOn(); else idleReady();
     }, delay);
   }
