@@ -356,6 +356,9 @@
   .swbg { position: absolute; inset: 0; z-index: 0; background: linear-gradient(rgba(255,245,250,.04), rgba(255,235,244,.1)), var(--room, url(img/room-pastel.webp)) center 60% / cover no-repeat; transition: opacity .3s; }
   .pk__stage.is-kk .swbg { background: linear-gradient(rgba(255,226,150,.38), rgba(255,200,110,.3)), url(img/room-pastel.webp) center 60% / cover no-repeat; }
   .swin.is-on .swbg { opacity: .3; }
+  .swgain { position: absolute; left: 8px; top: 28px; z-index: 5; font-family: var(--en); font-weight: 900; font-size: 15px; line-height: 1; color: #B8680A; background: linear-gradient(#FFF6C9, #FFE07A); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #F0B648, 0 2px 4px rgba(150,90,20,.3); border-radius: 12px; padding: 3px 9px; white-space: nowrap; }
+  .swgain[hidden] { display: none; }
+  .swgain.is-big { font-size: 18px; color: #D9304E; background: linear-gradient(#FFF0F4, #FFC2D3); box-shadow: 0 0 0 1.5px #F7799F, 0 2px 4px rgba(150,40,80,.3); }
   .swin__lb { z-index: 4; background: rgba(255,255,255,.85); border-radius: 10px; padding: 1px 8px; }
   .kkst { margin: 0; padding: 0; list-style: none; counter-reset: k; text-align: left; font-size: 13px; line-height: 1.45; display: grid; gap: 5px; }
   .kkst li { counter-increment: k; position: relative; padding-left: 26px; }
@@ -450,7 +453,7 @@
           <div class="nvb" id="nvb" style="display:none"><i></i><i></i><i></i></div>
         </div>
       </div>
-      <div class="pk__tray"><div class="swin" id="swin"><div class="swbg"></div><img class="slamp" id="slamp" src="img/shii-lamp.webp" alt="しぃランプ"><span class="swin__lb">✨ しぃの小窓 ✨</span><p class="say vsay" id="vsay"></p><p class="say" id="say">レバーをひいてね</p><div class="swi" id="swi"><img id="swimg" src="img/chibi-a.webp" alt=""></div><img class="mini-chibi" id="pchibi" src="img/chibi-b.webp" alt="" width="68" height="120"></div></div>
+      <div class="pk__tray"><div class="swin" id="swin"><div class="swbg"></div><img class="slamp" id="slamp" src="img/shii-lamp.webp" alt="しぃランプ"><span class="swin__lb">✨ しぃの小窓 ✨</span><span class="swgain" id="swgain" hidden></span><p class="say vsay" id="vsay"></p><p class="say" id="say">レバーをひいてね</p><div class="swi" id="swi"><img id="swimg" src="img/chibi-a.webp" alt=""></div><img class="mini-chibi" id="pchibi" src="img/chibi-b.webp" alt="" width="68" height="120"></div></div>
       <div class="pk__ov card kkpick rres" id="rres" hidden>
         <p class="ttl__en">RUSH RESULT</p>
         <p class="kkpick__t" id="rr-t">スイーツラッシュ しゅうりょう！</p>
@@ -508,7 +511,7 @@
         <tr><td>★3 豪華スイーツ ×3</td><td data-b="60">60</td></tr>
         <tr><td>★2 ふつうのスイーツ ×3</td><td data-b="24">24</td></tr>
         <tr><td>季節のスイーツ（ちがう3種）</td><td data-b="15">15</td></tr>
-        <tr><td>2つそろい</td><td data-b="3">3</td></tr>
+        <tr><td>2つそろい</td><td data-b="2">2</td></tr>
         <tr><td>そろわない</td><td data-b="0">0</td></tr>
         <tr><td>そろうライン</td><td>よこ3本・ななめ2本</td></tr>
         <tr><td>予告「チャンス？」</td><td>あたるかも（半分くらい）</td></tr>
@@ -696,7 +699,7 @@
     if (a.seven && b.seven && d.seven) return { kind: 'seven', pts: 0, win: [0, 1, 2] };
     if (a === b && b === d){ var st = Math.min(4, Math.max(2, stars(a))); return { kind: 'tri', st: st, pts: PT[st], win: [0, 1, 2] }; }
     if (a.t === ymt && b.t === ymt && d.t === ymt && a !== b && b !== d && a !== d) return { kind: 'theme', pts: 15, win: [0, 1, 2] };
-    if (a === b || a === d || b === d){ var m = (a === b || a === d) ? a : b; if (stars(m) <= 2) return { kind: 'pair', pts: 3, win: a === b ? [0, 1] : a === d ? [0, 2] : [1, 2] }; }
+    if (a === b || a === d || b === d){ var m = (a === b || a === d) ? a : b; if (stars(m) <= 2) return { kind: 'pair', pts: 2, win: a === b ? [0, 1] : a === d ? [0, 2] : [1, 2] }; }
     return null;
   }
   function gridWins(cols){
@@ -784,7 +787,7 @@
     return { lp: !!d.lp, m: m, z: (m < BET && !kk) ? (d.z || td) : '', p: Math.max(+d.p || 0, START), sub: +d.sub || 0, sd: d.sd || '', sn: +d.sn || 0, kk: kk, b: BETS.indexOf(+d.b) >= 0 ? +d.b : 3 };
   }
   function saveM(){ M.m = medals; if (medals > M.p) M.p = medals; M.kk = KK; M.lp = lamp; M.b = bet; if (medals < BET && !KK){ if (!M.z) M.z = SHP.today(); } else M.z = ''; SHP.wr(MK, M); }
-  var TABLE = [ ['t4', .002, 300], ['t3', .010, 60], ['t2', .025, 24], ['theme', .02, 15], ['pair', .20, 3] ];   // のこりは「そろわない」
+  var TABLE = [ ['t4', .002, 300], ['t3', .010, 60], ['t2', .025, 24], ['theme', .02, 15], ['pair', .20, 2] ];   // のこりは「そろわない」
   function draw(kinds, ymt){
     var x = Math.random(), acc = 0, i, row = null;
     for (i = 0; i < TABLE.length; i++){ acc += TABLE[i][1]; if (x < acc){ row = TABLE[i]; break; } }
@@ -798,7 +801,7 @@
     if (row && row[0] === 'pair'){
       var A = pick(kinds.filter(function(s){ return stars(s) <= 2; })), B = pick(kinds.filter(function(s){ return s !== A; })), pat = Math.floor(Math.random() * 3), syms, win;
       if (pat === 0){ syms = [A, A, B]; win = [0, 1]; } else if (pat === 1){ syms = [B, A, A]; win = [1, 2]; } else { syms = [A, B, A]; win = [0, 2]; }
-      return { pts: 3, syms: syms, win: win, kind: 'pair' };
+      return { pts: 2, syms: syms, win: win, kind: 'pair' };
     }
     // そろわない：3つとも ちがう（今月テーマの3つ組にならないように）
     var syms2, tries = 0;
@@ -1078,7 +1081,7 @@
     }
   }
   function launch(reach){
-    landedN = 0; state = 'spin'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true; clearWin(); $('machine').classList.remove('is-flash'); ykClear();
+    hideGain(); landedN = 0; state = 'spin'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true; clearWin(); $('machine').classList.remove('is-flash'); ykClear();
     var yl = (KK || cur.seven) ? 0 : ykLevel(cur), dl = yl >= 3 ? 1300 : 0; cur.yl = yl;      // 激アツ・ゴールドは「ため」を長めに
     setTimeout(function(){ yokoku(yl); }, 350);
     if (yl >= 3) setTimeout(function(){ ykClear(); }, 350 + dl + 250);
@@ -1127,9 +1130,10 @@
     if (pts >= 15) confetti(Math.min(70, 10 + Math.round(pts / 4)), [], true);
     if (!KK){ if (pts > 0) combo++; else combo = 0; showCombo(); }
     winHi();
-    if (KK || cur.kind === 'tri') say = (KK ? 'スイーツラッシュ！' : '') + (cur.st >= 3 ? 'おおあたりーー！！✨' : 'そろったー！✨'); else if (cur.kind === 'theme') say = '🎄 季節のスイーツ そろった！'; else if (cur.kind === 'pair') say = '2つそろい！メダルもどってきた'; else say = cur.slip ? 'とりこぼし…！おしい！' : 'ざんねん…つぎこそ！';
+    if (KK || cur.kind === 'tri') say = (KK ? 'スイーツラッシュ！' : '') + (cur.st >= 3 ? 'おおあたりーー！！✨' : 'そろったー！✨'); else if (cur.kind === 'theme') say = '🎄 季節のスイーツ そろった！'; else if (cur.kind === 'pair') say = '2つそろい！すこしもどってきた'; else say = cur.slip ? 'とりこぼし…！おしい！' : 'ざんねん…つぎこそ！';
     if (pts){
       popText('🪙+' + pts + '', pts >= 60);
+      showGain(pts);
       if (cur.kind === 'theme') setTimeout(function(){ popText('🎄季節そろい！'); }, 450);
       if (cur.kind === 'pair'){ sePlay('two', 1.1 + Math.min(combo, 8) * .05, .7); confetti(6, [], true); }
       else {
@@ -1297,6 +1301,8 @@
       setTimeout(function(){ showRush(g, c, rnm, rlt); }, 1500);
     }
   }
+  function showGain(n){ var g = $('swgain'); g.textContent = '🪙 +' + n; g.classList.toggle('is-big', n >= 60); g.hidden = false; }
+  function hideGain(){ $('swgain').hidden = true; }
   function clearWin(){ reels.forEach(function(r){ r.el.classList.remove('is-win'); }); hideLine(); }
   function showHist(){}
 
@@ -1330,7 +1336,7 @@
     if (!PREVIEW) SHP.daily();
     pool = makePool(); kinds = pickKinds();
     SHP.preload(pool, function(){});
-    combo = 0; medals = M.m; KK = M.kk; lamp = !!M.lp && !M.kk; lampHold = false; bet = M.b || 3; forceKK = false; $('kkpick').hidden = true; $('roul').hidden = true; $('rres').hidden = true; total = medals; peak = medals; spin = 0; hits = 0; big = 0; hist = []; state = 'idle'; running = true;
+    combo = 0; hideGain(); medals = M.m; KK = M.kk; lamp = !!M.lp && !M.kk; lampHold = false; bet = M.b || 3; forceKK = false; $('kkpick').hidden = true; $('roul').hidden = true; $('rres').hidden = true; total = medals; peak = medals; spin = 0; hits = 0; big = 0; hist = []; state = 'idle'; running = true;
     $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false; document.body.classList.add('pk-on'); window.scrollTo(0, 0);
     $('tot').textContent = medals; $('combo').hidden = true; ykClear(); $('rd').textContent = '0'; $('pchibi').src = 'img/chibi-b.webp';
     $('machine').classList.remove('is-flash'); idleReady();
