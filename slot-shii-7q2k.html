@@ -1368,12 +1368,14 @@
   $('rr-close').addEventListener('click', function(){ $('rres').hidden = true; tone(600, .06, 'triangle', .1); if (medals < BET) finish(true); else idleReady(); });
   $('auto').addEventListener('click', function(){ auto = !auto; syncAuto(); if (auto && state === 'spin'){ var q = 0; reels.forEach(function(r, k){ var ii = nv.on ? nv.order[nv.n + q] : k; if (r.can){ setTimeout(function(){ (nv.on ? naviStop : mashiStop)(nv.on ? ii : k); }, 500 + q * 450); q++; } }); } if (auto && running && state === 'idle' && (KK ? KK.left > 0 : medals >= BET)) lever(); });
   $('kkforce').addEventListener('click', function(){ forceKK = true; $('kkforce').textContent = '🧪 つぎのレバーのあと ラッシュチャレンジが出ます'; $('sheet').hidden = true; });
-  window.addEventListener('resize', function(){ if (running && reels.length){ measure(); reels.forEach(put); } });
+  function relayout(){ fitZoom(); if (running && reels.length){ measure(); reels.forEach(put); } }
+  window.addEventListener('resize', function(){ relayout(); setTimeout(relayout, 250); setTimeout(relayout, 700); });
+  window.addEventListener('orientationchange', function(){ setTimeout(relayout, 150); setTimeout(relayout, 500); setTimeout(relayout, 1000); });
   $('gear').addEventListener('click', function(){ $('sheet').hidden = false; });
   // iPadなど大きい画面では ぜんたいを ひろげて 小さく見えないように
   function fitZoom(){ var w = window.innerWidth, h = window.innerHeight, z = Math.max(1, Math.min(w / 470, h / 720, 2.2)), r = document.documentElement.style; z = Math.round(z * 100) / 100;
     r.setProperty('--z', z); r.setProperty('--dh', (h / 100 / z) + 'px'); r.setProperty('--dw', (w / 100 / z) + 'px'); }
-  fitZoom(); window.addEventListener('resize', fitZoom); window.addEventListener('orientationchange', function(){ setTimeout(fitZoom, 200); });
+  fitZoom();
   $('sheetx').addEventListener('click', function(){ $('sheet').hidden = true; });
   $('flowbtn').addEventListener('click', function(){ $('flowv').hidden = false; $('flowv').scrollTop = 0; });
   ['flowx', 'flowx2'].forEach(function(id){ $(id).addEventListener('click', function(){ $('flowv').hidden = true; }); });
