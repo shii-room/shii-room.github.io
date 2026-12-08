@@ -353,8 +353,8 @@
   @keyframes swsq { from { transform: scale(1,1); } to { transform: scale(1.06,.86); } }
   @keyframes swwave { from { transform: rotate(-5deg) translateX(-2px); } to { transform: rotate(5deg) translateX(2px); } }
   @keyframes swic { 0% { transform: translate(-50%,6px) scale(.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(-50%,-30px) scale(1.1); opacity: 0; } }
-  .swbg { position: absolute; inset: 0; z-index: 0; background: linear-gradient(rgba(255,245,250,.04), rgba(255,235,244,.1)), var(--room, url(img/room-a.webp)) center 62% / cover no-repeat; transition: opacity .3s; }
-  .pk__stage.is-kk .swbg { background: linear-gradient(rgba(255,244,214,.0), rgba(255,225,150,.1)), url(img/room-b.webp) center 62% / cover no-repeat; }
+  .swbg { position: absolute; inset: 0; z-index: 0; background: linear-gradient(rgba(255,245,250,.04), rgba(255,235,244,.1)), var(--room, url(img/room-pastel.webp)) center 60% / cover no-repeat; transition: opacity .3s; }
+  .pk__stage.is-kk .swbg { background: linear-gradient(rgba(255,226,150,.38), rgba(255,200,110,.3)), url(img/room-pastel.webp) center 60% / cover no-repeat; }
   .swin.is-on .swbg { opacity: .3; }
   .swin__lb { z-index: 4; background: rgba(255,255,255,.85); border-radius: 10px; padding: 1px 8px; }
   .kkst { margin: 0; padding: 0; list-style: none; counter-reset: k; text-align: left; font-size: 13px; line-height: 1.45; display: grid; gap: 5px; }
@@ -415,7 +415,7 @@
     <details class="credit"><summary class="credit__ttl">CREDIT</summary><ul>
       <li>BGM「石畳の下で」「ロケンロー」 / <a href="https://musmus.main.jp/" target="_blank" rel="noopener">MusMus</a></li>
       <li>効果音 / <a href="https://taira-komori.net/" target="_blank" rel="noopener">効果音で遊ぼう！（小森平）</a></li>
-      <li>しぃの小窓の背景 / <a href="https://game-materials.com/sweets-room/" target="_blank" rel="noopener">ゲームまてりあるず（Game Materials）</a>（AI生成素材）</li>
+      <li>しぃの小窓の背景 / <a href="https://booth.pm/ja/items/5643787" target="_blank" rel="noopener">此稀ロカのお部屋素材「パステル可愛い配信部屋」</a></li>
       <li>ケーキのイラスト / <a href="https://illustrator-factory.com/clip-art-of-various-cakes/" target="_blank" rel="noopener">Illustrator Factory</a></li>
       <li>豪華ケーキのイラスト / <a href="https://www.ac-illust.com/main/profile.php?id=ZSzHkq83&amp;area=1" target="_blank" rel="noopener">イラストAC（ねもとしょうが）</a></li>
       <li>シュトーレンのイラスト / <a href="https://www.ac-illust.com/main/detail.php?id=23310415" target="_blank" rel="noopener">イラストAC（おさしみ）</a></li>
@@ -1082,7 +1082,7 @@
     }, 1900 + dl);
   }
   // 小窓の部屋：ふだんは3種類からランダム、8回転ごとに模様がえ
-  var ROOMS = ['a', 'c', 'd'], roomN = 0;
+  var ROOMS = ['pastel'], roomN = 0;
   function roomChange(){ var r = ROOMS[Math.floor(Math.random() * ROOMS.length)]; document.querySelector('.swbg').style.setProperty('--room', 'url(img/room-' + r + '.webp)'); }
   roomChange();
   function lever(){ if (++roomN % 8 === 0) roomChange();
