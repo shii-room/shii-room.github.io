@@ -488,7 +488,7 @@
       <p style="font-size:11px;margin:2px 0 0;color:#916DB0">※かけ枚数にあわせて ばいりつがかわるよ</p>
       <div class="kkhelp">
         <p class="kkhelp__t">🌟 ラッシュチャレンジって？</p>
-        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（60回に1回くらい）チャンスが くる！突破できるのは <b>86回に1回くらい</b></li><li><b>1かいだけ</b>まわす。3つそろえば <b>突破！</b>（突破率 <b>70%</b>）</li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>×2</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>プレミアムラッシュ</b>に！ 以降は <b>あたり×2</b>、継続率は <b>80%</b>！</li></ol>
+        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（70回に1回くらい）チャンスが くる！突破率は70%なので、スイーツラッシュに入れるのは <b>99回に1回くらい</b></li><li><b>1かいだけ</b>まわす。3つそろえば <b>突破！</b>（突破率 <b>70%</b>）</li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>×2</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>プレミアムラッシュ</b>に！ 以降は <b>あたり×2</b>、継続率は <b>80%</b>！</li></ol>
                 <p class="kkhelp__n">※スイーツラッシュ中は かけ枚数を かえられないよ</p>
       </div>
       <table class="pay">
@@ -542,7 +542,7 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   // 小窓のセリフ：読めるように、ひとつ出したら さいてい 1.7秒は のこす（つぎのセリフは じゅんばんに出す）
-  var placeSay = function(){};
+  var placeSay = function(){}, sayNow = function(t){ $('say').textContent = t; };
   (function(){
     var el = document.getElementById('say'), de = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent'), HOLD = 1700, last = 0, q = [], tm = 0;
     // 文のとちゅうで折り返さないよう、文節（！や、で区切り）ごとに まとめて表示する
@@ -560,6 +560,8 @@
     } });
     // ふきだしを ミニキャラの すぐよこへ（遠すぎないように）
     placeSay = function(){ placeOne(el); placeOne(document.getElementById('vsay')); };
+    // リーチ・けっか など「いま」の出来事は、まえのセリフを待たず すぐ出す（あとから出ると ふしぜん）
+    sayNow = function(t){ q.length = 0; clearTimeout(tm); tm = 0; t = String(t); if (de.get.call(el) !== t) show(t); };
     function placeOne(el){
       var w = document.getElementById('swin'), swi = document.getElementById('swi'), pc = document.getElementById('pchibi'); if (!w || !el || !w.clientWidth) return;
       var W = w.clientWidth, bw = el.offsetWidth, al, aw, left, fl = false, ion = w.classList.contains('is-on') && pc && pc.classList.contains('is-show');
@@ -796,7 +798,7 @@
   // 通常のレバーのあと、ときどき（2%）「ラッシュチャレンジ」のチャンス。3しゅるいから えらんで、1回だけ挑戦。
   // とっぱすると 10かい れんぞくで3つそろい（メダルもいらない）。10かいおわるたびに 50% で つづく。
   var KKT = [ { nm: 'ラッシュチャレンジ', rate: .70, mult: 2 } ];
-  var KKN = 10, KKCONT = .50, KKTRIG = .0165, KKBASE = .12, PT = { 2: 24, 3: 60, 4: 300 }, forceKK = false;
+  var KKN = 10, KKCONT = .50, KKTRIG = .01443, KKBASE = .12, PT = { 2: 24, 3: 60, 4: 300 }, forceKK = false;
   function kkPts(st){ return Math.max(1, Math.round(PT[st] * KKBASE * KK.mult)); }
   function drawKK(){
     var x = Math.random(), st = x < .03 ? 4 : x < .20 ? 3 : 2, c = kinds.filter(function(s){ return st === 2 ? stars(s) <= 2 : stars(s) === st; });
@@ -1056,7 +1058,7 @@
       var rch = false, L; for (L = 0; L < 5; L++){ var kn = lineSyms(mk.cols, L).filter(Boolean); if (kn.length === 2 && kn[0] === kn[1]) rch = true; }
       if (rch){
         var yl2 = (KK || cur.seven) ? 0 : ykLevel(cur), strong = yl2 >= 2 || (cur.kind === 'tri' && cur.st >= 3) || Math.random() < .2, rk = strong ? 'vr' : 'vr2';
-        if (Math.random() < .5) rk = 'vr3'; if (strong || !KK || rk === 'vr3') sePlay(rk, 1, 1); $('say').textContent = strong ? 'リーチ！！' : 'リーチ…！？🥺'; chibiPop('reach');
+        if (Math.random() < .5) rk = 'vr3'; if (strong || !KK || rk === 'vr3') sePlay(rk, 1, 1); sayNow(strong ? 'リーチ！！' : 'リーチ…！？🥺'); chibiPop('reach');
       }
     }
     if (mashiN >= 3){
@@ -1077,7 +1079,7 @@
     setTimeout(function(){ landC(1, plan[1]); }, 1300 + dl);
     setTimeout(function(){
       var rr = reach && cur.syms[0] === cur.syms[1];
-      if (rr){ var strong = yl >= 2 || !!cur.ch || (cur.kind === 'tri' && cur.st >= 3) || Math.random() < .2; var rk = strong ? 'vr' : 'vr2'; if (Math.random() < .5) rk = 'vr3'; if (strong || !KK || rk === 'vr3') sePlay(rk, 1, 1); $('say').textContent = strong ? 'リーチ！！' : 'リーチ…！？🥺'; chibiPop('reach'); }
+      if (rr){ var strong = yl >= 2 || !!cur.ch || (cur.kind === 'tri' && cur.st >= 3) || Math.random() < .2; var rk = strong ? 'vr' : 'vr2'; if (Math.random() < .5) rk = 'vr3'; if (strong || !KK || rk === 'vr3') sePlay(rk, 1, 1); sayNow(strong ? 'リーチ！！' : 'リーチ…！？🥺'); chibiPop('reach'); }
       landC(2, plan[2], rr ? 1 : 0);
     }, 1900 + dl);
   }
@@ -1127,7 +1129,7 @@
       }
     } else tone(300, .16, 'sine', .08);
     if (cur.navimiss) say = 'ナビむし…！ あたり半分';
-    $('say').textContent = say; $('pchibi').src = hop ? 'img/chibi-a.webp' : 'img/chibi-b.webp';
+    sayNow(say); $('pchibi').src = hop ? 'img/chibi-a.webp' : 'img/chibi-b.webp';
     $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; if (pts){ $('pchibi').classList.add('is-hop'); chibiPop(cur.kind === 'tri' && cur.st >= 3 ? 'kk' : 'win'); }
     var delay = pts >= 9 ? 1400 : pts ? 900 : 500;
     setTimeout(function(){
