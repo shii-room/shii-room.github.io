@@ -324,6 +324,11 @@
   .swin #vsay { opacity: 0; animation: none; max-width: 64%; white-space: nowrap; }
   .swin.v-on #vsay { opacity: 1; animation: swpop .35s cubic-bezier(.2,1.6,.4,1) both; font-weight: 700; }
   .swin.v-on #say { opacity: 0 !important; animation: none; }
+  .roul__lb--lt { color: #fff; font-size: 17px; text-shadow: 0 1px 2px rgba(120,70,0,.7); width: 3em; margin-left: -1.5em; } .roul__lb--lt small { font-size: 10px; }
+  .pk__stage.is-lt { box-shadow: 0 0 0 4px #FFD23C, 0 0 24px 6px rgba(255,190,40,.8); animation: ltglow .8s ease-in-out infinite alternate; }
+  .pk__stage.is-lt .chbar { background: linear-gradient(90deg, #F7B500, #FF6FA3, #8E6FD0, #3CC8FF, #F7B500); background-size: 300% 100%; }
+  .pk__stage.is-lt .machine { padding-top: 40px; }
+  @keyframes ltglow { to { box-shadow: 0 0 0 4px #FF8EC6, 0 0 32px 10px rgba(255,120,190,.85); } }
 </style>
 </head>
 <body>
@@ -394,9 +399,10 @@
       <div class="pk__ov card roul" id="roul" hidden>
         <p class="ttl__en">CONTINUE ROULETTE</p>
         <p class="roul__t">🌟 継続ルーレット！</p>
+        <p class="lead" id="roulnote" style="font-size:12px;margin:0;font-weight:700;white-space:nowrap;line-height:1.5"></p>
         <div class="roul__box">
           <span class="roul__ptr">▼</span>
-          <div class="roul__wheel" id="wheel"><span class="roul__lb roul__lb--y">継続<small>50%</small></span><span class="roul__lb roul__lb--n">終了</span></div>
+          <div class="roul__wheel" id="wheel"></div>
           <span class="roul__hub">🌟</span>
         </div>
       </div>
@@ -415,7 +421,7 @@
       <p style="font-size:11px;margin:2px 0 0;color:#916DB0">※かけ枚数にあわせて ばいりつがかわるよ</p>
       <div class="kkhelp">
         <p class="kkhelp__t">🌟 確変チャレンジって？</p>
-        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（60回に1回くらい）チャンスが くる！突破できるのは <b>99回に1回くらい</b></li><li>ルーレットで <b>むずかしさ</b>が きまり、<b>1かいだけ</b>まわす。3つそろえば <b>突破！</b></li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>ばいがけ</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！</li></ol>
+        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（60回に1回くらい）チャンスが くる！突破できるのは <b>99回に1回くらい</b></li><li>ルーレットで <b>むずかしさ</b>が きまり、<b>1かいだけ</b>まわす。3つそろえば <b>突破！</b></li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>ばいがけ</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>上位ラッシュ</b>に！ 以降は <b>あたり×2</b>、継続率は <b>80%</b>！</li></ol>
         <table class="pay kkt"><tr><th>むずかしさ</th><th>突破</th><th>あたり</th><th>ルーレット</th></tr><tr><td>やさしい</td><td>80%</td><td>×1</td><td>50%</td></tr><tr><td>ふつう</td><td>50%</td><td>×5</td><td>35%</td></tr><tr><td>むずかしい</td><td>25%</td><td>×10</td><td>15%</td></tr></table>
         <p class="kkhelp__n">※確変中は かけ枚数を かえられないよ</p>
       </div>
@@ -753,7 +759,7 @@
   function syncAuto(){ $('auto').hidden = false; $('auto').textContent = auto ? '■ とめる' : '▶ オート'; }
   function idleReady(){
     state = 'idle'; $('lever').disabled = false; $('giveup').disabled = !!KK; lvLabel();
-    $('machine').classList.toggle('is-kk', !!KK); $('stage').classList.toggle('is-kk', !!KK); kkBg();
+    $('machine').classList.toggle('is-kk', !!KK); $('stage').classList.toggle('is-kk', !!KK); kkBg(); ltUi();
     $('say').textContent = KK ? '確変中！ レバーをひいてね🌟' : 'レバーをひいてね';
     renderBet(false);
     syncAuto();
@@ -852,7 +858,8 @@
     $('say').textContent = '確変チャレンジ中！3つそろえ〜！'; chOn(KKT[i]); launch(true);
   }
   function chOn(t){ $('chbar').innerHTML = '<b>🌟 確変チャレンジ中！</b><span>3つそろえば とっぱ！（' + t.nm + '・' + Math.round(t.rate * 100) + '% ×' + t.mult + '）</span>'; $('chbar').hidden = false; $('stage').classList.add('is-ch'); }
-  function chOff(){ $('chbar').hidden = true; $('stage').classList.remove('is-ch'); }
+  function ltUi(){ var on = !!(KK && KK.lt), cb = $('chbar'); $('stage').classList.toggle('is-lt', on); if (on){ cb.innerHTML = '<b>👑 上位ラッシュ中！</b><span>あたり×2・継続80%</span>'; cb.hidden = false; } else if (!$('stage').classList.contains('is-ch')) cb.hidden = true; }
+  function chOff(){ $('chbar').hidden = true; $('stage').classList.remove('is-ch'); ltUi(); }
   function chResult(){
     chOff();
     if (cur.cont) return kkEndResult();
@@ -868,16 +875,29 @@
     }
   }
   // 確変の10かいが おわったら、かならず「継続チャンス」。リールが回って、50% で そろえば つづく
+  var KKLT = .10, KKRUSH = .80;
   function kkEnd(){
     state = 'eval'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true;
-    var pass = Math.random() < KKCONT; cur = { cont: true, pass: pass, win: [] };
+    var x = Math.random(), res = KK && KK.lt ? (x < KKRUSH ? 'pass' : 'fail') : (x < KKLT ? 'lt' : x < KKCONT ? 'pass' : 'fail');
+    cur = { cont: true, pass: res !== 'fail', lt: res === 'lt', win: [] };
     $('machine').classList.add('is-flash'); sePlay('win', 1.2, .8); popText('継続チャンス！');
-    $('say').textContent = '継続チャンス！ 50%にかける🌟';
-    setTimeout(function(){ $('machine').classList.remove('is-flash'); roulette(pass); }, 1500);
+    $('say').textContent = KK && KK.lt ? '継続チャンス！ 80%にかける👑' : '継続チャンス！ 50%にかける🌟';
+    setTimeout(function(){ $('machine').classList.remove('is-flash'); roulette(res); }, 1500);
   }
-  // ルーレット：ピンク(継続)が 50%、グレー(終了)が 50%。あらかじめ決めた結果に、ゆっくり止まる
-  function roulette(pass){
-    var w = $('wheel'), seg = pass ? [8, 172] : [188, 352], ang = seg[0] + Math.random() * (seg[1] - seg[0]), total = 360 * 7 + (360 - ang);
+  // ルーレット：ふだんは「LT10%・継続40%・終了50%」。上位ラッシュ中は「継続80%・終了20%」
+  function roulette(res){
+    var rush = !!(KK && KK.lt), w = $('wheel'), seg = rush ? (res === 'pass' ? [8, 280] : [296, 352]) : (res === 'lt' ? [150, 174] : res === 'pass' ? [8, 136] : [188, 352]);
+    var ang = seg[0] + Math.random() * (seg[1] - seg[0]), total = 360 * 7 + (360 - ang);
+    var lb = function(cls, a, t, sm){ return '<span class="roul__lb ' + cls + '" style="transform: rotate(' + a + 'deg) translateY(-66px) rotate(-' + a + 'deg)">' + t + (sm ? '<small>' + sm + '</small>' : '') + '</span>'; };
+    if (rush){
+      w.style.background = 'conic-gradient(#F28FB2 0deg 288deg, #D9CDE0 288deg 360deg)';
+      w.innerHTML = lb('roul__lb--y', 144, '継続', '80%') + lb('roul__lb--n', 324, '終了', '');
+      $('roulnote').innerHTML = '👑 上位ラッシュ中！<br>継続80%にかける';
+    } else {
+      w.style.background = 'conic-gradient(#F28FB2 0deg 144deg, #FFB400 144deg 180deg, #D9CDE0 180deg 360deg)';
+      w.innerHTML = lb('roul__lb--y', 72, '継続', '40%') + lb('roul__lb--lt', 162, 'LT', '') + lb('roul__lb--n', 270, '終了', '50%');
+      $('roulnote').innerHTML = 'LT（10%）を引くと 上位ラッシュ！<br>あたり×2・継続80%';
+    }
     $('roul').hidden = false;
     w.style.transition = 'none'; w.style.transform = 'rotate(0deg)'; void w.offsetWidth;
     setTimeout(function(){
@@ -885,18 +905,22 @@
       var t0 = performance.now(), gap = 55, f = 900;
       (function tick(){ var el = performance.now() - t0; if (el > 5000) return; tone(f, .03, 'square', .045); f = Math.max(420, f - 12); gap *= 1.07; setTimeout(tick, Math.min(gap, 420)); })();
     }, 300);
-    setTimeout(function(){ $('say').textContent = pass ? 'ピンクで とまった…！？✨' : 'グレーで とまった…'; }, 5700);
+    setTimeout(function(){ $('say').textContent = res === 'lt' ? 'LT！！ラッキートリガー…！！👑' : res === 'pass' ? 'ピンクで とまった…！？✨' : 'グレーで とまった…'; }, 5700);
     setTimeout(function(){ $('roul').hidden = true; kkEndResult(); }, 6700);
   }
   function kkEndResult(){
     cur.win.forEach(function(i){ reels[i].el.classList.add('is-win'); });
-    if (cur.pass){
+    if (cur.pass && cur.lt){
+      KK.left = KKN; KK.chain++; KK.lt = true; KK.mult *= 2; saveM(); ltUi(); $('machine').classList.add('is-flash'); cutIn('ラッキー\nトリガー！！', true); confetti(70, kinds, true); flashScreen(); shake(); sePlay('win', 1.3, 1); setTimeout(function(){ sePlay('vk', 1, 1); }, 300); popText('👑 上位ラッシュ！');
+      $('say').textContent = 'ラッキートリガー！！👑 あたり×2・継続80%'; chibiPop('kk');
+      setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2600);
+    } else if (cur.pass){
       KK.left = KKN; KK.chain++; saveM(); $('machine').classList.add('is-flash'); cutIn('確変\nけいぞく！！', false); confetti(46, kinds, true); flashScreen(); shake(); sePlay('win', 1.1, .9); popText('継続！' + KK.chain + 'れん');
       $('say').textContent = '継続とっぱ！！確変けいぞく🎉（' + KK.chain + 'れんめ）';
       $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
     } else {
-      var g = KK.gain, c = KK.chain; KK = null; auto = false; saveM(); bgmSwitch(); $('machine').classList.remove('is-kk'); $('stage').classList.remove('is-kk'); kkBg(); tone(260, .3, 'sine', .08); sePlay('vz', 1, 1); $('pchibi').src = 'img/chibi-b.webp';
+      var g = KK.gain, c = KK.chain; KK = null; ltUi(); auto = false; saveM(); bgmSwitch(); $('machine').classList.remove('is-kk'); $('stage').classList.remove('is-kk'); kkBg(); tone(260, .3, 'sine', .08); sePlay('vz', 1, 1); $('pchibi').src = 'img/chibi-b.webp';
       $('say').textContent = '確変しゅうりょう… ' + c + 'れんで ' + g + 'まい！'; chibiPop('fail');
       setTimeout(function(){ if (medals < BET) finish(true); else idleReady(); }, 2600);
     }
@@ -958,7 +982,7 @@
   $('reset').addEventListener('click', function(){ SHP.wr(MK, { m: START, z: '', p: START, sub: 0, sd: '', sn: 0, kk: null }); showBest(); });
   $('giveup').addEventListener('click', function(){ if (running && state === 'idle') finish(false); });
   if (PREVIEW){ $('pv').hidden = false; $('kkforce').hidden = false; }
-  if (PREVIEW) window.__dbg = { voiceSay: voiceSay, chibiPop: chibiPop, yokoku: yokoku, cutIn: cutIn, shake: shake };
+  if (PREVIEW) window.__dbg = { kkEnd: kkEnd, setKK: function(o){ KK = o; saveM(); ltUi(); }, getKK: function(){ return KK; },  voiceSay: voiceSay, chibiPop: chibiPop, yokoku: yokoku, cutIn: cutIn, shake: shake };
   showBest();
   SHP.preload(makePool(), function(){});
 })();
