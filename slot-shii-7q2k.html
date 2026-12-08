@@ -412,7 +412,7 @@
       <p style="font-size:11px;margin:2px 0 0;color:#916DB0">※かけ枚数にあわせて ばいりつがかわるよ</p>
       <div class="kkhelp">
         <p class="kkhelp__t">🌟 確変チャレンジって？</p>
-        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（100回に1回くらい）チャンスが くる！</li><li>ルーレットで <b>むずかしさ</b>が きまり、<b>1かいだけ</b>まわす。3つそろえば <b>突破！</b></li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>ばいがけ</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！</li></ol>
+        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（60回に1回くらい）チャンスが くる！突破できるのは <b>99回に1回くらい</b></li><li>ルーレットで <b>むずかしさ</b>が きまり、<b>1かいだけ</b>まわす。3つそろえば <b>突破！</b></li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>ばいがけ</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！</li></ol>
         <table class="pay kkt"><tr><th>むずかしさ</th><th>突破</th><th>あたり</th><th>ルーレット</th></tr><tr><td>やさしい</td><td>80%</td><td>×1</td><td>50%</td></tr><tr><td>ふつう</td><td>50%</td><td>×5</td><td>35%</td></tr><tr><td>むずかしい</td><td>25%</td><td>×10</td><td>15%</td></tr></table>
         <p class="kkhelp__n">※確変中は かけ枚数を かえられないよ</p>
       </div>
@@ -618,7 +618,7 @@
   // 通常のレバーのあと、ときどき（2%）「確変チャレンジ」のチャンス。3しゅるいから えらんで、1回だけ挑戦。
   // とっぱすると 10かい れんぞくで3つそろい（メダルもいらない）。10かいおわるたびに 50% で つづく。
   var KKT = [ { nm: 'やさしい', rate: .80, mult: 1 }, { nm: 'ふつう', rate: .50, mult: 5 }, { nm: 'むずかしい', rate: .25, mult: 10 } ];
-  var KKN = 10, KKCONT = .50, KKTRIG = .01, KKBASE = .12, PT = { 2: 24, 3: 60, 4: 300 }, forceKK = false;
+  var KKN = 10, KKCONT = .50, KKTRIG = .0165, KKBASE = .12, PT = { 2: 24, 3: 60, 4: 300 }, forceKK = false;
   function kkPts(st){ return Math.max(1, Math.round(PT[st] * KKBASE * KK.mult)); }
   function drawKK(){
     var x = Math.random(), st = x < .03 ? 4 : x < .20 ? 3 : 2, c = kinds.filter(function(s){ return st === 2 ? stars(s) <= 2 : stars(s) === st; });
