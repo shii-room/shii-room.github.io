@@ -587,7 +587,7 @@
       return new Promise(function(res, rej){ var pr = AC.decodeAudioData(ab, res, rej); if (pr && pr.catch) pr.catch(rej); });
     }).then(cb).catch(function(){}); } catch (e) {}
   }
-  var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vr3: 'se/v-reach3.mp3', vk: 'se/v-kk.mp3', vk2: 'se/v-kk2.mp3', vz5: 'se/v-zannen5.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
+  var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vb: 'se/v-oatari.mp3', vr3: 'se/v-reach3.mp3', vk: 'se/v-kk.mp3', vk2: 'se/v-kk2.mp3', vz5: 'se/v-zannen5.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
   function seLoad(){ try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (!SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
   // ボイスのセリフを、小窓の吹き出しにも出す（空のものは出さない）
   var VTXT = { vw: 'これだよね！', vz: '家 帰りますぅ〜', vz2: 'つんだ！', vz3: 'つみました…', vz4: 'ぎゃー', vr: 'なんだ？', vr2: 'わかんない…', vr3: 'これなに？', vk: '過呼吸がはじまる', vh: 'まちがいないっほんとに', vh2: 'やばい！' };
@@ -1093,7 +1093,7 @@
     else { if (medals < bet) return; medals -= bet; cur = draw(kinds, 't' + SHP.ymNow()); }
     cur.pts = Math.round(cur.pts * bm);
     spin++; if (M.sd !== SHP.today()){ M.sd = SHP.today(); M.sn = 0; } M.sn++; saveM();
-    $('tot').textContent = medals; $('rd').textContent = spin; $('say').textContent = 'まわってる…！'; 
+    $('tot').textContent = medals; $('rd').textContent = spin; $('say').textContent = ['どうかな…！', 'おねがい…！', 'そろえ〜！', 'きて〜！'][Math.floor(Math.random() * 4)]; 
     var rch = cur.kind === 'seven' || cur.kind === 'tri' || (cur.kind === 'pair' && cur.win[0] === 0 && cur.win[1] === 1);
     state = 'idle'; launch(rch);
   }
@@ -1120,7 +1120,7 @@
       if (cur.kind === 'pair'){ sePlay('two', 1.1 + Math.min(combo, 8) * .05, .7); confetti(6, [], true); }
       else {
         $('machine').classList.add('is-flash'); sePlay('win', 1 + Math.min(combo, 8) * .03, .8);
-        if (!KK || Math.random() < .3) setTimeout(function(){ sePlay('vw', 1, 1); }, 220);
+        if (cur.kind === 'tri' && cur.st >= 3) setTimeout(function(){ sePlay('vb', 1, 1); }, 220); else if (!KK || Math.random() < .3) setTimeout(function(){ sePlay('vw', 1, 1); }, 220);
         if (cur.kind === 'tri'){ confetti(cur.st >= 3 ? 40 : 20, [cur.syms[0]], cur.st >= 3); if (cur.st >= 3){ shake(); cutIn((cur.st >= 4 ? '超大当たり！' : '大当たり！') + '\n🪙+' + pts + 'まい', cur.st >= 4); } if (cur.st >= 4) flashScreen(); }
         else confetti(14, cur.syms, false);
         if (combo >= 3) popText('🔥' + combo + 'れんぞく');
