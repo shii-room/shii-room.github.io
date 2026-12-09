@@ -502,7 +502,7 @@
       <p style="font-size:11px;margin:2px 0 0;color:#916DB0">※かけ枚数にあわせて ばいりつがかわるよ</p>
       <div class="kkhelp">
         <p class="kkhelp__t">🌟 ラッシュチャレンジって？</p>
-        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（70回に1回くらい）チャンスが くる！突破率は70%なので、スイーツラッシュに入れるのは <b>99回に1回くらい</b></li><li><b>1かいだけ</b>まわす。3つそろえば <b>突破！</b>（突破率 <b>70%</b>）</li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>×2</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>プレミアムラッシュ</b>に！ 以降は <b>あたり×2</b>、継続率は <b>80%</b>！</li></ol>
+        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（70回に1回くらい）チャンスが くる！突破率は70%なので、スイーツラッシュに入れるのは <b>99回に1回くらい</b></li><li><b>1かいだけ</b>まわす。3つそろえば <b>突破！</b>（突破率 <b>70%</b>）</li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>×2</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>プレミアムラッシュ</b>に！ 以降は <b>もらえるメダル2ばい</b>、継続率は <b>80%</b>！</li></ol>
                 <p class="kkhelp__n">※スイーツラッシュ中は かけ枚数を かえられないよ</p>
                 <button class="btn btn--sub" id="flowbtn" type="button" style="min-width:0;font-size:13px;margin-top:8px">📊 フローチャートと確率を見る</button>
       </div>
@@ -599,7 +599,7 @@
   })();
   var SPINS = 10, BEST = 'shii_slot_best', GAME_URL = 'https://shii-room.github.io/slot.html';
   // 試作ページ（本番のドメイン以外）では、ランキング送信とチケット加算をしない
-  var PREVIEW = false; // true にすると試作モード：記録・ランキング・チケットには反映しない
+  var PREVIEW = false; // 限定公開ページ：記録・ランキング・チケットには反映しない
       var kinds = [], medals = 50, peak = 50, running = false, state = 'idle', spin = 0, total = 0, pool = [], reels = [], S = 0, raf = 0, lastT = 0, hist = [], hits = 0, big = 0;
 
   // ---- おと（スイーツ合体と同じ素材・同じ音量設定）----
@@ -711,7 +711,7 @@
     if (a.seven && b.seven && d.seven) return { kind: 'seven', pts: 0, win: [0, 1, 2] };
     if (a === b && b === d){ var st = Math.min(4, Math.max(2, stars(a))); return { kind: 'tri', st: st, pts: PT[st], win: [0, 1, 2] }; }
     if (a.t === ymt && b.t === ymt && d.t === ymt && a !== b && b !== d && a !== d) return { kind: 'theme', pts: 15, win: [0, 1, 2] };
-    if (a === b || a === d || b === d){ var m = (a === b || a === d) ? a : b; if (stars(m) <= 2) return { kind: 'pair', pts: 2, win: a === b ? [0, 1] : a === d ? [0, 2] : [1, 2] }; }
+    if (a === b || a === d || b === d){ var m = (a === b || a === d) ? a : b; return { kind: 'pair', pts: 2, win: a === b ? [0, 1] : a === d ? [0, 2] : [1, 2] }; }
     return null;
   }
   function gridWins(cols){
@@ -1212,8 +1212,8 @@
   // バナーで リールが せまくならないよう、きかいの高さを まもる
   var mhBase = 0;
   function keepReel(on){ var m = $('machine'); if (on){ if (!mhBase) mhBase = m.offsetHeight; m.style.minHeight = (mhBase + 36) + 'px'; } else { mhBase = 0; m.style.minHeight = ''; } }
-  function chOn(t){ $('chbar').innerHTML = '<b>🌟 ラッシュチャレンジ中！</b><span>3つそろえば とっぱ！（突破' + Math.round(t.rate * 100) + '%・あたり×' + t.mult + '）</span>'; keepReel(true); $('chbar').hidden = false; $('stage').classList.add('is-ch'); }
-  function ltUi(){ var on = !!(KK && KK.lt), cb = $('chbar'); if (on) keepReel(true); $('stage').classList.toggle('is-lt', on); if (on){ cb.innerHTML = '<b>👑 プレミアムラッシュ中！</b><span>あたり×2・継続80%</span>'; cb.hidden = false; } else if (!$('stage').classList.contains('is-ch')){ cb.hidden = true; keepReel(false); } }
+  function chOn(t){ $('chbar').innerHTML = '<b>🌟 ラッシュチャレンジ中！</b><span>3つそろえば とっぱ！（突破' + Math.round(t.rate * 100) + '%・もらえるメダル' + t.mult + 'ばい）</span>'; keepReel(true); $('chbar').hidden = false; $('stage').classList.add('is-ch'); }
+  function ltUi(){ var on = !!(KK && KK.lt), cb = $('chbar'); if (on) keepReel(true); $('stage').classList.toggle('is-lt', on); if (on){ cb.innerHTML = '<b>👑 プレミアムラッシュ中！</b><span>もらえるメダル2ばい・継続80%</span>'; cb.hidden = false; } else if (!$('stage').classList.contains('is-ch')){ cb.hidden = true; keepReel(false); } }
   function chOff(){ $('chbar').hidden = true; $('stage').classList.remove('is-ch'); ltUi(); }
   function chResult(){
     chOff();
@@ -1252,7 +1252,7 @@
     } else {
       w.style.background = 'conic-gradient(#F28FB2 0deg 144deg, #FFB400 144deg 180deg, #D9CDE0 180deg 360deg)';
       w.innerHTML = lb('roul__lb--y', 72, '継続', '40%') + lb('roul__lb--lt', 162, 'LT', '') + lb('roul__lb--n', 270, '終了', '50%');
-      $('roulnote').innerHTML = 'LT（10%）を引くと プレミアムラッシュ！<br>あたり×2・継続80%';
+      $('roulnote').innerHTML = 'LT（10%）を引くと プレミアムラッシュ！<br>もらえるメダル2ばい・継続80%';
     }
     $('roul').hidden = false;
     w.style.transition = 'none'; w.style.transform = 'rotate(0deg)'; void w.offsetWidth;
@@ -1298,7 +1298,7 @@
         crt.remove(); ltUi(); $('machine').classList.add('is-flash');
         setTimeout(function(){ sePlay('vk', 1, 1); }, 120);
         ltBurst(); cutIn('ラッキー\nトリガー！！', true); popText('👑 プレミアムラッシュ！', true);
-        $('say').textContent = 'ラッキートリガー！！👑 あたり×2・継続80%'; chibiPop('kk');
+        $('say').textContent = 'ラッキートリガー！！👑 もらえるメダル2ばい・継続80%'; chibiPop('kk');
         $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop');
       }, 1700);
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 4600);
