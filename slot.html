@@ -417,6 +417,7 @@
     <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
     <p class="lead"><b>🪙 メダル50まい</b>からスタート！<br>レバーをひくと <b>1回3まい</b>。まん中のならびに<br><b>同じスイーツがそろう</b>と メダルがふえるよ✨<br>レアなスイーツほど <b>おおあたり</b>！<br>メダルが たりなくなるか、<b>「やめる」</b>でおしまい。<br>ふやして かえるか、すべて つかいきるか…運だめし🎰</p>
     <button class="btn" id="start" type="button">スタート</button>
+    <a class="btn xb" id="xbonus" href="#" target="_blank" rel="noopener" hidden>𝕏シェアで 50まい もらう（1日1回）</a>
     <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎤 ボイス</span><input class="vol" data-k="voice" type="range" min="0" max="100" step="1" aria-label="ボイス"><span class="vol-n" data-k="voice"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
     <p class="lead" id="best"></p>
     <button class="btn btn--sub" id="reset" type="button" hidden style="min-width:0;font-size:12px">🧪 メダルを50にもどす（試作用）</button>
@@ -537,6 +538,7 @@
     <p class="tk" id="f-tk" hidden></p>
     <p class="tk" id="f-rk" hidden></p>
     <div class="row">
+      <a class="btn xb" id="f-xb" href="#" target="_blank" rel="noopener" hidden>𝕏シェアで 50まい もらう（1日1回）</a>
       <button class="btn" id="f-again" type="button">もう一度あそぶ</button>
       <a class="btn btn--sub" id="f-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
     </div>
@@ -796,7 +798,7 @@
     var m = typeof d.m === 'number' ? Math.max(0, Math.floor(d.m)) : START, td = SHP.today();
     if (m < BET && d.z && d.z < td) m = START;                    // 0時をすぎたら 50まい ふっかつ
     var kk = d.kk && d.kk.left >= 0 && d.kk.mult ? d.kk : null;
-    return { lp: !!d.lp, m: m, z: (m < BET && !kk) ? (d.z || td) : '', p: Math.max(+d.p || 0, START), sub: +d.sub || 0, sd: d.sd || '', sn: +d.sn || 0, kk: kk, b: BETS.indexOf(+d.b) >= 0 ? +d.b : 3 };
+    return { lp: !!d.lp, m: m, z: (m < BET && !kk) ? (d.z || td) : '', p: Math.max(+d.p || 0, START), sub: +d.sub || 0, sd: d.sd || '', sn: +d.sn || 0, xd: d.xd || '', kk: kk, b: BETS.indexOf(+d.b) >= 0 ? +d.b : 3 };
   }
   function saveM(){ M.m = medals; if (medals > M.p) M.p = medals; M.kk = KK; M.lp = lamp; M.b = bet; if (medals < BET && !KK){ if (!M.z) M.z = SHP.today(); } else M.z = ''; SHP.wr(MK, M); }
   var TABLE = [ ['t4', .002, 300], ['t3', .010, 60], ['t2', .025, 24], ['theme', .02, 15], ['pair', .20, 2] ];   // のこりは「そろわない」
@@ -1323,8 +1325,16 @@
   function showBest(){
     M = loadM(); var broke = M.m < BET && !M.kk;
     $('best').innerHTML = (M.kk ? '🌟 <b>スイーツラッシュ中</b>！ のこり ' + M.kk.left + 'かい（つづきから あそべるよ）<br>' : '') + (broke ? '🪙 メダルが なくなっちゃった…<br><b>あしたの0時に 50まい ふっかつ</b>するよ' : ' いまのメダル：<b>' + M.m + 'メダル</b>') + '<br>ベスト（いちばん多かったメダル）：' + M.p + 'まい';
-    $('start').disabled = broke; $('start').textContent = broke ? 'また あした あそぼうね' : 'スタート';
+    var xb = broke && M.xd !== SHP.today(); $('xbonus').hidden = !xb; if (xb) $('xbonus').href = xUrl(); $('start').disabled = broke; $('start').textContent = broke ? 'また あした あそぼうね' : 'スタート';
     $('reset').hidden = !PREVIEW;
+  }
+  // メダルがなくなったら、1日1回 Xにシェアすると 50まい もらえる（シェア画面をひらいたらOK）
+  function xUrl(){ var b = Math.max(M.p || 0, START); return 'https://x.com/intent/post?text=' + encodeURIComponent('しぃのスイーツスロットで メダルがなくなっちゃった…😭（ベスト' + b + 'まい）\n#しぃの部屋') + '&url=' + encodeURIComponent(GAME_URL); }
+  function claimX(){
+    M = loadM(); var td = SHP.today(); if (M.xd === td || M.m >= BET) return;
+    medals = M.m + START; M.m = medals; M.z = ''; M.xd = td; SHP.wr(MK, M);
+    $('xbonus').hidden = true; $('f-xb').hidden = true;
+    if (!$('fin').hidden){ $('f-again').hidden = false; $('f-msg').textContent = 'メダル 50まい もらったよ！\nまた あそべるね🪙'; } else showBest();
   }
   function rankOf(m){ return m >= 200 ? '大もうけ👑' : m >= 100 ? 'ツイてる！' : m >= 50 ? 'とんとん' : 'またチャレンジ'; }
   function finish(broke){
@@ -1336,7 +1346,7 @@
     $('f-rank').textContent = rk; $('f-chibi').src = medals >= 50 ? 'img/chibi-a.webp' : 'img/chibi-b.webp'; $('f-sc').textContent = medals; $('f-new').hidden = !(medals >= M.p && medals > START);
     $('f-msg').textContent = out ? 'メダルが なくなっちゃった…\nあしたの0時に 50まい ふっかつ！' : 'メダルは とっておくよ\nまた つづきから あそべるよ';
     $('f-detail').innerHTML = 'このプレイ：' + spin + 'かいてん・そろい ' + hits + '回（おおあたり ' + big + '回）<br>きょう あそんだ回数：' + M.sn + 'かい<br>ベスト：' + M.p + 'まい';
-    $('f-again').hidden = out;
+    var xb2 = out && M.xd !== SHP.today(); $('f-xb').hidden = !xb2; if (xb2) $('f-xb').href = xUrl(); $('f-again').hidden = out;
     $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！' + (PREVIEW ? '（試作なので ふえません）' : '');
     var msg = 'しぃのスイーツスロットで メダル' + medals + 'まい！（' + rk.replace('👑', '') + '）\n#しぃの部屋';
     $('f-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
@@ -1379,6 +1389,7 @@
   $('flowbtn').addEventListener('click', function(){ $('flowv').hidden = false; $('flowv').scrollTop = 0; });
   ['flowx', 'flowx2'].forEach(function(id){ $(id).addEventListener('click', function(){ $('flowv').hidden = true; }); });
   volLabels(); [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.addEventListener('input', function(){ setVol(r.dataset.k, r.value); }); r.addEventListener('change', function(){ if (r.dataset.k === 'se' && soundOn) tone(660, .12, 'sine', .12); if (r.dataset.k === 'voice' && vv > 0){ seLoad(); setTimeout(function(){ sePlay('vw', 1, 1); }, 120); } }); });
+  $('xbonus').addEventListener('click', claimX); $('f-xb').addEventListener('click', claimX);
   $('start').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
   $('f-again').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
   $('reset').addEventListener('click', function(){ SHP.wr(MK, { m: START, z: '', p: START, sub: 0, sd: '', sn: 0, kk: null }); showBest(); });
