@@ -213,6 +213,8 @@
   .sheet__in { zoom: var(--z, 1); width: 100%; max-width: 460px; max-height: calc(88 * var(--dh, 1dvh)); overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: #FFF7FA; }
   .sheet__t { margin: 0; text-align: center; font-weight: 700; color: var(--rose-deep); }
   .sheet table.pay { width: 100%; border-collapse: collapse; font-size: 13px; background: none; border: 0; padding: 0; }
+  .sheet table.pay td:first-child { white-space: nowrap; }
+  @media (max-width: 370px) { .sheet table.pay { font-size: 12px; } }
   .sheet table.pay td { padding: 3px 4px; border-top: 1px dashed #F2B8CB; } .sheet table.pay td:last-child { text-align: right; font-family: var(--en); white-space: nowrap; color: var(--rose-deep); }
   .fx-ball { display: block; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #d9e2ec 55%, #9fb0c3); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
   .pk__stage.shake { animation: shake .55s; }
@@ -515,14 +517,14 @@
         <tr><td>★4 ガチャ限定 ×3</td><td data-b="300">300</td></tr>
         <tr><td>★3 豪華スイーツ ×3</td><td data-b="60">60</td></tr>
         <tr><td>★2 ふつうのスイーツ ×3</td><td data-b="24">24</td></tr>
-        <tr><td>季節のスイーツ（ちがう3種）</td><td data-b="15">15</td></tr>
+        <tr><td>季節のスイーツ（3種）</td><td data-b="15">15</td></tr>
         <tr><td>2つそろい</td><td data-b="2">2</td></tr>
         <tr><td>そろわない</td><td data-b="0">0</td></tr>
         <tr><td>そろうライン</td><td>よこ3本・ななめ2本</td></tr>
         <tr><td>予告「チャンス？」</td><td>あたるかも（半分くらい）</td></tr>
         <tr><td>予告「チャンス！」</td><td>何かあたり かくてい</td></tr>
-        <tr><td>予告「激アツ！！」</td><td>3つそろい以上＋しぃランプ点灯</td></tr>
-        <tr><td>予告「★ゴールド★」</td><td>★3以上＋しぃランプ点灯</td></tr>
+        <tr><td>予告「激アツ！！」</td><td>3つそろい以上<br>＋しぃランプ点灯</td></tr>
+        <tr><td>予告「★ゴールド★」</td><td>★3以上<br>＋しぃランプ点灯</td></tr>
         <tr><td>チャレンジ中の「突破濃厚」</td><td>ほぼ突破</td></tr>
       </table>
       <button class="btn btn--sub" id="kkforce" type="button" hidden style="min-width:0;font-size:12px">🧪 ラッシュチャレンジをためす（試作用）</button>
