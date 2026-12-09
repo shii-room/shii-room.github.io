@@ -420,6 +420,7 @@
     <p class="lead"><b>🪙 メダル50まい</b>からスタート！<br>レバーをひくと <b>1回3まい</b>。まん中のならびに<br><b>同じスイーツがそろう</b>と メダルがふえるよ✨<br>レアなスイーツほど <b>おおあたり</b>！<br>メダルが たりなくなるか、<b>「やめる」</b>でおしまい。<br>ふやして かえるか、すべて つかいきるか…運だめし🎰</p>
     <button class="btn" id="start" type="button">スタート</button>
     <button class="btn btn--sub" id="rulebtn" type="button" style="min-width:0;font-size:13px;margin-top:8px">📖 ルール・あたり表を見る</button>
+    <button class="btn btn--sub" id="tmpreset" type="button" style="min-width:0;font-size:13px;margin-top:8px">🧹 ベストをリセット（一時）</button>
     <a class="btn xb" id="xbonus" href="#" target="_blank" rel="noopener" hidden>𝕏シェアで 50まい もらう（1日1回）</a>
     <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎤 ボイス</span><input class="vol" data-k="voice" type="range" min="0" max="100" step="1" aria-label="ボイス"><span class="vol-n" data-k="voice"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
     <p class="lead" id="best"></p>
@@ -1386,6 +1387,7 @@
   function relayout(){ fitZoom(); if (mhBase){ mhBase = 0; $('machine').style.minHeight = ''; keepReel(true); } if (running && reels.length){ measure(); reels.forEach(put); } }
   window.addEventListener('resize', function(){ relayout(); setTimeout(relayout, 250); setTimeout(relayout, 700); });
   window.addEventListener('orientationchange', function(){ setTimeout(relayout, 150); setTimeout(relayout, 500); setTimeout(relayout, 1000); });
+  $('tmpreset').addEventListener('click', function(){ if (!confirm('この端末のスロットのベストを 50 にもどします。よろしいですか？')) return; M = loadM(); M.p = START; SHP.wr(MK, M); showBest(); alert('ベストをもどしました'); });
   $('rulebtn').addEventListener('click', function(){ $('sheet').hidden = false; });
   $('gear').addEventListener('click', function(){ $('sheet').hidden = false; });
   // iPadなど大きい画面では ぜんたいを ひろげて 小さく見えないように
