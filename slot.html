@@ -417,6 +417,7 @@
     <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
     <p class="lead"><b>🪙 メダル50まい</b>からスタート！<br>レバーをひくと <b>1回3まい</b>。まん中のならびに<br><b>同じスイーツがそろう</b>と メダルがふえるよ✨<br>レアなスイーツほど <b>おおあたり</b>！<br>メダルが たりなくなるか、<b>「やめる」</b>でおしまい。<br>ふやして かえるか、すべて つかいきるか…運だめし🎰</p>
     <button class="btn" id="start" type="button">スタート</button>
+    <button class="btn btn--sub" id="rulebtn" type="button" style="min-width:0;font-size:13px;margin-top:8px">📖 ルール・あたり表を見る</button>
     <a class="btn xb" id="xbonus" href="#" target="_blank" rel="noopener" hidden>𝕏シェアで 50まい もらう（1日1回）</a>
     <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎤 ボイス</span><input class="vol" data-k="voice" type="range" min="0" max="100" step="1" aria-label="ボイス"><span class="vol-n" data-k="voice"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
     <p class="lead" id="best"></p>
@@ -490,6 +491,9 @@
       <div class="pk__row"><button class="btn lever" id="lever" type="button">🎰 レバーをひく（🪙3）</button><button class="btn btn--sub pk__auto" id="auto" type="button">▶ オート</button></div>
     </div>
    </div>
+  </section>
+
+  <div class="ovl">
    <div class="flowv" id="flowv" hidden>
     <div class="flowv__bar"><button class="btn" id="flowx" type="button">✕ とじる</button></div>
     <img src="img/flow-flowchart.webp" alt="スイーツスロットのフローチャート" loading="lazy">
@@ -503,7 +507,7 @@
       <p style="font-size:11px;margin:2px 0 0;color:#916DB0">※かけ枚数にあわせて ばいりつがかわるよ</p>
       <div class="kkhelp">
         <p class="kkhelp__t">🌟 ラッシュチャレンジって？</p>
-        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（70回に1回くらい）チャンスが くる！突破率は70%なので、スイーツラッシュに入れるのは <b>99回に1回くらい</b></li><li><b>1かいだけ</b>まわす。3つそろえば <b>突破！</b>（突破率 <b>70%</b>）</li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>×2</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>プレミアムラッシュ</b>に！ 以降は <b>もらえるメダル2ばい</b>、継続率は <b>80%</b>！</li></ol>
+        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（70回に1回くらい）チャンスが くる！突破率は70%なので、スイーツラッシュに入れるのは <b>99回に1回くらい</b></li><li><b>1かいだけ</b>まわす。3つそろえば <b>突破！</b>（突破率 <b>70%</b>）</li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ もらえるメダルが <b>2ばい</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>プレミアムラッシュ</b>に！ 以降は <b>もらえるメダル2ばい</b>、継続率は <b>80%</b>！</li></ol>
                 <p class="kkhelp__n">※スイーツラッシュ中は かけ枚数を かえられないよ</p>
                 <button class="btn btn--sub" id="flowbtn" type="button" style="min-width:0;font-size:13px;margin-top:8px">📊 フローチャートと確率を見る</button>
       </div>
@@ -525,7 +529,7 @@
       <button class="btn" id="sheetx" type="button">とじる</button>
     </div>
    </div>
-  </section>
+  </div>
 
   <section class="card fin" id="fin" hidden>
     <p class="ttl__en">FINISH!</p>
@@ -1380,6 +1384,7 @@
   function relayout(){ fitZoom(); if (mhBase){ mhBase = 0; $('machine').style.minHeight = ''; keepReel(true); } if (running && reels.length){ measure(); reels.forEach(put); } }
   window.addEventListener('resize', function(){ relayout(); setTimeout(relayout, 250); setTimeout(relayout, 700); });
   window.addEventListener('orientationchange', function(){ setTimeout(relayout, 150); setTimeout(relayout, 500); setTimeout(relayout, 1000); });
+  $('rulebtn').addEventListener('click', function(){ $('sheet').hidden = false; });
   $('gear').addEventListener('click', function(){ $('sheet').hidden = false; });
   // iPadなど大きい画面では ぜんたいを ひろげて 小さく見えないように
   function fitZoom(){ var w = window.innerWidth, h = window.innerHeight, z = Math.max(1, Math.min(w / 470, h / 720, 2.2)), r = document.documentElement.style; z = Math.round(z * 100) / 100;
