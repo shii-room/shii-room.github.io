@@ -42,6 +42,7 @@
     if (c) q.push(['catch', c, 0]); if (t) q.push(['tower', t, 0]);
     ['easy', 'mid', 'hard'].forEach(function(k){ if (m[k] && m[k].m) q.push(['memory_' + k, m[k].m, m[k].s || 0]); });
     if (r && r.ms) q.push(['reflex', r.ms, 0]); if (gt) q.push(['gattai', gt, 0]);
+    var sl = js('shii_slot_medals'); if (sl && sl.p > 50) q.push(['slot', Math.min(1000000, Math.floor(sl.p)), 0]);
     [['e', 'easy'], ['h', 'hard']].forEach(function(k){ if (nn[k[0]] && nn[k[0]].m) q.push(['ninet_' + k[1], nn[k[0]].t || nn[k[0]].s * 10, 0]); });
     q.reduce(function(p, a){ return p.then(function(){ return submit(a[0], a[1], a[2]); }); }, Promise.resolve());
   }

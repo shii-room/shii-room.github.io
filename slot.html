@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<script>
+/* 真っ白になったときの保険：読み込み・実行に失敗して何も見えない場合だけ、再読み込みの案内を出す */
+(function(){
+  var shown = false;
+  function blank(){ try { return !document.body || document.body.innerText.replace(/\s+/g, '').length < 40; } catch (e) { return false; } }
+  function show(){
+    if (shown || !blank()) return; shown = true;
+    try {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#f9e6ec;color:#6b3a4d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font:700 15px/1.8 sans-serif';
+      d.innerHTML = '<div>うまく読み込めませんでした🙇<br>もういちど読み込んでみてね</div><button type="button" style="margin:16px 0 10px;padding:12px 28px;border:0;border-radius:999px;background:#e0679a;color:#fff;font:700 16px sans-serif">再読み込み</button><div style="font-size:12px;font-weight:400">それでもだめなときは、SafariやChromeで開き直してね</div>';
+      d.getElementsByTagName('button')[0].onclick = function(){
+        var go = function(){ location.reload(); };
+        try {
+          var ps = [];
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) ps.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
+          if (window.caches && caches.keys) ps.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }));
+          Promise.all(ps).then(go, go); setTimeout(go, 1500);
+        } catch (e) { go(); }
+      };
+      document.body.appendChild(d);
+    } catch (e) {}
+  }
+  window.addEventListener('error', function(){ setTimeout(show, 400); });
+  window.addEventListener('unhandledrejection', function(){ setTimeout(show, 400); });
+  window.addEventListener('load', function(){ setTimeout(show, 3500); });
+  setTimeout(show, 6000);
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://shii-room.github.io/slot.html">
+<title>スイーツスロット｜しぃの部屋</title>
+<meta name="description" content="3つのリールをタイミングよくとめて、同じスイーツをそろえよう！あそんでガチャチケットがもらえるよ。">
+<meta name="theme-color" content="#F3DDE3">
+<meta property="og:title" content="しぃのスイーツスロット"><meta property="og:description" content="リールをとめて、同じスイーツをそろえよう！"><meta property="og:type" content="website"><meta property="og:url" content="https://shii-room.github.io/slot.html"><meta property="og:image" content="https://shii-room.github.io/img/ogp.jpg">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="play.css">
+<style>
+  .stat { display: flex; gap: 8px; width: 100%; }
+  .stat div { flex: 1; text-align: center; padding: 4px 6px 6px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1.5px solid #fff; }
+  .stat small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--ink-sub); line-height: 1.5; }
+  .stat b { font-family: var(--en); font-weight: 500; font-size: 22px; line-height: 1.1; color: var(--rose-deep); }
+  .say { min-height: 30px; font-size: 16px; font-weight: 700; color: var(--rose-deep); text-align: center; white-space: pre-line; }
+  .sayrow { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .sayrow .say { text-align: left; flex: 0 1 auto; }
+  .mini-chibi { flex: none; height: 68px; width: auto; filter: drop-shadow(0 3px 4px rgba(201,85,123,.25)); }
+  .mini-chibi.is-hop { animation: hop .5s; }
+  @keyframes hop { 30% { transform: translateY(-12px); } 60% { transform: translateY(0); } 80% { transform: translateY(-5px); } }
+  .chibi { height: 120px; width: auto; filter: drop-shadow(0 4px 6px rgba(201,85,123,.25)); animation: bob 2.4s ease-in-out infinite; }
+  .lv { width: 100%; display: flex; gap: 8px; }
+  .lv button { flex: 1; min-height: 52px; border-radius: 18px; border: 2.5px solid #fff; background: rgba(255,255,255,.7); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; box-shadow: 0 3px 0 #E6A6BE; cursor: pointer; }
+  .lv button small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-sub); }
+  .lv button[aria-pressed="true"] { background: linear-gradient(180deg, #F7A6C0, #E07496); color: #fff; } .lv button[aria-pressed="true"] small { color: #fff; }
+
+  /* パチンコのきかい：ガチャ機と同じピンク＋ゴールド。ギラギラさせず、やさしいパステルに */
+  .machine { position: relative; width: 100%; padding: 10px 12px 14px; border-radius: 26px; background: linear-gradient(180deg, #FFC3D6, #F28FB2); border: 3px solid #fff; box-shadow: 0 6px 0 #D9648F, 0 14px 30px rgba(201,85,123,.22); }
+  .machine.is-flash { animation: flash .7s 2; }
+  @keyframes flash { 50% { box-shadow: 0 0 0 5px #FFD46B, 0 0 26px 8px rgba(255,200,70,.85), 0 6px 0 #D9648F; } }
+  .machine__lamps { text-align: center; font-family: var(--en); font-weight: 500; font-size: 12px; letter-spacing: .3em; color: #fff; line-height: 1.8; text-shadow: 0 1px 0 rgba(201,85,123,.5); }
+  .reels { position: relative; display: flex; gap: 8px; padding: 8px; border-radius: 18px; background: #FFF7FA; border: 3px solid #FFD46B; }
+  .reel { position: relative; flex: 1 1 0; min-width: 0; aspect-ratio: 1 / 3; overflow: hidden; border-radius: 12px; background: linear-gradient(180deg, #fff, #FDEBF1); box-shadow: inset 0 0 0 2px #fff; }
+  .reel.is-win { box-shadow: inset 0 0 0 3px #FFD46B, 0 0 14px 3px rgba(255,200,70,.9); }
+  .strip { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+  .sym { width: 100%; display: flex; align-items: center; justify-content: center; padding: 9%; }
+  .sym img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .payline { position: absolute; left: 2px; right: 2px; top: calc(8px + (100% - 16px) / 3); height: calc((100% - 16px) / 3); z-index: 3; pointer-events: none; border-top: 2.5px solid #FFB938; border-bottom: 2.5px solid #FFB938; }
+  .nvb { position: absolute; left: 8px; right: 8px; top: 8px; bottom: 8px; gap: 8px; z-index: 6; pointer-events: none; }
+  .pk .nvb { left: 6px; right: 6px; top: 6px; bottom: 6px; gap: 6px; }
+  .nvb i { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 6px; gap: 2px; font-style: normal; transition: opacity .2s; }
+  .nvb b { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #E0453B; border: 3px solid #FF8A3C; font-size: 20px; line-height: 28px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+  .nvb small { padding: 0 12px; border-radius: 999px; background: #D9648F; color: #fff; font-size: 15px; font-weight: 700; line-height: 22px; border: 2px solid #fff; }
+  .nvb .now b { background: #FF8A3C; color: #fff; border-color: #fff; animation: nvp .4s ease-in-out infinite alternate; }
+  .nvb .now small { background: #E0453B; }
+  .nvb .done { opacity: .3; }
+  .wl { position: absolute; left: 8px; top: 8px; width: calc(100% - 16px); height: calc(100% - 16px); z-index: 4; pointer-events: none; }
+  .pk .wl { left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+  .wl polyline { fill: none; stroke: #FF2D55; stroke-width: 5px; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px #fff); animation: wlb .5s ease-in-out infinite alternate; }
+  @keyframes wlb { from { opacity: .55; } to { opacity: 1; } }
+  .payline::before, .payline::after { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; color: #F2A33A; line-height: 1; }
+  .payline::before { content: "▶"; left: -1px; } .payline::after { content: "◀"; right: -1px; }
+  .pop { position: absolute; left: 50%; top: 38%; transform: translate(-50%, 0); z-index: 6; font-family: var(--en); font-weight: 500; font-size: 40px; color: #fff; -webkit-text-stroke: 2px var(--rose-deep); paint-order: stroke fill; text-shadow: 0 3px 0 var(--rose-deep); pointer-events: none; animation: pop 1.1s forwards; white-space: nowrap; }
+  @keyframes pop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
+  .lever { width: 100%; min-height: 56px; font-size: 18px; }
+  .pay { width: 100%; border-radius: 18px; background: rgba(255,255,255,.7); border: 2px solid #fff; padding: 8px 14px; font-size: 13px; color: var(--ink); }
+  .pay summary { cursor: pointer; font-weight: 700; color: var(--rose-deep); text-align: center; list-style: none; }
+  .pay summary::-webkit-details-marker { display: none; }
+  .pay table { width: 100%; margin-top: 6px; border-collapse: collapse; }
+  .pay td { padding: 3px 4px; border-top: 1px dashed #F2B8CB; } .pay td:last-child { text-align: right; font-family: var(--en); font-weight: 500; color: var(--rose-deep); white-space: nowrap; }
+  .machine.is-kk { background: linear-gradient(180deg, #FFE59A, #F6A93B); box-shadow: 0 6px 0 #C98318, 0 14px 30px rgba(230,150,40,.35); }
+  .machine.is-navi .machine__lamps { letter-spacing: 0; font-size: 15px; font-weight: 700; line-height: 1.5; }
+  .machine__lamps .nv { display: inline-block; margin: 0 6px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.28); color: #fff; opacity: .9; }
+  .machine__lamps .nv.now { background: #fff; color: #E0453B; box-shadow: 0 0 10px #FFE27A; animation: nvp .4s ease-in-out infinite alternate; }
+  .machine__lamps .nv.done { opacity: .35; text-decoration: line-through; }
+  @keyframes nvp { from { transform: scale(1); } to { transform: scale(1.12); } }
+  .machine__lamps img { width: 18px; height: 18px; border-radius: 50%; vertical-align: middle; margin-right: 4px; background: #fff; }
+  .machine.is-lamp .machine__lamps { letter-spacing: .04em; font-weight: 700; border-radius: 999px; background: linear-gradient(90deg, #FF6F9C, #FFB938, #FF6F9C); animation: lampP .7s ease-in-out infinite alternate; }
+  @keyframes lampP { from { filter: brightness(1); } to { filter: brightness(1.25); box-shadow: 0 0 10px #FFE27A; } }
+  .machine.is-kk .machine__lamps { color: #7A4300; text-shadow: none; }
+  .kkpick { text-align: center; display: grid; gap: 8px; justify-items: stretch; background: linear-gradient(180deg, #FFFBEA, #FFEFC2); border-color: #FFD46B; }
+  .kkpick__t { font-weight: 700; font-size: 22px; color: #B8680A; }
+  .rres { z-index: 60; }
+  .pk__ov.rres .kkpick__t { font-size: 17px; white-space: nowrap; }
+  .rr__n { margin: 0; font-weight: 700; color: #E0453B; line-height: 1.1; } .rr__n b { font-size: 46px; } .rr__n small { font-size: 18px; margin-left: 2px; }
+  .rr__g { margin: 0; font-weight: 700; color: #7A4300; font-size: 15px; } .rr__g b { font-size: 28px; color: #B8680A; }
+  .rres .rr__b { width: 100%; min-height: 44px; box-sizing: border-box; text-align: center; text-decoration: none; display: block; line-height: 44px; padding: 0 10px; font-size: 16px; }
+  .rres .rr__b.btn--sub { line-height: 1.2; display: flex; align-items: center; justify-content: center; }
+  .roul { text-align: center; display: grid; gap: 8px; justify-items: center; background: linear-gradient(180deg, #FFFBEA, #FFEFC2); border-color: #FFD46B; }
+  .roul__t { font-weight: 700; font-size: 22px; color: #B8680A; }
+  .roul__box { position: relative; width: min(calc(68 * var(--dw, 1vw)), 260px); aspect-ratio: 1; margin-top: 14px; }
+  .roul__ptr { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); z-index: 3; font-size: 30px; line-height: 1; color: #E0679A; text-shadow: 0 2px 0 #fff, 0 0 8px rgba(255,200,70,.9); }
+  .roul__wheel { position: absolute; inset: 0; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 0 0 4px #FFD46B, 0 8px 18px rgba(201,85,123,.3); background: conic-gradient(#F28FB2 0deg 180deg, #D9CDE0 180deg 360deg); }
+  .roul__lb { position: absolute; left: 50%; top: 50%; width: 5em; margin-left: -2.5em; text-align: center; font-weight: 700; font-size: 20px; color: #fff; line-height: 1.2; text-shadow: 0 2px 0 rgba(201,85,123,.55); }
+  .roul__lb small { display: block; font-size: 13px; font-weight: 500; }
+  .roul__lb--y { transform: rotate(90deg) translateY(-82px) rotate(-90deg); }
+  .roul__lb--n { transform: rotate(270deg) translateY(-82px) rotate(-270deg); color: #7B6A89; text-shadow: none; font-size: 16px; }
+  .roul__hub { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #FFD46B; display: flex; align-items: center; justify-content: center; font-size: 22px; z-index: 2; }
+  .machine.y1 { box-shadow: 0 0 0 4px #7CC7FF, 0 0 22px 6px rgba(80,170,255,.75), 0 6px 0 #D9648F; }
+  .machine.y2 { box-shadow: 0 0 0 4px #6FD98A, 0 0 24px 7px rgba(70,200,110,.75), 0 6px 0 #D9648F; }
+  .machine.y3 { box-shadow: 0 0 0 4px #FF5A6E, 0 0 28px 9px rgba(255,70,90,.8), 0 6px 0 #D9648F; animation: ykpulse .5s infinite alternate; }
+  .machine.y4 { box-shadow: 0 0 0 5px #FFD46B, 0 0 36px 12px rgba(255,205,70,.95), 0 6px 0 #D9648F; animation: ykpulse .35s infinite alternate; }
+  @keyframes ykpulse { to { filter: brightness(1.12) saturate(1.2); } }
+  .yk { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); z-index: 8; padding: 3px 16px; border-radius: 999px; border: 2.5px solid #fff; font-weight: 700; font-size: 15px; color: #fff; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.15); animation: ykpop .45s; }
+  .yk.y1 { background: #5AAEF2; } .yk.y2 { background: #3FBF6B; } .yk.y3 { background: #F0455B; font-size: 17px; } .yk.y4 { background: linear-gradient(90deg, #FFB938, #FFE27A, #FFB938); color: #7A4300; font-size: 18px; }
+  @keyframes ykpop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 70% { transform: translateX(-50%) scale(1.2); } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+  .combo { position: absolute; right: 8px; top: 6px; z-index: 6; padding: 1px 10px; border-radius: 999px; background: #fff; color: #E0453B; font-weight: 700; font-size: 13px; border: 2px solid #FFB938; animation: ykpop .4s; }
+  .machine.shake { animation: shake .55s; }
+  @keyframes shake { 10%, 50%, 90% { transform: translate(-5px, 2px) rotate(-.4deg); } 30%, 70% { transform: translate(5px, -2px) rotate(.4deg); } }
+  #fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+  .fx-i { position: fixed; top: -70px; animation: fall linear forwards; will-change: transform; filter: drop-shadow(0 2px 3px rgba(150,80,100,.3)); }
+  @keyframes fall { to { transform: translate3d(var(--dx), 115vh, 0) rotate(var(--rot)); } }
+  .fx-flash { position: fixed; inset: 0; background: #fff; opacity: 0; animation: fxflash .7s; }
+  @keyframes fxflash { 0% { opacity: 0; } 15% { opacity: .85; } 100% { opacity: 0; } }
+  #tot.bump { animation: bump .5s; } @keyframes bump { 40% { transform: scale(1.35); color: #E0453B; } }
+  .bets { width: 100%; display: flex; align-items: center; gap: 6px; }
+  .bets__l { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--ink-sub); margin-right: 2px; }
+  .bets button { flex: 1 1 0; min-width: 0; height: 40px; border-radius: 14px; border: 2px solid #fff; background: rgba(255,255,255,.75); color: var(--ink); font-family: var(--en); font-weight: 500; font-size: 17px; box-shadow: 0 3px 0 #E6A6BE; }
+  .bets button[aria-pressed="true"] { background: linear-gradient(180deg, #FFE69A, #FFC94D); color: #6A3F00; box-shadow: 0 3px 0 #D9902A; }
+  .bets button:disabled { opacity: .45; }
+  #kkbg { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .8s; background: linear-gradient(160deg, #FFE9A8, #FFC1D6 55%, #FFD98A); background-size: 200% 200%; animation: kkbgmove 6s ease-in-out infinite alternate; overflow: hidden; }
+  #kkbg i { position: absolute; left: 50%; top: 38%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.55) 0 7deg, rgba(255,255,255,0) 7deg 20deg); animation: kkspin 28s linear infinite; }
+  body.kk-on #kkbg { opacity: 1; }
+  @keyframes kkbgmove { to { background-position: 100% 100%; } } @keyframes kkspin { to { transform: rotate(360deg); } }
+  #cutin { position: fixed; left: 0; right: 0; top: 30%; z-index: 70; pointer-events: none; clip-path: inset(-140px 0); height: 190px; }
+  .cutin__band { position: absolute; inset: 24px 0 24px 0; background: linear-gradient(90deg, rgba(255,120,160,.0), #FF6F9C 14%, #FFB938 60%, #FF6F9C 90%, rgba(255,120,160,0)); border-top: 4px solid #fff; border-bottom: 4px solid #fff; box-shadow: 0 6px 24px rgba(255,90,130,.45); display: flex; align-items: center; justify-content: center; gap: 4px; animation: cutin 1.7s cubic-bezier(.2,.9,.2,1) forwards; }
+  .cutin__img { height: 210px; width: auto; margin-top: -40px; filter: drop-shadow(0 4px 6px rgba(120,40,70,.35)); animation: cuthop .5s ease-in-out infinite alternate; }
+  .cutin__t { margin: 0; font-weight: 700; font-size: 30px; line-height: 1.15; color: #fff; -webkit-text-stroke: 7px #C8456E; paint-order: stroke fill; text-align: center; letter-spacing: .03em; white-space: pre-line; }
+  @keyframes cutin { 0% { transform: translateX(110%) skewX(-12deg); } 22% { transform: translateX(0) skewX(-12deg); } 80% { transform: translateX(0) skewX(-12deg); opacity: 1; } 100% { transform: translateX(-110%) skewX(-12deg); opacity: 0; } }
+  @keyframes cuthop { to { transform: translateY(-6px) rotate(2deg); } }
+  .pop--big { font-size: 64px !important; animation-duration: 1.4s; }
+  .kkb { min-height: 56px; border-radius: 18px; border: 2.5px solid #fff; background: linear-gradient(180deg, #FFE69A, #FFC94D); color: #6A3F00; font-family: inherit; font-size: 17px; font-weight: 700; box-shadow: 0 4px 0 #D9902A; }
+  .kkb small { display: block; font-size: 12px; font-weight: 500; }
+  .kkb--h { background: linear-gradient(180deg, #F7A6C0, #E07496); color: #fff; box-shadow: 0 4px 0 #C9557B; }
+  .kkb:active { transform: translateY(3px); box-shadow: 0 1px 0 #D9902A; }
+  .fin { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .fin .score { font-size: 48px; }
+  .hist { width: 100%; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: 11px; font-weight: 700; color: var(--ink-sub); }
+  .hist span { padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.75); border: 1px solid #F2B8CB; font-family: var(--en); }
+  .hist span.is-hit { color: #fff; background: var(--rose); border-color: var(--rose); }
+  .volbox { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .vol-l { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink, #6b3a4d); }
+  .vol-t { flex: 0 0 6.6em; text-align: left; white-space: nowrap; }
+  .vol-n { flex: 0 0 2.4em; text-align: right; font-variant-numeric: tabular-nums; }
+  input.vol { flex: 1 1 auto; min-width: 0; height: 28px; accent-color: #e0679a; touch-action: pan-y; margin: 0; }
+  .pv { width: 100%; text-align: center; font-size: 11px; font-weight: 700; color: #916DB0; background: rgba(255,255,255,.7); border: 1.5px dashed #C9B3DD; border-radius: 12px; padding: 2px 8px; }
+
+  /* ===== パチンコ：1画面にぜんぶ収める ===== */
+  body.pk-on { overflow: hidden; }
+  #play { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: linear-gradient(180deg, #FFE9F1, #FFD2E2); }
+  .pk { zoom: var(--z, 1); height: calc(100 * var(--dh, 1dvh)); max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  .pk__top { flex: none; display: flex; align-items: center; gap: 6px; }
+  .pk__btn { flex: none; height: 40px; padding: 0 12px; border-radius: 14px; border: 2px solid #fff; background: rgba(255,255,255,.8); color: var(--ink); font-family: inherit; font-weight: 700; font-size: 13px; box-shadow: 0 3px 0 #E6A6BE; }
+  .pk__btn:disabled { opacity: .4; }
+  .pk__st { flex: 1 1 0; text-align: center; padding: 2px 6px 4px; border-radius: 12px; background: rgba(255,255,255,.75); border: 1.5px solid #fff; }
+  .pk__st small { display: block; font-size: 10px; font-weight: 700; color: var(--ink-sub); line-height: 1.4; }
+  .pk__st b { font-family: var(--en); font-weight: 500; font-size: 20px; line-height: 1.05; color: var(--rose-deep); }
+  .pk__st--m { flex: 1.4 1 0; }
+  .pk__stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; border: 3px solid #fff; background: linear-gradient(180deg, #FFEAF2, #FFD3E3); box-shadow: 0 5px 0 #D9648F, 0 10px 24px rgba(201,85,123,.25); }
+  .pk__stage.is-kk { background: linear-gradient(180deg, #FFF0B8, #FFC96B); box-shadow: 0 5px 0 #C98318, 0 10px 24px rgba(230,150,40,.4); }
+  .pk .machine { flex: 0 0 41%; min-height: 0; display: flex; flex-direction: column; margin: 6px 6px 0; padding: 4px 6px 6px; width: auto; border-radius: 18px; box-shadow: 0 3px 0 #D9648F; }
+  .pk .machine__lamps { flex: none; font-size: 10px; line-height: 1.5; }
+  .pk .reels { flex: 1 1 auto; min-height: 0; padding: 6px; gap: 6px; }
+  .pk .reel { aspect-ratio: auto; height: 100%; }
+  .pk .sym { padding: 5px; }
+  .pk .payline { top: calc(6px + (100% - 12px) / 3); height: calc((100% - 12px) / 3); }
+  .pk .machine.y1 { box-shadow: inset 0 0 0 4px #7CC7FF, 0 0 18px 4px rgba(80,170,255,.8); }
+  .pk .machine.y2 { box-shadow: inset 0 0 0 4px #6FD98A, 0 0 20px 5px rgba(70,200,110,.8); }
+  .pk .machine.y3 { box-shadow: inset 0 0 0 5px #FF5A6E, 0 0 24px 8px rgba(255,70,90,.9); }
+  .pk .machine.y4 { box-shadow: inset 0 0 0 5px #FFD46B, 0 0 28px 10px rgba(255,205,70,1); }
+  .pk .machine.is-kk { background: linear-gradient(180deg, #FFE59A, #F6A93B); }
+  .pk .yk { top: 18px; left: 50%; font-size: 14px; }
+  .pk .pop { top: 42%; }
+  .pk .sayrow { flex: none; padding: 4px 8px 0; justify-content: flex-start; min-height: 46px; }
+  .pk .sayrow .say { font-size: 14px; min-height: 0; line-height: 1.35; }
+  .pk .mini-chibi { height: 46px; }
+  .pk__board { position: relative; flex: 1 1 auto; min-height: 0; margin: 2px 6px 6px; border-radius: 16px; background: radial-gradient(circle at 50% 30%, #FFFDFE, #FFE9F1 70%); box-shadow: inset 0 0 0 2px #fff, inset 0 2px 8px rgba(201,85,123,.18); overflow: hidden; }
+  .pk__stage.is-kk .pk__board { background: radial-gradient(circle at 50% 30%, #FFFDF0, #FFE9A8 70%); }
+  #board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .pk__ctl { flex: none; display: flex; flex-direction: column; gap: 6px; }
+  .pk__row { display: flex; gap: 8px; }
+  .pk__row .lever { flex: 1 1 auto; min-height: 50px; font-size: 16px; min-width: 0; }
+  .pk__row .pk__auto { flex: 0 0 34%; min-height: 50px; min-width: 0; font-size: 14px; padding: 0 6px; }
+  .pk .bets button { height: 36px; }
+  .pk__ov { position: absolute; left: 10px; right: 10px; top: 50%; transform: translateY(-50%); z-index: 40; margin: 0; padding: 10px 12px; box-sizing: border-box; }
+  .pk__ov.kkpick { gap: 6px; } .pk__ov .lead { font-size: 13px; margin: 0; }
+  .pk__ov .kkpick__t, .pk__ov .roul__t { font-size: 19px; }
+  .pk__ov .kkb { min-height: 46px; font-size: 16px; }
+  .pk__ov .roul__box { width: min(calc(52 * var(--dw, 1vw)), 210px, calc(30 * var(--dh, 1dvh))); margin-top: 12px; }
+  .sheet { position: fixed; inset: 0; z-index: 90; background: rgba(90,40,70,.45); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet[hidden] { display: none; }
+  .sheet__in { zoom: var(--z, 1); width: 100%; max-width: 460px; max-height: calc(88 * var(--dh, 1dvh)); overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: #FFF7FA; }
+  .sheet__t { margin: 0; text-align: center; font-weight: 700; color: var(--rose-deep); }
+  .sheet table.pay { width: 100%; border-collapse: collapse; font-size: 13px; background: none; border: 0; padding: 0; }
+  .sheet table.pay td { padding: 3px 4px; border-top: 1px dashed #F2B8CB; } .sheet table.pay td:last-child { text-align: right; font-family: var(--en); white-space: nowrap; color: var(--rose-deep); }
+  .fx-ball { display: block; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #d9e2ec 55%, #9fb0c3); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .pk__stage.shake { animation: shake .55s; }
+  /* 予告（ステージ全体）*/
+  #yfx { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+  #yfx[hidden], #cutin[hidden] { display: none; }
+  .yfx__vig { position: absolute; inset: 0; opacity: 0; }
+  #yfx.y2 .yfx__vig { background: radial-gradient(ellipse at center, rgba(111,217,138,0) 40%, rgba(60,190,100,.5)); animation: vig .6s infinite alternate; opacity: 1; }
+  #yfx.y3 .yfx__vig { background: radial-gradient(ellipse at center, rgba(255,60,80,.0) 25%, rgba(235,30,60,.8)); animation: vig .28s infinite alternate; opacity: 1; }
+  #yfx.y4 .yfx__vig { background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,226,120,.85) 0 8deg, rgba(255,160,40,.55) 8deg 16deg); animation: kkspin 4s linear infinite; opacity: 1; transform-origin: 50% 45%; transform: scale(2.2); }
+  @keyframes vig { to { opacity: .45; } }
+  .yfx__t { position: absolute; left: 0; right: 0; top: 14%; margin: 0; text-align: center; font-weight: 700; font-size: 46px; line-height: 1.1; color: #fff; -webkit-text-stroke: 9px #C8002A; paint-order: stroke fill; text-shadow: 0 5px 0 #7A0016; animation: yfxt .5s cubic-bezier(.2,1.6,.4,1) both, yfxj .12s .5s infinite alternate; white-space: pre-line; }
+  #yfx.y2 .yfx__t { font-size: 30px; -webkit-text-stroke: 7px #1F8F48; text-shadow: 0 4px 0 #14602F; animation: yfxt .45s both; }
+  #yfx.y4 .yfx__t { font-size: 40px; color: #FFF6C8; -webkit-text-stroke: 9px #B8680A; text-shadow: 0 5px 0 #7A4300; }
+  @keyframes yfxt { 0% { transform: scale(3.2) rotate(-8deg); opacity: 0; } 100% { transform: scale(1) rotate(-3deg); opacity: 1; } }
+  @keyframes yfxj { to { transform: scale(1.04) rotate(2deg) translate(2px, -2px); } }
+  .yfx__img { position: absolute; bottom: 0; right: -6%; height: 74%; width: auto; filter: drop-shadow(0 6px 10px rgba(80,0,20,.4)); animation: slidein .5s cubic-bezier(.2,.9,.3,1) both; }
+  #yfx.y2 .yfx__img { height: 38%; right: 2%; bottom: 2%; animation: hop .6s infinite; }
+  #yfx.y4 .yfx__img { height: 78%; left: 50%; right: auto; bottom: 0; margin-left: -23%; border: 0; animation: zoomin .6s cubic-bezier(.2,1.4,.3,1) both; border-radius: 14px; box-shadow: 0 0 0 5px #fff, 0 0 0 9px #FFC94D, 0 0 34px 12px rgba(255,200,70,.9); }
+  @keyframes slidein { from { transform: translateX(110%); } }
+  @keyframes zoomin { from { transform: scale(.2) rotate(-14deg); opacity: 0; } }
+  /* カットイン（当たり）*/
+  #cutin { position: absolute; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; animation: ciall 2.1s forwards; }
+  @keyframes ciall { 0% { opacity: 0; } 8% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+  .ci__bg { position: absolute; inset: -10%; background: repeating-conic-gradient(from 0deg at 62% 50%, #FF6F9C 0 6deg, #FFB938 6deg 12deg, #fff 12deg 15deg); animation: kkspin 3s linear infinite; transform-origin: 62% 50%; transform: scale(2.4); opacity: .96; }
+  .ci__img { position: absolute; right: -2%; bottom: 0; height: 92%; width: auto; filter: drop-shadow(0 8px 12px rgba(120,20,60,.45)); animation: slidein .45s cubic-bezier(.2,.9,.3,1) both; }
+  .ci__t { position: absolute; left: 4%; top: 50%; width: 58%; margin: 0; transform: translateY(-50%) rotate(-5deg); font-weight: 700; font-size: 40px; line-height: 1.15; color: #fff; -webkit-text-stroke: 10px #C8456E; paint-order: stroke fill; text-shadow: 0 6px 0 #8A2848; text-align: left; white-space: pre-line; animation: yfxt .5s .15s cubic-bezier(.2,1.6,.4,1) both; }
+  #cutin.is-card .ci__img { left: 50%; right: auto; margin-left: -25%; height: 94%; border-radius: 14px; bottom: 3%; animation: zoomin .55s cubic-bezier(.2,1.4,.3,1) both; box-shadow: 0 0 0 5px #fff, 0 0 0 9px #FFC94D, 0 0 40px 14px rgba(255,200,70,.95); }
+  #cutin.is-card .ci__t { left: 0; right: 0; width: auto; top: 12%; text-align: center; font-size: 44px; transform: rotate(-4deg); z-index: 2; }
+  #kkbg { display: none; }
+
+  .pk .machine { flex: 0 0 auto; height: min(calc(47 * var(--dh, 1dvh)), 350px); }
+  .pk__tray { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px 10px 10px; text-align: center; }
+  .pk__tray .mini-chibi { height: min(calc(18 * var(--dh, 1dvh)), 150px); width: auto; }
+  .pk__tray .say { font-size: 16px; text-align: center; min-height: 0; line-height: 1.35; }
+  #yfx.y4 .yfx__img { width: 58%; height: auto; max-height: 86%; margin-left: -29%; }
+  #cutin.is-card .ci__img { width: 60%; height: auto; max-height: 88%; margin-left: -30%; }
+  #yfx.y2 .yfx__t { top: 38%; }
+  .kk__lb { position: absolute; left: 50%; top: 50%; width: 5.4em; margin-left: -2.7em; text-align: center; font-weight: 700; font-size: 13px; line-height: 1.15; color: #fff; text-shadow: 0 1px 2px rgba(120,50,80,.6); transform: rotate(var(--a)) translateY(-72px) rotate(calc(-1 * var(--a))); }
+  .kkgo { display: block; margin: 8px auto 2px; animation: kkgop .8s ease-in-out infinite alternate; }
+  @keyframes kkgop { to { transform: scale(1.06); } }
+  .kkone { text-align: center; margin: 10px 0 4px; }
+  .kkone__r { font-size: 20px; font-weight: 700; color: #B8680A; margin: 0 0 6px; }
+  .kkone__r b { font-size: 40px; color: #E0457B; }
+  .kkone__s { font-size: 13px; line-height: 1.7; margin: 0; }
+  .kk__lb small { display: block; font-size: 9px; font-weight: 500; }
+  .pk__ov.kkpick .roul__box { width: min(calc(54 * var(--dw, 1vw)), 220px, calc(32 * var(--dh, 1dvh))); }
+  .pk__ov { width: auto !important; max-width: none !important; } .pk__ov.kkpick { justify-items: center; } .pk__ov.kkpick .lead { text-align: center; }
+  #yfx, #cutin { container-type: inline-size; }
+  .yfx__t { font-size: 12.5cqw; white-space: pre; padding: 0 3%; box-sizing: border-box; -webkit-text-stroke-width: 1.8cqw; }
+  #yfx.y2 .yfx__t { font-size: 10cqw; -webkit-text-stroke-width: 1.6cqw; }
+  #yfx.y4 .yfx__t { font-size: 11cqw; -webkit-text-stroke-width: 1.8cqw; }
+  /* LT突入：ルーレット▶プチュン(ブラックアウト)▶ド派手演出 */
+  .fx-crt { position: fixed; inset: 0; z-index: 99990; pointer-events: none; }
+  .fx-crt i { position: absolute; left: 0; right: 0; background: #000; }
+  .fx-crt .t { top: 0; height: 0; animation: crtT .3s cubic-bezier(.6,0,.9,.5) forwards; }
+  .fx-crt .b { bottom: 0; height: 0; animation: crtT .3s cubic-bezier(.6,0,.9,.5) forwards; }
+  .fx-crt .l { top: 50%; height: 3px; margin-top: -1.5px; background: #fff; box-shadow: 0 0 14px 4px #fff; opacity: 0; animation: crtL .26s .3s ease-in forwards; }
+  .fx-crt .k { inset: 0; height: auto; opacity: 0; animation: crtK .01s .56s forwards; }
+  @keyframes crtT { to { height: 50.2%; } }
+  @keyframes crtL { 0% { opacity: 1; transform: scaleX(1); } 70% { opacity: 1; transform: scaleX(.04); } 100% { opacity: 1; transform: scaleX(0); } }
+  @keyframes crtK { to { opacity: 1; } }
+  .fx-rb { position: fixed; inset: -30%; z-index: 99980; pointer-events: none; background: repeating-conic-gradient(from 0deg at 50% 50%, #ff5c8a 0 15deg, #ffd23c 15deg 30deg, #5cd6ff 30deg 45deg, #b07cff 45deg 60deg); opacity: 0; animation: rbspin 2.2s ease-out forwards; mix-blend-mode: screen; }
+  @keyframes rbspin { 0% { opacity: .95; transform: rotate(0) scale(.4); } 60% { opacity: .55; } 100% { opacity: 0; transform: rotate(160deg) scale(1.6); } }
+  .rfail { position: fixed; left: 50%; top: 36%; z-index: 99991; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; padding: 16px 24px; border-radius: 20px; background: rgba(58,48,84,.94); border: 3px solid #B9A5E8; color: #fff; box-shadow: 0 6px 20px rgba(30,20,60,.4); pointer-events: none; animation: rfIn .35s cubic-bezier(.2,1.5,.4,1) both; }
+  .rfail b { display: block; font-size: 26px; letter-spacing: .04em; }
+  .rfail span { display: block; margin-top: 6px; font-size: 18px; font-weight: 700; color: #E0D6FF; }
+  @keyframes rfIn { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  .ci__s { display: inline-block; font-size: .72em; margin-top: .08em; }
+  .ci__t { font-size: 10.5cqw; white-space: pre; left: 5%; width: 72%; -webkit-text-stroke-width: 1.9cqw; }
+  #cutin.is-card .ci__t { font-size: 12.5cqw; left: 0; width: 100%; text-align: center; padding: 0 3%; box-sizing: border-box; }
+  .pop { max-width: 92%; }
+  #cutin { height: auto !important; clip-path: none !important; top: 0 !important; bottom: 0; }
+  .pk__tray { overflow: hidden; }
+  .pk__tray .mini-chibi { flex: 0 1 auto; height: auto; max-height: min(calc(18 * var(--dh, 1dvh)), 150px); min-height: 0; width: auto; max-width: 100%; object-fit: contain; }
+  .pk__tray .say { flex: none; }
+  .pk__row .lever { white-space: nowrap; font-size: clamp(13px, 4.1vw, 16px); padding: 0 8px; }
+  .pk__row .pk__auto { flex: 0 0 28%; white-space: nowrap; }
+  .pk__tray .mini-chibi { opacity: 0; transform: translateY(16px) scale(.85); transition: opacity .25s, transform .3s; }
+  .pk__tray .mini-chibi.is-show { opacity: 1; transform: none; }
+  .pk__tray .mini-chibi { position: absolute; right: 8px; bottom: 6px; height: min(calc(19 * var(--dh, 1dvh)), 150px); max-height: none; width: auto; z-index: 8; pointer-events: none; }
+  .thbox { width: 100%; max-width: 330px; box-sizing: border-box; padding: 8px 10px 10px; border-radius: 16px; background: rgba(255,255,255,.62); border: 2px solid #fff; box-shadow: 0 3px 0 rgba(217,100,143,.25); }
+  .thbox__t { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--rose-deep); }
+  .thbox__i { display: flex; justify-content: center; gap: 6px; } .thbox__i img { width: min(26%, 78px); height: auto; aspect-ratio: 1; object-fit: contain; }
+  .thbox__s { display: block; margin-top: 4px; font-size: 11px; color: var(--ink-sub); line-height: 1.4; }
+  .pk__tray .say { max-width: 62%; }
+  .pk__tray { padding: 4px 8px 10px; align-items: stretch; justify-content: stretch; }
+  .swin { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 20px; overflow: hidden; border: 3px solid #fff; background: radial-gradient(circle at 70% 40%, #FFF7FB, #FFDCEA 75%); box-shadow: inset 0 0 0 2px #F7A6C0, 0 3px 0 rgba(217,100,143,.35); display: flex; align-items: center; }
+  .pk__stage.is-kk .swin { background: radial-gradient(circle at 70% 40%, #FFFBE8, #FFE19A 75%); box-shadow: inset 0 0 0 2px #F0B648, 0 3px 0 rgba(201,131,24,.35); }
+  .slamp { position: absolute; right: 8px; top: 8px; width: 42px; height: 42px; border-radius: 50%; z-index: 4; border: 2px solid #fff; filter: brightness(.32) grayscale(.55); transition: filter .4s; pointer-events: none; }
+  .slamp.on { filter: brightness(1.12) saturate(1.2); animation: slampOn .8s ease-in-out infinite alternate; }
+  @keyframes slampOn { from { box-shadow: 0 0 6px 2px rgba(255,226,122,.8); } to { box-shadow: 0 0 18px 7px rgba(255,111,156,.95), 0 0 30px 12px rgba(255,226,122,.7); } }
+  .swin__lb { position: absolute; left: 12px; top: 6px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #D9648F; opacity: .8; }
+  .swin .say { position: relative; z-index: 2; margin: 0; padding: 14px 10px 6px 14px; max-width: 58%; text-align: left; font-size: 15px; line-height: 1.45; font-weight: 700; }
+  .swin .mini-chibi { position: absolute; right: 6px; bottom: 0; height: 94%; max-height: none; width: auto; z-index: 1; transform: translateY(40%) scale(.9); }
+  .swin .mini-chibi.is-show { transform: none; }
+  .swin .say { position: absolute; left: 10px; top: 50%; z-index: 3; margin: 0; max-width: 52%; padding: 10px 12px; box-sizing: border-box; background: #fff; border: 2.5px solid #F7A6C0; border-radius: 18px; font-size: 15px; line-height: 1.4; text-align: left; color: var(--ink); box-shadow: 0 3px 0 rgba(217,100,143,.3); opacity: 0; transform: translateY(-50%) scale(.4); transform-origin: 90% 60%; pointer-events: none; }
+  .swin .say .ph { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+  .swin .say { transition: left .35s ease; max-width: 60% !important; }
+  .swin .say.r::after { right: auto; left: -9px; transform: rotate(-135deg); }
+  .swin .say.r { transform-origin: 10% 60%; }
+  .swin .say::after { content: ""; position: absolute; right: -9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: #fff; border-right: 2.5px solid #F7A6C0; border-top: 2.5px solid #F7A6C0; transform: rotate(45deg); }
+  .swin.is-on .say { opacity: 1; animation: swpop .45s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes swpop { from { transform: translateY(-50%) scale(.3) rotate(-10deg); } to { transform: translateY(-50%) scale(1) rotate(0); } }
+  .swin::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.9) 0 2px, transparent 3px), radial-gradient(circle at 60% 70%, rgba(255,255,255,.9) 0 2px, transparent 3px), radial-gradient(circle at 85% 25%, rgba(255,255,255,.9) 0 2.5px, transparent 3px), radial-gradient(circle at 40% 85%, rgba(255,255,255,.8) 0 2px, transparent 3px); animation: swtw 3s ease-in-out infinite alternate; }
+  @keyframes swtw { to { opacity: .25; } }
+  .swin .mini-chibi { transition: transform .35s cubic-bezier(.2,1.5,.4,1), opacity .2s; }
+  .swin.fx-win { background: radial-gradient(circle at 70% 40%, #FFFBE0, #FFC8DA 80%); animation: swflash .5s; }
+  .swin.fx-kk { background: repeating-conic-gradient(from 0deg at 72% 50%, #FFE27A 0 10deg, #FFB938 10deg 20deg); animation: swflash .5s; }
+  .swin.fx-hot { background: radial-gradient(circle at 70% 40%, #FFB3A0, #FF4B5C 85%); animation: swshake .12s 6; }
+  .swin.fx-chance { background: radial-gradient(circle at 70% 40%, #F4FFF0, #A8E8B8 85%); }
+  .swin.fx-reach { background: radial-gradient(circle at 70% 40%, #EFE6FF, #B9A5E8 85%); animation: swshake .08s 8; }
+  .swin.fx-fail { background: radial-gradient(circle at 70% 40%, #F1F5FA, #A9B8CC 85%); }
+  .swin.fx-fail .mini-chibi { transform: translateY(8%) rotate(-7deg); }
+  .swin.fx-hot .mini-chibi, .swin.fx-reach .mini-chibi { animation: swtrem .1s infinite alternate; }
+  .swin.fx-win .mini-chibi, .swin.fx-kk .mini-chibi, .swin.fx-chance .mini-chibi { animation: hop .45s infinite; }
+  .swin.fx-hot .say { border-color: #FF4B5C; color: #C8002A; font-weight: 700; font-size: 18px; }
+  .swin.fx-kk .say, .swin.fx-win .say { font-weight: 700; }
+  @keyframes swflash { 0% { filter: brightness(1.7); } 100% { filter: none; } }
+  @keyframes swshake { 50% { transform: translate(3px, -2px); } } @keyframes swtrem { to { transform: translateX(3px) rotate(1.5deg); } }
+  .swp { position: absolute; bottom: 14%; z-index: 4; pointer-events: none; animation: swfly 1.5s ease-out both; }
+  @keyframes swfly { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(40deg); opacity: 0; } }
+  .swi { position: absolute; bottom: 2px; left: 55%; height: 70%; z-index: 2; pointer-events: none; transition: left var(--wt, 1.6s) linear, opacity .25s; }
+  .swi img { height: 100%; width: auto; display: block; filter: drop-shadow(0 3px 3px rgba(201,85,123,.25)); transform-origin: 50% 100%; }
+  .swi.flip img { transform: scaleX(-1); }
+  .swi.is-walk img { animation: swwalk .32s infinite alternate ease-in-out; }
+  .swi.flip.is-walk img { animation-name: swwalkf; }
+  .swin.is-on .swi { opacity: 0; }
+  .swi .ic { position: absolute; left: 50%; top: -6px; font-size: 18px; animation: swic 1.4s ease-out both; }
+  .swi.a-hop img { animation: swhop .6s 2; } .swi.a-spin img { animation: swspin .8s; } .swi.a-sway img { animation: swsway .5s 4 alternate; }
+  .swi.a-squat img { animation: swsq .5s 2 alternate; } .swi.a-wave img { animation: swwave .25s 6 alternate; }
+  @keyframes swwalk { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
+  @keyframes swwalkf { from { transform: scaleX(-1) translateY(0) rotate(-3deg); } to { transform: scaleX(-1) translateY(-5px) rotate(3deg); } }
+  @keyframes swhop { 40% { transform: translateY(-16px) scale(1.04); } 70% { transform: translateY(0) scale(1.05,.94); } }
+  @keyframes swspin { 50% { transform: translateY(-10px) rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+  @keyframes swsway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  @keyframes swsq { from { transform: scale(1,1); } to { transform: scale(1.06,.86); } }
+  @keyframes swwave { from { transform: rotate(-5deg) translateX(-2px); } to { transform: rotate(5deg) translateX(2px); } }
+  @keyframes swic { 0% { transform: translate(-50%,6px) scale(.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(-50%,-30px) scale(1.1); opacity: 0; } }
+  .swbg { position: absolute; inset: 0; z-index: 0; background: linear-gradient(rgba(255,245,250,.04), rgba(255,235,244,.1)), var(--room, url(img/room-pastel.webp)) center 60% / cover no-repeat; transition: opacity .3s; }
+  .pk__stage.is-kk .swbg { background: linear-gradient(rgba(255,226,150,.38), rgba(255,200,110,.3)), url(img/room-pastel.webp) center 60% / cover no-repeat; }
+  .swin.is-on .swbg { opacity: .3; }
+  .say .ph-prev { display: block; font-size: .68em; font-weight: 500; opacity: .6; margin-bottom: 2px; line-height: 1.2; }
+  .swgain { position: absolute; left: 8px; top: 28px; z-index: 5; font-family: var(--en); font-weight: 900; font-size: 15px; line-height: 1; color: #B8680A; background: linear-gradient(#FFF6C9, #FFE07A); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #F0B648, 0 2px 4px rgba(150,90,20,.3); border-radius: 12px; padding: 3px 9px; white-space: nowrap; }
+  .swgain[hidden] { display: none; }
+  .swgain.is-big { font-size: 18px; color: #D9304E; background: linear-gradient(#FFF0F4, #FFC2D3); box-shadow: 0 0 0 1.5px #F7799F, 0 2px 4px rgba(150,40,80,.3); }
+  .swin__lb { z-index: 4; background: rgba(255,255,255,.85); border-radius: 10px; padding: 1px 8px; }
+  .kkst { margin: 0; padding: 0; list-style: none; counter-reset: k; text-align: left; font-size: 13px; line-height: 1.45; display: grid; gap: 5px; }
+  .kkst li { counter-increment: k; position: relative; padding-left: 26px; }
+  .kkst li::before { content: counter(k); position: absolute; left: 0; top: 1px; width: 19px; height: 19px; border-radius: 50%; background: #F0A93A; color: #fff; font-weight: 700; font-size: 12px; text-align: center; line-height: 19px; }
+  .pk__ov .kkst { font-size: 12px; gap: 3px; margin: 0 4px; } .pk__ov .kkst li { padding-left: 24px; }
+  .flowv { position: fixed; inset: 0; z-index: 95; background: rgba(60,25,50,.88); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 10px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  .flowv[hidden] { display: none; }
+  .flowv__bar { position: sticky; top: 0; z-index: 2; text-align: center; padding: calc(14px + env(safe-area-inset-top)) 0 10px; background: linear-gradient(rgba(60,25,50,.95) 70%, rgba(60,25,50,0)); }
+  .flowv__bar .btn { min-width: 0; padding: 8px 22px; font-size: 14px; }
+  .flowv img { display: block; width: 100%; max-width: calc(560px * var(--z, 1)); height: auto; margin: 0 auto 14px; border-radius: 8px; background: #fff; }
+  .kkhelp { background: #FFF8E1; border: 2px solid #FFD46B; border-radius: 14px; padding: 10px 10px 8px; margin: 6px 0 8px; }
+  .kkhelp__t { font-weight: 700; color: #B8680A; margin: 0 0 6px; font-size: 14px; }
+  .kkhelp__n { font-size: 11px; margin: 6px 0 0; color: #916DB0; }
+  .kkt { margin: 8px 0 0; } .kkt th { font-size: 11px; color: #916DB0; font-weight: 700; padding: 2px 4px; } .kkt td { text-align: center; }
+  .chbar { position: absolute; left: 0; right: 0; top: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 8px 6px; background: linear-gradient(90deg, #E8453C, #FF8A3C, #E8453C); background-size: 200% 100%; animation: chbar 1.2s linear infinite; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); text-align: center; pointer-events: none; }
+  .chbar b { font-size: 17px; letter-spacing: .05em; } .chbar span { font-size: 11.5px; font-weight: 700; }
+  @keyframes chbar { to { background-position: -200% 0; } }
+  .pk__stage.is-ch { box-shadow: 0 0 0 4px #FF4B3C, 0 0 22px 6px rgba(255,90,60,.65); animation: chglow .6s ease-in-out infinite alternate; }
+  .pk__stage.is-ch .machine { padding-top: 40px; }
+  @keyframes chglow { to { box-shadow: 0 0 0 4px #FFD23C, 0 0 30px 10px rgba(255,200,60,.85); } }
+  .credit { margin-top: 6px; padding: 6px 14px; border: 1.5px dashed #fff; border-radius: 14px; font-size: 11px; width: fit-content; max-width: 100%; }
+  .credit__ttl { font-weight: 700; font-size: 13px; letter-spacing: .14em; color: #D9648F; text-align: center; cursor: pointer; list-style: none; }
+  .credit__ttl::-webkit-details-marker { display: none; } .credit__ttl::after { content: " ▼"; font-size: 10px; } .credit[open] .credit__ttl::after { content: " ▲"; }
+  .credit ul { list-style: none; margin: 4px 0 0; padding: 0; text-align: left; } .credit a { color: #D9648F; text-decoration: underline; }
+  /* 演出（カットイン）が重なっても ボイスのセリフが見えるよう、画面の手前にも出す */
+  .vcap { zoom: var(--z, 1); position: fixed; left: 50%; bottom: 11%; z-index: 99995; transform: translateX(-50%); max-width: calc(88 * var(--dw, 1vw)); padding: 9px 18px; border-radius: 22px; background: #fff; border: 3px solid #F7A6C0; box-shadow: 0 4px 0 #D9648F, 0 8px 18px rgba(120,30,70,.35); font-size: 19px; font-weight: 700; color: #C0396F; white-space: nowrap; pointer-events: none; animation: vcapIn .3s cubic-bezier(.2,1.6,.4,1) both; }
+  .vcap::before { content: '🎤 '; }
+  @keyframes vcapIn { from { transform: translateX(-50%) scale(.5); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+  .swin #vsay { opacity: 0; animation: none; max-width: 64%; white-space: nowrap; }
+  .swin.v-on #vsay { opacity: 1; animation: swpop .35s cubic-bezier(.2,1.6,.4,1) both; font-weight: 700; }
+  .swin.v-on #say { opacity: 0 !important; animation: none; }
+  .roul__lb--lt { color: #fff; font-size: 17px; text-shadow: 0 1px 2px rgba(120,70,0,.7); width: 3em; margin-left: -1.5em; } .roul__lb--lt small { font-size: 10px; }
+  .pk__stage.is-lt { box-shadow: 0 0 0 4px #FFD23C, 0 0 24px 6px rgba(255,190,40,.8); animation: ltglow .8s ease-in-out infinite alternate; }
+  .pk__stage.is-lt .chbar { background: linear-gradient(90deg, #F7B500, #FF6FA3, #8E6FD0, #3CC8FF, #F7B500); background-size: 300% 100%; }
+  .pk__stage.is-lt .machine { padding-top: 40px; }
+  @keyframes ltglow { to { box-shadow: 0 0 0 4px #FF8EC6, 0 0 32px 10px rgba(255,120,190,.85); } }
+  .bets .mashi { flex: 0 0 auto; min-width: 58px; height: 36px; border-radius: 12px; border: 2px solid #F2B8CB; background: #fff; color: #D9648F; font-weight: 700; font-size: 11px; line-height: 1.1; padding: 0 6px; margin-left: auto; }
+  .bets .mashi small { display: block; font-size: 12px; } .bets .mashi[aria-pressed="true"] { background: #FF8A3C; border-color: #FF8A3C; color: #fff; }
+  .bets .mashi:disabled { opacity: .5; }
+  .reel.is-tap { box-shadow: inset 0 0 0 3px #FF8A3C, 0 0 12px 2px rgba(255,138,60,.7); animation: tappulse .5s ease-in-out infinite alternate; cursor: pointer; touch-action: manipulation; }
+  .reel.is-tap::after { content: "👆"; position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); font-size: 26px; animation: tapbob .5s ease-in-out infinite alternate; z-index: 5; }
+  @keyframes tappulse { to { box-shadow: inset 0 0 0 3px #FFD23C, 0 0 18px 4px rgba(255,210,60,.9); } } @keyframes tapbob { to { transform: translateX(-50%) translateY(-8px); } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
+  <span class="bar__r"><a class="bar__home" href="games.html">← しぃゲームズ</a><a class="bar__home" href="./">HP ↗</a></span>
+</div>
+
+<main class="page">
+  <div class="ttl"><p class="ttl__en">SWEETS SLOT</p><h1 class="ttl__ja">スイーツスロット</h1></div>
+  <p class="pv" id="pv" hidden>🧪 試作版：記録・ランキング・チケットは変わりません</p>
+
+  <section class="page" id="sel" style="padding:0">
+    <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
+    <p class="lead"><b>🪙 メダル50まい</b>からスタート！<br>レバーをひくと <b>1回3まい</b>。まん中のならびに<br><b>同じスイーツがそろう</b>と メダルがふえるよ✨<br>レアなスイーツほど <b>おおあたり</b>！<br>メダルが たりなくなるか、<b>「やめる」</b>でおしまい。<br>ふやして かえるか、すべて つかいきるか…運だめし🎰</p>
+    <button class="btn" id="start" type="button">スタート</button>
+    <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎤 ボイス</span><input class="vol" data-k="voice" type="range" min="0" max="100" step="1" aria-label="ボイス"><span class="vol-n" data-k="voice"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
+    <p class="lead" id="best"></p>
+    <button class="btn btn--sub" id="reset" type="button" hidden style="min-width:0;font-size:12px">🧪 メダルを50にもどす（試作用）</button>
+    <details class="credit"><summary class="credit__ttl">CREDIT</summary><ul>
+      <li>BGM「石畳の下で」「ロケンロー」 / <a href="https://musmus.main.jp/" target="_blank" rel="noopener">MusMus</a></li>
+      <li>効果音 / <a href="https://taira-komori.net/" target="_blank" rel="noopener">効果音で遊ぼう！（小森平）</a></li>
+      <li>しぃの小窓の背景 / <a href="https://booth.pm/ja/items/5643787" target="_blank" rel="noopener">此稀ロカのお部屋素材「パステル可愛い配信部屋」</a></li>
+      <li>ケーキのイラスト / <a href="https://illustrator-factory.com/clip-art-of-various-cakes/" target="_blank" rel="noopener">Illustrator Factory</a></li>
+      <li>豪華ケーキのイラスト / <a href="https://www.ac-illust.com/main/profile.php?id=ZSzHkq83&amp;area=1" target="_blank" rel="noopener">イラストAC（ねもとしょうが）</a></li>
+      <li>シュトーレンのイラスト / <a href="https://www.ac-illust.com/main/detail.php?id=23310415" target="_blank" rel="noopener">イラストAC（おさしみ）</a></li>
+      <li>Font: DotGothic16, Yomogi, Great Vibes, Playfair Display / <a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a></li>
+      <li>ホームページ制作 / <a href="https://minatohiro-official.github.io/iroha-minto/" target="_blank" rel="noopener">イロハミント / IROHA MINTO</a>（湊音ヒロ）</li>
+    </ul></details>
+    <p class="lead">メダルは とっておけるよ。<b>なくなったら あしたの0時に 50まい ふっかつ</b>🌙<br>ランキングは <b>いちばん多かったメダルの数</b>👑<br>1日10回転いじょうあそぶと 🎟ガチャチケット <b>+1</b>（1日1回）<br>メダル100まいいじょうで <b>さらに +1</b>（1日1回）</p>
+  </section>
+
+  <section id="play" hidden>
+   <div class="pk">
+    <div class="pk__top">
+      <button class="pk__btn" id="giveup" type="button">← やめる</button>
+      <div class="pk__st"><small>かいてん</small><b id="rd">0</b></div>
+      <div class="pk__st pk__st--m"><small>🪙 メダル</small><b id="tot">50</b></div>
+      <button class="pk__btn" id="gear" type="button" aria-label="せってい">⚙</button>
+    </div>
+    <div class="pk__stage" id="stage"><div class="chbar" id="chbar" hidden></div>
+      <div class="machine" id="machine">
+        <p class="machine__lamps" id="lamps">✨ SWEETS SLOT ✨</p>
+        <span class="yk" id="yk" hidden></span><span class="combo" id="combo" hidden></span>
+        <div class="reels" id="reels">
+          <div class="reel"><div class="strip"></div></div>
+          <div class="reel"><div class="strip"></div></div>
+          <div class="reel"><div class="strip"></div></div>
+          <svg class="wl" id="wl" viewBox="0 0 3 3" preserveAspectRatio="none" style="display:none"><polyline id="wlp" points="0,1.5 3,1.5"/></svg>
+          <div class="nvb" id="nvb" style="display:none"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="pk__tray"><div class="swin" id="swin"><div class="swbg"></div><img class="slamp" id="slamp" src="img/shii-lamp.webp" alt="しぃランプ"><span class="swin__lb">✨ しぃの小窓 ✨</span><span class="swgain" id="swgain" hidden></span><p class="say vsay" id="vsay"></p><p class="say" id="say">レバーをひいてね</p><div class="swi" id="swi"><img id="swimg" src="img/chibi-a.webp" alt=""></div><img class="mini-chibi" id="pchibi" src="img/chibi-b.webp" alt="" width="68" height="120"></div></div>
+      <div class="pk__ov card kkpick rres" id="rres" hidden>
+        <p class="ttl__en">RUSH RESULT</p>
+        <p class="kkpick__t" id="rr-t">スイーツラッシュ しゅうりょう！</p>
+        <img id="rr-chibi" src="img/chibi-a.webp" alt="" style="height:64px;width:auto">
+        <p class="rr__n"><b id="rr-chain">1</b><small>れん</small></p>
+        <p class="rr__g">ゲット <b id="rr-gain">0</b> まい</p>
+        <p class="lead" id="rr-d"></p>
+        <a class="btn rr__b" id="rr-share" target="_blank" rel="noopener">𝕏 で シェアする</a>
+        <button class="btn btn--sub rr__b" id="rr-close" type="button">とじる</button>
+      </div>
+      <div class="pk__ov card kkpick" id="kkpick" hidden>
+        <p class="ttl__en">KAKUHEN CHALLENGE</p>
+        <p class="kkpick__t">🌟 ラッシュチャレンジ！</p>
+        <div class="kkone"><p class="kkone__r">突破率 <b>70%</b></p><p class="kkone__s">1かいだけ まわして 3つそろえば <b>突破！</b><br>突破すると <b>10かい ぜんぶ 3つそろい！</b><br>あたりは <b>×2</b>🌟</p></div>
+        <p class="lead" id="kkres" style="font-weight:700">しぃランプで チャンス到来！</p>
+        <button class="btn kkgo" id="kkgo" type="button" hidden>▶ タップで チャレンジスタート！</button>
+      </div>
+      <div class="pk__ov card roul" id="roul" hidden>
+        <p class="ttl__en">CONTINUE ROULETTE</p>
+        <p class="roul__t">🌟 継続ルーレット！</p>
+        <p class="lead" id="roulnote" style="font-size:12px;margin:0;font-weight:700;white-space:nowrap;line-height:1.5"></p>
+        <div class="roul__box">
+          <span class="roul__ptr">▼</span>
+          <div class="roul__wheel" id="wheel"></div>
+          <span class="roul__hub">🌟</span>
+        </div>
+      </div>
+      <div id="yfx" aria-hidden="true" hidden><div class="yfx__vig"></div><img class="yfx__img" id="yfximg" src="img/shii-santa.webp" alt=""><p class="yfx__t" id="yfxt"></p></div>
+      <div id="cutin" aria-hidden="true" hidden><div class="ci__bg"></div><img class="ci__img" id="ciimg" src="img/shii-santa.webp" alt=""><p class="ci__t" id="cutint"></p></div>
+    </div>
+    <div class="pk__ctl">
+      <div class="bets" id="bets"><span class="bets__l" id="betl">かけ枚数</span><button type="button" data-b="3">3</button><button type="button" data-b="6">6</button><button type="button" data-b="15">15</button><button type="button" data-b="30">30</button><button type="button" class="mashi" id="mashi" aria-pressed="false"></button></div>
+      <div class="pk__row"><button class="btn lever" id="lever" type="button">🎰 レバーをひく（🪙3）</button><button class="btn btn--sub pk__auto" id="auto" type="button">▶ オート</button></div>
+    </div>
+   </div>
+   <div class="flowv" id="flowv" hidden>
+    <div class="flowv__bar"><button class="btn" id="flowx" type="button">✕ とじる</button></div>
+    <img src="img/flow-flowchart.webp" alt="スイーツスロットのフローチャート" loading="lazy">
+    <img src="img/flow-pies.webp" alt="ラッシュ終了時の割合" loading="lazy">
+    <div class="flowv__bar"><button class="btn" id="flowx2" type="button">✕ とじる</button></div>
+   </div>
+   <div class="sheet" id="sheet" hidden>
+    <div class="sheet__in">
+      <p class="sheet__t">⚙ せってい・あたり表</p>
+      <div class="volbox"><label class="vol-l"><span class="vol-t">🔊 こうかおん</span><input class="vol" data-k="se" type="range" min="0" max="100" step="1" aria-label="こうかおん"><span class="vol-n" data-k="se"></span></label><label class="vol-l"><span class="vol-t">🎤 ボイス</span><input class="vol" data-k="voice" type="range" min="0" max="100" step="1" aria-label="ボイス"><span class="vol-n" data-k="voice"></span></label><label class="vol-l"><span class="vol-t">🎵 BGM</span><input class="vol" data-k="bgm" type="range" min="0" max="100" step="1" aria-label="BGM"><span class="vol-n" data-k="bgm"></span></label></div>
+      <p style="font-size:11px;margin:2px 0 0;color:#916DB0">※かけ枚数にあわせて ばいりつがかわるよ</p>
+      <div class="kkhelp">
+        <p class="kkhelp__t">🌟 ラッシュチャレンジって？</p>
+        <ol class="kkst"><li>レバーのあと <b>ときどき</b>（70回に1回くらい）チャンスが くる！突破率は70%なので、スイーツラッシュに入れるのは <b>99回に1回くらい</b></li><li><b>1かいだけ</b>まわす。3つそろえば <b>突破！</b>（突破率 <b>70%</b>）</li><li>突破すると <b>10かい ぜんぶ 3つそろい</b>！ あたりは <b>×2</b>になる。</li><li>10かい おわったら <b>継続ルーレット</b>。<b>50%</b>で また10かい つづく！ そのうち<b>10%は「LT」</b>＝ラッキートリガー！</li><li>LTを引くと <b>プレミアムラッシュ</b>に！ 以降は <b>あたり×2</b>、継続率は <b>80%</b>！</li></ol>
+                <p class="kkhelp__n">※スイーツラッシュ中は かけ枚数を かえられないよ</p>
+                <button class="btn btn--sub" id="flowbtn" type="button" style="min-width:0;font-size:13px;margin-top:8px">📊 フローチャートと確率を見る</button>
+      </div>
+      <table class="pay">
+        <tr><td>★4 ガチャ限定 ×3</td><td data-b="300">300</td></tr>
+        <tr><td>★3 豪華スイーツ ×3</td><td data-b="60">60</td></tr>
+        <tr><td>★2 ふつうのスイーツ ×3</td><td data-b="24">24</td></tr>
+        <tr><td>季節のスイーツ（ちがう3種）</td><td data-b="15">15</td></tr>
+        <tr><td>2つそろい</td><td data-b="2">2</td></tr>
+        <tr><td>そろわない</td><td data-b="0">0</td></tr>
+        <tr><td>そろうライン</td><td>よこ3本・ななめ2本</td></tr>
+        <tr><td>予告「チャンス？」</td><td>あたるかも（半分くらい）</td></tr>
+        <tr><td>予告「チャンス！」</td><td>何かあたり かくてい</td></tr>
+        <tr><td>予告「激アツ！！」</td><td>3つそろい以上＋しぃランプ点灯</td></tr>
+        <tr><td>予告「★ゴールド★」</td><td>★3以上＋しぃランプ点灯</td></tr>
+        <tr><td>チャレンジ中の「突破濃厚」</td><td>ほぼ突破</td></tr>
+      </table>
+      <button class="btn btn--sub" id="kkforce" type="button" hidden style="min-width:0;font-size:12px">🧪 ラッシュチャレンジをためす（試作用）</button>
+      <button class="btn" id="sheetx" type="button">とじる</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="card fin" id="fin" hidden>
+    <p class="ttl__en">FINISH!</p>
+    <img class="chibi" id="f-chibi" src="img/chibi-a.webp" alt="" width="68" height="120" style="height:96px">
+    <span class="rank" id="f-rank"></span>
+    <p class="say" id="f-msg" style="text-align:center;white-space:pre-line"></p>
+    <p class="score"><span id="f-sc">0</span><small>まい</small></p>
+    <span class="new" id="f-new" hidden>NEW RECORD!</span>
+    <p class="lead" id="f-detail"></p>
+    <p class="tk" id="f-tk" hidden></p>
+    <p class="tk" id="f-rk" hidden></p>
+    <div class="row">
+      <button class="btn" id="f-again" type="button">もう一度あそぶ</button>
+      <a class="btn btn--sub" id="f-share" href="#" target="_blank" rel="noopener">Xでシェア</a>
+    </div>
+    <div class="row">
+      <a class="btn btn--sub" href="gacha.html">ガチャへ 🎟</a>
+      <a class="btn btn--sub btn--rank" href="rank.html">👑 ランキング</a>
+      <a class="btn btn--sub" href="games.html">しぃゲームズへ</a>
+    </div>
+  </section>
+</main>
+<div id="kkbg" aria-hidden="true"><i></i></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script src="sweets-data.js"></script>
+<script src="play.js"></script>
+<script src="rank.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  // 小窓のセリフ：読めるように、ひとつ出したら さいてい 1.7秒は のこす（つぎのセリフは じゅんばんに出す）
+  var placeSay = function(){}, sayNow = function(t){ $('say').textContent = t; };
+  (function(){
+    var el = document.getElementById('say'), de = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent'), HOLD = 1700, last = 0, q = [], tm = 0;
+    // 文のとちゅうで折り返さないよう、文節（！や、で区切り）ごとに まとめて表示する
+    var MINV = 1000, ptm = 0;        // どのセリフも 最低1秒は出しておく
+    function show(t){
+      var prev = String(curText() || '').replace(/\s+/g, ' ').trim(), fresh = performance.now() - last < 4500;
+      de.set.call(el, '');
+      clearTimeout(ptm);
+      if (prev && fresh && prev !== String(t).replace(/\s+/g, ' ').trim()){      // ひとつ前のセリフを 小さく うえに のこす
+        var pv = document.createElement('span'); pv.className = 'ph-prev'; pv.textContent = (prev.length > 16 ? prev.slice(0, 15) + '…' : prev); el.appendChild(pv);
+        ptm = setTimeout(function(){ if (pv.parentNode) pv.remove(); placeSay(); }, 2600);
+      }
+      (String(t).match(/[^、。！？!?…♪\s]+[、。！？!?…♪〜ー]*\s*|\s+/g) || [t]).forEach(function(sg){ var sp = document.createElement('span'); sp.className = 'ph'; sp.textContent = sg; el.appendChild(sp); });
+      last = performance.now(); placeSay();
+    }
+    function curText(){ var o = '', k; for (k = el.firstChild; k; k = k.nextSibling) if (!(k.className === 'ph-prev')) o += k.textContent; return o; }
+    function pump(){ tm = 0; if (!q.length) return; var w = HOLD - (performance.now() - last); if (w > 0){ tm = setTimeout(pump, w); return; } show(q.shift()); if (q.length) tm = setTimeout(pump, HOLD); }
+    Object.defineProperty(el, 'textContent', { configurable: true, get: function(){ return curText(); }, set: function(t){
+      t = String(t); if (q.length ? q[q.length - 1] === t : curText() === t) return;
+      if (!q.length && performance.now() - last >= HOLD){ show(t); return; }
+      q.push(t); if (q.length > 2) q.splice(0, q.length - 2);
+      if (!tm) tm = setTimeout(pump, Math.max(0, HOLD - (performance.now() - last)));
+    } });
+    // ふきだしを ミニキャラの すぐよこへ（遠すぎないように）
+    placeSay = function(){ placeOne(el); placeOne(document.getElementById('vsay')); };
+    // リーチ・けっか など「いま」の出来事は、まえのセリフを待たず すぐ出す（あとから出ると ふしぜん）
+    sayNow = function(t){
+      q.length = 0; clearTimeout(tm); tm = 0; t = String(t); if (curText() === t) return;
+      var w = MINV - (performance.now() - last);
+      if (w > 0) tm = setTimeout(function(){ tm = 0; show(t); if (q.length) tm = setTimeout(pump, HOLD); }, w); else show(t);
+    };
+    function placeOne(el){
+      var w = document.getElementById('swin'), swi = document.getElementById('swi'), pc = document.getElementById('pchibi'); if (!w || !el || !w.clientWidth) return;
+      var W = w.clientWidth, bw = el.offsetWidth, al, aw, left, fl = false, ion = w.classList.contains('is-on') && pc && pc.classList.contains('is-show');
+      if (ion){ aw = pc.offsetWidth; al = W - 6 - aw; } else { aw = swi.offsetWidth; al = (parseFloat(swi.style.left) || 55) / 100 * W; }
+      left = al - 14 - bw; if (left < 6 && !ion && al + aw + 14 + bw <= W - 6){ left = al + aw + 14; fl = true; }
+      left = Math.max(6, Math.min(W - bw - 6, left)); el.style.left = left + 'px'; el.classList.toggle('r', fl);
+    }
+  })();
+  var SPINS = 10, BEST = 'shii_slot_best', GAME_URL = 'https://shii-room.github.io/slot.html';
+  // 試作ページ（本番のドメイン以外）では、ランキング送信とチケット加算をしない
+  var PREVIEW = false; // true にすると試作モード：記録・ランキング・チケットには反映しない
+      var kinds = [], medals = 50, peak = 50, running = false, state = 'idle', spin = 0, total = 0, pool = [], reels = [], S = 0, raf = 0, lastT = 0, hist = [], hits = 0, big = 0;
+
+  // ---- おと（スイーツ合体と同じ素材・同じ音量設定）----
+  var AC = null, soundOn = true, vp = 70, bp = 40, vv = 70, VM = 1, BM = 1, VG = 1.0;
+  function seGain(p){ return 2 * Math.pow(p / 100, 2); }
+  function bgmGain(p){ return .35 * Math.pow(p / 100, 2.5); }
+  try { var sv = localStorage.getItem('shii_vol2'); if (sv !== null) vp = Math.max(0, Math.min(100, +sv || 0)); var sb = localStorage.getItem('shii_bgmvol2'); if (sb !== null) bp = Math.max(0, Math.min(100, +sb || 0)); } catch (e) {}
+  try { var sw = localStorage.getItem('shii_vvol'); if (sw !== null) vv = Math.max(0, Math.min(100, +sw || 0)); } catch (e) {}
+  VM = seGain(vp); soundOn = vp > 0; BM = bgmGain(bp); VG = seGain(vv);
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+  function acx(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+  function load(url, cb){
+    try { fetch(url).then(function(r){ return r.arrayBuffer(); }).then(function(ab){
+      return new Promise(function(res, rej){ var pr = AC.decodeAudioData(ab, res, rej); if (pr && pr.catch) pr.catch(rej); });
+    }).then(cb).catch(function(){}); } catch (e) {}
+  }
+  var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vb: 'se/v-oatari.mp3', vr3: 'se/v-reach3.mp3', vk: 'se/v-kk.mp3', vk2: 'se/v-kk2.mp3', vz5: 'se/v-zannen5.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
+  function seLoad(){ try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (!SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
+  // ボイスのセリフを、小窓の吹き出しにも出す（空のものは出さない）
+  var VTXT = { vw: 'これだよね！', vz: '家 帰りますぅ〜', vz2: 'つんだ！', vz3: 'つみました…', vz4: 'ぎゃー', vr: 'なんだ？', vr2: 'わかんない…', vr3: 'これなに？', vk: '過呼吸がはじまる', vh: 'まちがいないっほんとに', vh2: 'やばい！' };
+  function voiceSay(k){
+    var t = VTXT[k]; if (!t) return;
+    var w = $('swin'), vs = $('vsay'); vs.textContent = t; vs.style.fontSize = ''; var ms = document.createElement('span'); ms.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:700;font-size:15px'; ms.textContent = t; w.appendChild(ms);
+    var tw = ms.getBoundingClientRect().width, av = w.clientWidth * .64 - 34; ms.remove(); if (tw > av) vs.style.fontSize = Math.max(10, Math.floor(15 * av / tw)) + 'px'; w.classList.remove('v-on'); void w.offsetWidth; w.classList.add('v-on', 'is-on');
+    clearTimeout(voiceSay.t); voiceSay.t = setTimeout(function(){ w.classList.remove('v-on'); }, 1700);
+    voiceSay.txt = t; voiceSay.at = performance.now(); vcapShow(); placeSay();
+  }
+  // カットイン中は 画面の手前にもセリフを出す（カットインが小窓をおおうため）
+  function vcapShow(){
+    var ci = $('cutin'), old = document.querySelector('.vcap'), left = 1700 - (performance.now() - (voiceSay.at || 0));
+    if (old) old.remove(); if (!voiceSay.txt || left <= 0 || !ci || ci.hidden) return;
+    var d = document.createElement('div'); d.className = 'vcap'; d.textContent = voiceSay.txt; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, left);
+  }
+  var SEV = { vz: ['vz', 'vz2', 'vz3', 'vz4', 'vz5'], vh: ['vh', 'vh2'], vk: ['vk', 'vk2'] };
+  function sePlay(k, rate, vol){
+    var isV = k.charAt(0) === 'v';
+    if (isV ? vv <= 0 : !soundOn) return;
+    var kk0 = k;
+    if (SEV[k]){ var ok = SEV[k].filter(function(x){ return SE[x]; }); if (ok.length) k = ok[Math.floor(Math.random() * ok.length)]; }
+    try { acx(); if (!SE[k]) return; voiceSay(k); var s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SE[k]; s.playbackRate.value = rate || 1; g.gain.value = (vol || .6) * (isV ? VG : VM); s.connect(g); g.connect(AC.destination); s.start(0); } catch (e) {}
+  }
+  function tone(f, d, type, vol){
+    if (!soundOn) return;
+    try { acx(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime((vol || .12) * VM, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
+  }
+  var bgmBufs = {}, bgmTrk = 'n', bgmSrc = null, bgmG = null, bgmLoading = false, bgmWant = false;
+  function bgmVol(){ try { if (bgmG) bgmG.gain.value = BM; } catch (e) {} }
+  function bgmStart(){
+    var bgmBuf = bgmBufs[bgmTrk]; if (!bgmWant || bgmSrc || !bgmBuf || !AC) return;
+    try { bgmG = AC.createGain(); bgmG.gain.value = BM; bgmSrc = AC.createBufferSource(); bgmSrc.buffer = bgmBuf; bgmSrc.loop = true; bgmSrc.connect(bgmG); bgmG.connect(AC.destination); bgmSrc.start(0); } catch (e) { bgmSrc = null; }
+  }
+  function bgmPlay(){
+    if (bp <= 0) return; bgmWant = true; bgmTrk = KK ? 'k' : 'n'; var tk = bgmTrk;
+    try { acx(); } catch (e) { return; }
+    if (bgmBufs[tk]){ bgmStart(); return; }
+    if (bgmLoading) return; bgmLoading = true;
+    load(tk === 'k' ? 'se/kkbgm.mp3' : 'se/slot-bgm.mp3', function(buf){ bgmBufs[tk] = buf; bgmLoading = false; bgmStart(); });
+    setTimeout(function(){ bgmLoading = false; }, 8000);
+  }
+  function bgmSwitch(){ if (!running || bp <= 0) return; bgmStop(); bgmPlay(); }
+  function bgmStop(){ bgmWant = false; try { if (bgmSrc){ bgmSrc.stop(0); bgmSrc.disconnect(); } } catch (e) {} bgmSrc = null; }
+  function volLabels(){ [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.value = r.dataset.k === 'bgm' ? bp : r.dataset.k === 'voice' ? vv : vp; }); [].forEach.call(document.querySelectorAll('.vol-n'), function(n){ n.textContent = n.dataset.k === 'bgm' ? bp : n.dataset.k === 'voice' ? vv : vp; }); }
+  function setVol(k, v){
+    v = Math.max(0, Math.min(100, +v || 0));
+    if (k === 'bgm'){ bp = v; BM = bgmGain(bp); try { localStorage.setItem('shii_bgmvol2', String(bp)); } catch (e) {}
+      if (bp <= 0) bgmStop(); else if (!$('play').hidden && running){ bgmVol(); bgmPlay(); } else bgmVol(); }
+    else if (k === 'voice'){ vv = v; VG = seGain(vv); try { localStorage.setItem('shii_vvol', String(vv)); } catch (e) {} }
+    else { vp = v; VM = seGain(vp); soundOn = vp > 0; try { localStorage.setItem('shii_vol2', String(vp)); } catch (e) {} }
+    volLabels();
+  }
+
+  // ---- スイーツのならべかた ----
+  function stars(s){ return s.seven ? 9 : s.excl ? 4 : (s.lux || s.r3) ? 3 : 2; }
+  function makePool(){
+    // 本番は「あつめたスイーツ＋基本の9しゅるい」。試作では、いまの月のぜんぶ（豪華・テーマ・ガチャ限定）をならべる
+    var p = PREVIEW ? SHP.all() : SHP.ownedList();
+    SHP.all().filter(function(s){ return s.t === 'n'; }).forEach(function(s){ if (!p.some(function(o){ return o.t === s.t && o.i === s.i; })) p.push(s); });
+    return p;
+  }
+  // 7しゅるい：ふつう5＋レア2（レアがなければふつう7）。ふつうは2コマ、レアは1コマ
+  function pickKinds(){
+    var rare = SHP.shuffle(pool.filter(function(s){ return stars(s) >= 3; })), norm = SHP.shuffle(pool.filter(function(s){ return stars(s) < 3; }));
+    var ymt = 't' + SHP.ymNow(), th = norm.filter(function(s){ return s.t === ymt; }), r = rare.slice(0, 2), n = th.slice(0, 3);
+    norm.forEach(function(s){ if (n.length < 7 - r.length && n.indexOf(s) < 0) n.push(s); });
+    return n.concat(r);
+  }
+  var SYM7 = { seven: true, t: 'seven', nm: '7', img: 'img/seven-shii.webp' };
+  function makeStrip(kinds){
+    var a = [], i, k;
+    for (i = 0; i < kinds.length; i++){ k = kinds[i]; a.push(k); if (stars(k) < 3) a.push(k); }
+    // おなじスイーツが となりあわないように ならべる
+    for (var tr = 0; tr < 200; tr++){
+      SHP.shuffle(a); var ok = true;
+      for (i = 0; i < a.length; i++) if (a[i] === a[(i + 1) % a.length]) { ok = false; break; }
+      if (ok) break;
+    }
+    a.splice(Math.floor(Math.random() * a.length), 0, SYM7);
+    return a;
+  }
+
+  // ---- ライン：よこ3本 ＋ ななめ2本（リールは3段見える）----
+  var LINES = [[0, 0, 0], [1, 1, 1], [2, 2, 2], [0, 1, 2], [2, 1, 0]];
+  function mod(a, n){ return ((a % n) + n) % n; }
+  function colAt(r, c){ return [r.seq[mod(c - 1, r.L)], r.seq[mod(c, r.L)], r.seq[mod(c + 1, r.L)]]; }   // c＝まんなかの段の番号
+  function lineSyms(cols, L){ return LINES[L].map(function(row, i){ return cols[i] ? cols[i][row] : null; }); }
+  function lineWin(a, b, d){
+    var ymt = 't' + SHP.ymNow();
+    if (a.seven && b.seven && d.seven) return { kind: 'seven', pts: 0, win: [0, 1, 2] };
+    if (a === b && b === d){ var st = Math.min(4, Math.max(2, stars(a))); return { kind: 'tri', st: st, pts: PT[st], win: [0, 1, 2] }; }
+    if (a.t === ymt && b.t === ymt && d.t === ymt && a !== b && b !== d && a !== d) return { kind: 'theme', pts: 15, win: [0, 1, 2] };
+    if (a === b || a === d || b === d){ var m = (a === b || a === d) ? a : b; if (stars(m) <= 2) return { kind: 'pair', pts: 2, win: a === b ? [0, 1] : a === d ? [0, 2] : [1, 2] }; }
+    return null;
+  }
+  function gridWins(cols){
+    var out = [], L, sy, w;
+    for (L = 0; L < 5; L++){ sy = lineSyms(cols, L); if (sy.every(Boolean)){ w = lineWin(sy[0], sy[1], sy[2]); if (w){ w.line = L; w.syms = sy; out.push(w); } } }
+    return out;
+  }
+  var WLP = ['0,.5 3,.5', '0,1.5 3,1.5', '0,2.5 3,2.5', '0,.5 3,2.5', '0,2.5 3,.5'];
+  function showLine(L){ var w = $('wl'); if (!w) return; $('wlp').setAttribute('points', WLP[L]); w.style.display = 'block'; }
+  function hideLine(){ var w = $('wl'); if (w) w.style.display = 'none'; }
+  function winHi(){ cur.win.forEach(function(i){ reels[i].el.classList.add('is-win'); }); if (cur.win.length && cur.line != null) showLine(cur.line); }
+  // 自動でとまるとき：あたりが どの線にそろうか きめて、ほかの線は そろわないように ならべる
+  function planGrid(){
+    var t, L, i, k, c, cols, ws, best = null, bestN = 1e9, isMiss = cur.kind === 'miss', need = cur.ch ? [0, 1, 2] : (cur.win || []), sv = cur.kind === 'seven';
+    var catEq = function(w){ return cur.st === 2 ? w.st <= 2 : w.st === cur.st; };
+    for (t = 0; t < 500; t++){
+      L = isMiss ? 1 : Math.floor(Math.random() * 5); c = [];
+      for (i = 0; i < 3; i++){
+        var r = reels[i];
+        if (!isMiss && need.indexOf(i) >= 0){ var idxs = []; for (k = 0; k < r.L; k++) if (r.seq[k] === cur.syms[i]) idxs.push(k); c.push(idxs[Math.floor(Math.random() * idxs.length)] - (LINES[L][i] - 1)); }
+        else c.push(Math.floor(Math.random() * r.L));
+      }
+      cols = c.map(function(cc, ii){ return colAt(reels[ii], cc); }); ws = gridWins(cols);
+      if (!sv && ws.some(function(w){ return w.kind === 'seven'; })) continue;
+      var badN;
+      if (isMiss || (cur.ch && !cur.pass)) badN = ws.length;
+      else if (cur.ch) badN = ws.length ? ws.filter(function(w){ return !(w.kind === 'tri' && w.syms[0] === cur.syms[0]); }).length + (ws.length - 1) : 9;
+      else badN = ws.length ? ws.filter(function(w){ return !(w.kind === cur.kind && (cur.kind !== 'tri' || catEq(w))); }).length + (ws.length - 1) : 9;   // ほかの線にも そろうと ふしぜんなので 1本だけにする
+      if (badN < bestN){ bestN = badN; best = { c: c, L: isMiss ? null : L, cols: cols }; if (badN === 0) break; }
+    }
+    if (best){ cur.line = best.L; cur.syms = LINES[best.L == null ? 1 : best.L].map(function(row, ii){ return best.cols[ii][row]; }); return best.c; }
+    c = []; cur.line = 1;   // みつからないときは まんなかの線
+    for (i = 0; i < 3; i++){ var rr = reels[i], ix = rr.seq.indexOf(cur.syms[i]); c.push(ix >= 0 ? ix : Math.floor(Math.random() * rr.L)); }
+    return c;
+  }
+  function landC(i, c, extra){
+    var r = reels[i], f = Math.floor(r.pos), want = c - 1, delta = mod(f - want, r.L); if (delta < 4) delta += r.L; delta += (extra || 0) * r.L;
+    r.from = r.pos; r.to = f - delta; r.dur = 450 + delta * 55; r.t0 = performance.now(); r.mode = 'land';
+  }
+
+  // ---- リール ----
+  function buildReel(r, seq){
+    var strip = r.el.firstChild, h = '', L = seq.length, i;
+    for (i = 0; i < L + 3; i++) h += '<div class="sym"><img src="' + seq[i % L].img + '" alt=""></div>';
+    strip.innerHTML = h; r.seq = seq; r.L = L; r.strip = strip;
+  }
+  function measure(){
+    S = Math.floor((reels[0].el.clientHeight || 270) / 3);
+    reels.forEach(function(r){ r.strip.style.cssText = ''; [].forEach.call(r.strip.children, function(c){ c.style.height = S + 'px'; c.style.boxSizing = 'border-box'; }); });
+  }
+  function put(r){ var m = ((r.pos % r.L) + r.L) % r.L; r.strip.style.transform = 'translate3d(0,' + (-m * S).toFixed(1) + 'px,0)'; }
+  function center(r){ return r.seq[(((Math.round(r.pos) + 1) % r.L) + r.L) % r.L]; }
+  function frame(t){
+    var dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+    reels.forEach(function(r){
+      if (r.mode === 'spin'){ r.pos -= r.speed * dt; put(r); }
+      else if (r.mode === 'land'){
+        var k = Math.min(1, (t - r.t0) / r.dur), e = 1 - Math.pow(1 - k, 3);
+        r.pos = r.from + (r.to - r.from) * e; put(r);
+        if (k >= 1){ r.pos = r.to; r.mode = 'stop'; put(r); sePlay('stop', 1, .7); landed(); }
+      }
+    });
+    raf = requestAnimationFrame(frame);
+  }
+  function runLoop(){ cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(frame); }
+
+  // リールを「この絵でとまる」と決めて、ゆっくりへらしながらとめる
+  function land(i, sym, extra){
+    var r = reels[i], idxs = [], k;
+    for (k = 0; k < r.L; k++) if (r.seq[k] === sym) idxs.push(k);
+    var idx = idxs[Math.floor(Math.random() * idxs.length)], f = Math.floor(r.pos), want = idx - 1;
+    var delta = (((f - want) % r.L) + r.L) % r.L; if (delta < 4) delta += r.L; delta += (extra || 0) * r.L;
+    r.from = r.pos; r.to = f - delta; r.dur = 450 + delta * 55; r.t0 = performance.now(); r.mode = 'land';
+  }
+
+  // ---- メダルと あたり ----
+  // 1回3まい。あたりの出やすさは、もどりが ほぼ ちょうど元の枚数（100%前後）になるよう調整
+  var lamp = false;
+  var BET = 3, START = 50, MK = 'shii_slot_medals', M = {}, KK = null, BETS = [3, 6, 15, 30], bet = 3;   // BET＝さいしょのかけ枚数（これより少ないとプレイ不可）
+  function loadM(){
+    var d = SHP.rd(MK); if (!d || typeof d !== 'object') d = {};
+    var m = typeof d.m === 'number' ? Math.max(0, Math.floor(d.m)) : START, td = SHP.today();
+    if (m < BET && d.z && d.z < td) m = START;                    // 0時をすぎたら 50まい ふっかつ
+    var kk = d.kk && d.kk.left >= 0 && d.kk.mult ? d.kk : null;
+    return { lp: !!d.lp, m: m, z: (m < BET && !kk) ? (d.z || td) : '', p: Math.max(+d.p || 0, START), sub: +d.sub || 0, sd: d.sd || '', sn: +d.sn || 0, kk: kk, b: BETS.indexOf(+d.b) >= 0 ? +d.b : 3 };
+  }
+  function saveM(){ M.m = medals; if (medals > M.p) M.p = medals; M.kk = KK; M.lp = lamp; M.b = bet; if (medals < BET && !KK){ if (!M.z) M.z = SHP.today(); } else M.z = ''; SHP.wr(MK, M); }
+  var TABLE = [ ['t4', .002, 300], ['t3', .010, 60], ['t2', .025, 24], ['theme', .02, 15], ['pair', .20, 2] ];   // のこりは「そろわない」
+  function draw(kinds, ymt){
+    var x = Math.random(), acc = 0, i, row = null;
+    for (i = 0; i < TABLE.length; i++){ acc += TABLE[i][1]; if (x < acc){ row = TABLE[i]; break; } }
+    var byStar = function(n){ return kinds.filter(function(s){ return n === 2 ? stars(s) <= 2 : stars(s) === n; }); }, pick = function(a){ return a[Math.floor(Math.random() * a.length)]; };
+    var themeK = kinds.filter(function(s){ return s.t === ymt; });
+    if (row && (row[0] === 't4' || row[0] === 't3' || row[0] === 't2')){
+      var n = +row[0].charAt(1), cand = byStar(n); if (!cand.length){ cand = byStar(2); row = TABLE[2]; }
+      var s0 = pick(cand); return { pts: row[2], syms: [s0, s0, s0], win: [0, 1, 2], kind: 'tri', st: stars(s0) };
+    }
+    if (row && row[0] === 'theme' && themeK.length >= 3){ var t3 = SHP.shuffle(themeK.slice()).slice(0, 3); return { pts: 15, syms: t3, win: [0, 1, 2], kind: 'theme' }; }
+    if (row && row[0] === 'pair'){
+      var A = pick(kinds.filter(function(s){ return stars(s) <= 2; })), B = pick(kinds.filter(function(s){ return s !== A; })), pat = Math.floor(Math.random() * 3), syms, win;
+      if (pat === 0){ syms = [A, A, B]; win = [0, 1]; } else if (pat === 1){ syms = [B, A, A]; win = [1, 2]; } else { syms = [A, B, A]; win = [0, 2]; }
+      return { pts: 2, syms: syms, win: win, kind: 'pair' };
+    }
+    // そろわない：3つとも ちがう（今月テーマの3つ組にならないように）
+    var syms2, tries = 0;
+    do { syms2 = SHP.shuffle(kinds.slice()).slice(0, 3); tries++; } while (syms2.every(function(s){ return s.t === ymt; }) && tries < 30);
+    return { pts: 0, syms: syms2, win: [], kind: 'miss' };
+  }
+
+  // ---- ラッシュチャレンジ ----
+  // 通常のレバーのあと、ときどき（2%）「ラッシュチャレンジ」のチャンス。3しゅるいから えらんで、1回だけ挑戦。
+  // とっぱすると 10かい れんぞくで3つそろい（メダルもいらない）。10かいおわるたびに 50% で つづく。
+  var KKT = [ { nm: 'ラッシュチャレンジ', rate: .70, mult: 2 } ];
+  var KKN = 10, KKCONT = .50, KKTRIG = .01443, KKTRIG_X = 0, KKBASE = .12, PT = { 2: 24, 3: 60, 4: 300 }, forceKK = false;
+  function kkPts(st){ return Math.max(1, Math.round(PT[st] * KKBASE * KK.mult)); }
+  function drawKK(){
+    var x = Math.random(), st = x < .03 ? 4 : x < .20 ? 3 : 2, c = kinds.filter(function(s){ return st === 2 ? stars(s) <= 2 : stars(s) === st; });
+    if (!c.length){ st = 2; c = kinds.filter(function(s){ return stars(s) <= 2; }); }
+    var s0 = c[Math.floor(Math.random() * c.length)]; return { pts: kkPts(st), syms: [s0, s0, s0], win: [0, 1, 2], kind: 'tri', st: st };
+  }
+  function chOutcome(t){
+    var rare = kinds.filter(function(s){ return stars(s) >= 3; }), pool2 = rare.length ? rare : kinds, A = pool2[Math.floor(Math.random() * pool2.length)];
+    var B = kinds.filter(function(s){ return s !== A; })[Math.floor(Math.random() * (kinds.length - 1))], pass = Math.random() < t.rate;
+    return { ch: t, pass: pass, syms: pass ? [A, A, A] : [A, A, B], win: pass ? [0, 1, 2] : [] };
+  }
+
+  // ---- ドパ要素：予告・紙ふぶき・ゆれ・メダルのカウントアップ・れんぞく ----
+  var combo = 0;
+  // 予告：0なし 1チャンス？(あたるかも・およそ半分) 2チャンス！(何かあたり確定) 3激アツ(3つそろい以上かくてい／チャレンジなら突破濃厚) 4ゴールド(★3以上かくてい)
+  var YT = { t4: [0, 0, .10, .30, .60], t3: [.05, .15, .20, .30, .30], t2: [.25, .35, .15, .25, 0], theme: [.45, .40, .15, 0, 0], pair: [.55, .33, .12, 0, 0], miss: [.87, .13, 0, 0, 0], chp: [.05, .15, .25, .30, .25], chf: [.64, .35, 0, .01, 0] };
+  var YTX = ['', 'チャンス？', 'チャンス！', '激アツ！！', '★ゴールド★\n予告'];
+  function ykLevel(c){
+    var t = c.ch ? (c.pass ? YT.chp : YT.chf) : c.kind === 'tri' ? (c.st >= 4 ? YT.t4 : c.st >= 3 ? YT.t3 : YT.t2) : c.kind === 'theme' ? YT.theme : c.kind === 'pair' ? YT.pair : YT.miss, x = Math.random(), a = 0, i;
+    for (i = 0; i < t.length; i++){ a += t[i]; if (x < a) return i; }
+    return 0;
+  }
+  function ykClear(){ var m = $('machine'); m.classList.remove('y1', 'y2', 'y3', 'y4'); $('yk').hidden = true; $('yfx').hidden = true; $('yfx').className = ''; }
+  function yokoku(L){
+    ykClear(); if (!L) return;
+    $('machine').classList.add('y' + L);
+    if (L === 1){ var y = $('yk'); y.className = 'yk y' + L; y.textContent = YTX[L]; y.hidden = false; }
+    if (L >= 2){
+      var f = $('yfx'); f.className = 'y' + L; $('yfxt').textContent = (L === 3 && cur && cur.ch) ? '突破濃厚！！' : YTX[L]; $('yfxt').style.animation = 'none'; void f.offsetWidth; $('yfxt').style.animation = '';
+      $('yfximg').src = L === 4 ? 'img/shii-santa-card.webp' : L === 2 ? 'img/chibi-a.webp' : 'img/shii-santa.webp';
+      f.hidden = false;
+    }
+    if (L === 2){ $('say').textContent = 'チャンス！'; chibiPop('chance'); } if (L >= 3){ $('say').textContent = L === 4 ? 'ゴールド！！' : '激アツ！！'; chibiPop('hot'); }
+    tone(520 + L * 140, .12, 'triangle', .12); setTimeout(function(){ tone(780 + L * 160, .16, 'triangle', .12); }, 110);
+    if (L >= 3){
+      shake(); sePlay('win', .8 + L * .1, .5); setTimeout(function(){ sePlay('vh', 1, 1); }, 380);
+      [0, 140, 280, 420].forEach(function(d, i){ setTimeout(function(){ tone(700 + i * 220, .16, 'square', .09); }, 260 + d); });
+      if (L === 4) setTimeout(flashScreen, 200);
+    }
+  }
+  function confetti(n, imgs, coins){
+    var fx = $('fx'), i;
+    for (i = 0; i < n; i++){
+      var el, useCoin = !imgs.length || (coins && i % 3 === 0);
+      if (useCoin){ el = document.createElement('span'); el.className = 'fx-ball'; el.style.width = el.style.height = (16 + Math.random() * 10).toFixed(0) + 'px'; }
+      else { el = document.createElement('img'); el.src = imgs[i % imgs.length].img; el.alt = ''; el.style.width = '40px'; }
+      el.classList.add('fx-i'); el.style.left = (Math.random() * 94) + 'vw'; el.style.setProperty('--dx', (Math.random() * 140 - 70).toFixed(0) + 'px'); el.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      var d = 1.6 + Math.random() * 1.5; el.style.animationDuration = d.toFixed(2) + 's'; el.style.animationDelay = (Math.random() * .6).toFixed(2) + 's'; fx.appendChild(el);
+      (function(e, t){ setTimeout(function(){ e.remove(); }, t); })(el, (d + .8) * 1000);
+    }
+  }
+  function flashScreen(){ var f = document.createElement('div'); f.className = 'fx-flash'; $('fx').appendChild(f); setTimeout(function(){ f.remove(); }, 800); }
+  function shake(){ var m = $('stage'); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); setTimeout(function(){ m.classList.remove('shake'); }, 650); }
+  function countTo(v){
+    var el = $('tot'), from = +el.textContent || 0, t0 = performance.now(), d = Math.max(.7, Math.min(2.4, .5 + (v - from) / 40)) * 1000, lastT = 0; if (from === v) return;
+    el.classList.remove('bump'); void el.offsetWidth; if (v > from) el.classList.add('bump');
+    (function f(t){ var k = Math.min(1, (t - t0) / d); el.textContent = Math.round(from + (v - from) * (1 - Math.pow(1 - k, 2)));
+      if (v - from >= 9 && t - lastT > 70 && k < 1){ lastT = t; tone(1500 + Math.random() * 400, .03, 'square', .035); }
+      if (k < 1) requestAnimationFrame(f); })(t0);
+  }
+  function showCombo(){ var c = $('combo'); if (combo >= 2){ c.textContent = '🔥 ' + combo + 'れんぞく！'; c.hidden = false; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; } else c.hidden = true; }
+
+  function cutIn(txt, card){
+    var c = $('cutin'), ct = $('cutint'), pr = String(txt).split('\n🪙'); if (pr.length === 2){ ct.textContent = pr[0]; var sm = document.createElement('small'); sm.className = 'ci__s'; sm.textContent = '🪙' + pr[1]; ct.appendChild(document.createElement('br')); ct.appendChild(sm); } else ct.textContent = txt; $('ciimg').src = card ? 'img/shii-santa-card.webp' : 'img/shii-santa.webp'; c.className = card ? 'is-card' : ''; c.hidden = true; void c.offsetWidth; c.hidden = false;
+    tone(330, .12, 'square', .07); setTimeout(function(){ tone(494, .12, 'square', .07); }, 110); setTimeout(function(){ tone(660, .3, 'square', .08); }, 220);
+    clearTimeout(cutIn.t); cutIn.t = setTimeout(function(){ c.hidden = true; var v = document.querySelector('.vcap'); if (v) v.remove(); }, 2100); vcapShow();
+  }
+  // しぃの小窓：演出のときだけ ミニしぃが出て、ふきだし・パーティクル・背景がかわる
+  var SWP = { win: ['⭐', '💖', '✨'], hot: ['🔥', '✨', '🔥'], fail: ['💧', '💧'], reach: ['❗', '❓'], kk: ['🌟', '⭐', '✨'], chance: ['🍀', '✨'] }, SWI = { win: 'a', hot: 'a', kk: 'a', chance: 'a', fail: 'b', reach: 'b' };
+  // ふだんの小窓：しぃがあちこち歩いたり、跳ねたり、くるっと回ったりして遊んでいる
+  (function(){
+    var swi = $('swi'), im = $('swimg'), x = 55, ICS = ['♪', '💭', '✨', '💗', '🍬', '♪'], ACT = ['hop', 'spin', 'sway', 'squat', 'wave', 'walk', 'walk', 'walk'];
+    function clr(){ swi.classList.remove('a-hop', 'a-spin', 'a-sway', 'a-squat', 'a-wave', 'is-walk'); }
+    function step(){
+      var w = $('swin'), kk = $('stage').classList.contains('is-kk'), act, nx, d, ic, t;
+      if (!w.classList.contains('is-on')){
+        clr(); void swi.offsetWidth; act = ACT[Math.floor(Math.random() * ACT.length)];
+        if (act === 'walk'){
+          nx = 4 + Math.random() * (w.clientWidth ? Math.max(20, 100 - swi.offsetWidth / w.clientWidth * 100 - 8 - 62 / w.clientWidth * 100) : 60); d = Math.abs(nx - x);
+          swi.classList.toggle('flip', nx < x); swi.style.setProperty('--wt', (d / 22 + .3).toFixed(2) + 's'); swi.style.left = nx + '%'; x = nx; swi.classList.add('is-walk'); $('say').style.transitionDuration = (d / 22 + .3).toFixed(2) + 's'; placeSay();
+          setTimeout(function(){ swi.classList.remove('is-walk'); }, d / 22 * 1000 + 300);
+        } else { swi.classList.add('a-' + act); }
+        if (Math.random() < .35){ ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = ICS[Math.floor(Math.random() * ICS.length)]; swi.appendChild(ic); setTimeout(function(){ ic.remove(); }, 1500); }
+        if (Math.random() < .12) im.src = 'img/chibi-' + (Math.random() < .5 ? 'a' : 'b') + '.webp';
+      }
+      t = (kk ? 1100 : 1700) + Math.random() * 1500; setTimeout(step, t);
+    }
+    swi.style.left = x + '%'; setTimeout(step, 900);
+  })();
+  function chibiPop(kind){
+    kind = SWP[kind] ? kind : 'win';
+    var w = $('swin'), c = $('pchibi'), i, e, n = kind === 'fail' ? 8 : 14, set = SWP[kind];
+    c.src = 'img/chibi-' + SWI[kind] + '.webp';
+    var von = w.classList.contains('v-on'); w.className = 'swin'; void w.offsetWidth; w.classList.add('is-on', 'fx-' + kind); if (von) w.classList.add('v-on'); c.classList.add('is-show'); $('say').style.transitionDuration = ''; placeSay();
+    for (i = 0; i < n; i++){
+      e = document.createElement('span'); e.className = 'swp'; e.textContent = set[i % set.length];
+      e.style.left = (20 + Math.random() * 70) + '%'; e.style.setProperty('--dx', (Math.random() * 90 - 45).toFixed(0) + 'px'); e.style.setProperty('--dy', (kind === 'fail' ? 80 : kind === 'hot' ? -90 : -70 - Math.random() * 50).toFixed(0) + 'px');
+      e.style.animationDelay = (Math.random() * .5).toFixed(2) + 's'; e.style.fontSize = (14 + Math.random() * 12).toFixed(0) + 'px'; w.appendChild(e);
+      (function(x){ setTimeout(function(){ x.remove(); }, 2200); })(e);
+    }
+    clearTimeout(chibiPop.t); chibiPop.t = setTimeout(function(){ w.className = 'swin'; c.classList.remove('is-show'); placeSay(); }, 2400);
+  }
+  function kkBg(){ document.body.classList.toggle('kk-on', !!KK && running); }
+  var cur = null, landedN = 0;
+  function lvLabel(){ $('lever').textContent = lamp ? '💡 7をそろえる（タダ）' : KK ? '🌟 ラッシュ のこり ' + KK.left + 'かい' : '🎰 レバーをひく（🪙' + bet + '）'; }
+  function clampBet(){ if (KK) return; var i = BETS.indexOf(bet); while (i > 0 && BETS[i] > medals) i--; bet = BETS[i]; }
+  function renderBet(dis){
+    clampBet();
+    [].forEach.call($('bets').querySelectorAll('button[data-b]'), function(b){ var v = +b.dataset.b; b.setAttribute('aria-pressed', v === bet ? 'true' : 'false'); b.disabled = !!dis || !!KK || v > medals; });
+    [].forEach.call(document.querySelectorAll('.pay td[data-b]'), function(td){ td.textContent = Math.round(+td.dataset.b * bet / BET) + ''; });
+    $('betl').textContent = KK ? '🔒 かけ枚数' : 'かけ枚数';
+    $('mashi').disabled = !!dis;
+    lvLabel();
+  }
+  function setBet(v){ if (state !== 'idle' || KK) return; bet = v; renderBet(false); saveM(); $('say').textContent = KK ? 'スイーツラッシュ中！ レバーをひいてね🌟' : bet + 'まい かけるよ。レバーをひいてね'; tone(600, .06, 'triangle', .1); }
+  var auto = false;
+  var autoStopped = false;
+  function syncAuto(){ $('auto').hidden = false; $('auto').textContent = auto ? '■ とめる' : '▶ オート'; }
+  var lampHold = false;   // 7がそろってから ラッシュチャレンジの結果が出るまで
+  function lampUi(){ $('slamp').classList.toggle('on', !!lamp || !!KK || lampHold); }
+  function idleReady(){
+    state = 'idle'; naviEnd(); $('lever').disabled = false; $('giveup').disabled = !!KK; lvLabel();
+    $('machine').classList.toggle('is-kk', !!KK); $('stage').classList.toggle('is-kk', !!KK); kkBg(); ltUi(); lampUi();
+    $('say').textContent = lamp ? '💡 しぃランプ点灯中！7をそろえてね' : KK ? 'スイーツラッシュ中！ レバーをひいてね🌟' : 'レバーをひいてね';
+    renderBet(false);
+    syncAuto();
+    if (auto && (KK ? KK.left > 0 : (lamp || medals >= BET))) setTimeout(function(){ if (running && state === 'idle' && auto) lever(); }, 800);
+  }
+  // ---- 目押し：リールを自分でタップしてとめる（出る絵は あらかじめ決まっている。ひきこみでかならず その絵にとまる）----
+  var mashi = false; try { mashi = localStorage.getItem('shii_mashi') === '1'; } catch (e) {}
+  function mashiOn(){ return mashi && !auto && !KK && !(cur && cur.ch); }
+  function mashiLabel(){ var b = $('mashi'); b.innerHTML = '🎯目押し<small>' + (mashi ? 'ON' : 'OFF') + '</small>'; b.setAttribute('aria-pressed', mashi ? 'true' : 'false'); }
+  var mashiN = 0, mashiT = 0;
+  function mashiStart(wait){
+    mashiN = 0; clearTimeout(mashiT); mashiInit();
+    setTimeout(function(){
+      if (state !== 'spin') return;
+      reels.forEach(function(r){ if (r.mode === 'spin'){ r.can = true; r.el.classList.add('is-tap'); } });
+      $('say').textContent = '👆 ねらった絵が まんなかにきたらタップ！';
+    }, wait);
+  }
+  // ---- スイーツラッシュ中の「押し順ナビ」：中！左！右！の じゅんばんで タップ ----
+  // ナビどおりなら あたりは満額、ナビとちがう順番だと 半分（あたりそのものは かわらない）
+  var NVN = ['左', '中', '右'], nv = { order: [], n: 0, miss: false, plan: null, on: false };
+  function naviOn(){ return !!(KK && !auto && cur && !cur.ch && !cur.cont); }
+  function naviUi(){
+    // 上の「右！中！…」の じゅんばん表示は なし（リール上の ①②③ とラベルだけ）
+    // (上の順番バーは出さない)
+    var cs = $('nvb').children, ri, k;
+    for (ri = 0; ri < 3; ri++){ k = nv.order.indexOf(ri); cs[ri].className = k < nv.n ? 'done' : k === nv.n ? 'now' : ''; cs[ri].innerHTML = '<b>' + (k + 1) + '</b><small>' + NVN[ri] + '</small>'; }
+    $('nvb').style.display = 'flex';
+  }
+  function naviEnd(){ nv.on = false; $('nvb').style.display = 'none'; $('machine').classList.remove('is-navi'); $('lamps').textContent = '✨ SWEETS SLOT ✨'; }
+  function landQ(i, c){
+    var r = reels[i], f = Math.floor(r.pos), want = c - 1, delta = mod(f - want, r.L); if (delta < 3) delta += r.L;
+    r.from = r.pos; r.to = f - delta; r.dur = 260 + delta * 40; r.t0 = performance.now(); r.mode = 'land';
+  }
+  function naviStart(wait){
+    nv = { order: SHP.shuffle([0, 1, 2]), n: 0, miss: false, plan: planGrid(), on: true };
+    naviUi();
+    setTimeout(function(){
+      if (state !== 'spin' || !nv.on) return;
+      reels.forEach(function(r){ if (r.mode === 'spin'){ r.can = true; r.el.classList.add('is-tap'); } });
+      $('say').textContent = '👆 ' + nv.order.map(function(ri){ return NVN[ri] + '！'; }).join(' ') + ' のじゅんで タップ！';
+    }, wait);
+  }
+  function naviStop(i){
+    var r = reels[i]; if (!nv.on || !r.can || r.mode !== 'spin') return;
+    r.can = false; r.el.classList.remove('is-tap');
+    if (i !== nv.order[nv.n]) nv.miss = true;
+    nv.n++; landQ(i, nv.plan[i]); naviUi();
+    if (nv.n >= 3 && nv.miss){ cur.pts = Math.max(1, Math.floor(cur.pts / 2)); cur.navimiss = true; }
+  }
+  // ---- 目押し：本物のスロットと おなじ しくみ ----
+  // タップした場所から さいだい4コマまで すべって（引き込み）、ねらった絵を ひっぱりこめる。とどかなければ「とりこぼし」。
+  // あたりの種類はレバーで きまっていて、はずれのときは どの線にも そろわない（蹴飛ばし）。あたりは 5本のラインの どれにそろえてもOK。
+  var SLIDE = 4, SLIDE_A = 4, mk = { hit: false, cols: [] };
+  function ymtNow(){ return 't' + SHP.ymNow(); }
+  function okSym(sym, st){ return st === 2 ? stars(sym) <= 2 : stars(sym) === st; }
+  function mashiInit(){ mk = { hit: !!(cur && cur.kind !== 'miss' && !cur.ch), cols: [] }; }
+  function interKind(w){
+    if (cur.kind === 'seven') return w.kind === 'seven';
+    if (w.kind !== cur.kind) return false;
+    if (cur.kind === 'tri') return cur.st === 2 ? w.st <= 2 : w.st === cur.st;
+    return true;
+  }
+  // この線は、これから あたりに なれるか（わかっている絵だけで はんだん）
+  function lineOK(sy){
+    var kn = sy.filter(Boolean), ymt = ymtNow(), w;
+    if (kn.length === 3){ w = lineWin(kn[0], kn[1], kn[2]); return !!w && interKind(w); }
+    if (cur.kind === 'seven') return kn.every(function(y){ return !!y.seven; });
+    if (cur.kind === 'tri') return kn.every(function(y){ return y === kn[0]; }) && (!kn.length || okSym(kn[0], cur.st));
+    if (cur.kind === 'theme') return kn.every(function(y, j){ return y.t === ymt && kn.indexOf(y) === j; });
+    if (cur.kind === 'pair'){ if (kn.length < 2) return true; if (kn[0] === kn[1]) return stars(kn[0]) <= 2; return stars(kn[0]) <= 2 || stars(kn[1]) <= 2; }
+    return false;
+  }
+  // i番めのリールを、いまの位置 f から とめるときの「すべるコマ数」と、とまったときの3段を えらぶ
+  function mashiPick(i, f, r){
+    var c = [], k, j, L, pick = null;
+    for (k = 0; k <= SLIDE_A; k++) c.push({ s: k, cols: colAt(r, f - k + 1) });
+    var withC = function(cd){ var g = mk.cols.slice(); g[i] = cd.cols; return g; };
+    if (mk.hit){
+      for (j = 0; j <= SLIDE && !pick; j++){
+        var g = withC(c[j]), ok = false, bad = false, ws = gridWins(g);
+        for (L = 0; L < 5 && !ok; L++) if (lineOK(lineSyms(g, L))) ok = true;
+        if (!cur.seven){ ws.forEach(function(w){ if (!interKind(w)) bad = true; }); if (ws.length > 1) bad = true; }   // あたりは1本だけ（ほかの線にも そろうとふしぜん）
+        else ws.forEach(function(w){ if (w.kind === 'tri' || w.kind === 'theme') bad = true; });   // 7そろえ中は ほかの線に3つそろいを出さない（2つそろいは かんけいなし）
+        if (ok && !bad) pick = c[j];
+      }
+      if (!pick) mk.hit = false;
+    }
+    if (!pick){   // はずれ・とりこぼし：どの線にも そろわない絵で とめる
+      var best = 1e9;
+      c.forEach(function(cd){
+        var g = withC(cd), sc = gridWins(g).length * 100, kn;
+        for (L = 0; L < 5; L++){ kn = lineSyms(g, L).filter(Boolean); if (kn.length === 2 && kn[0] === kn[1]) sc++; }
+        if (sc < best){ best = sc; pick = cd; }
+      });
+    }
+    return pick;
+  }
+  // 3つとまった絵から、ほんとうの あたりを きめる
+  function mashiResult(cols){
+    var bm = bet / BET, ws = gridWins(cols).filter(function(w){ return cur.seven ? w.kind === 'seven' : w.kind !== 'seven'; }), b = null, r;
+    ws.forEach(function(w){ if (!b || w.pts > b.pts) b = w; });
+    if (b) r = { kind: b.kind, st: b.st, pts: Math.round(b.pts * bm), win: b.win, line: b.line, syms: b.syms };
+    else r = { kind: 'miss', pts: 0, win: [], line: null, syms: LINES[1].map(function(row, i){ return cols[i][row]; }) };
+    return r;
+  }
+  // 目押しのもどり率を しらべる（試作用）：random＝てきとうにタップ／perfect＝ぜんぶ ねらいどおり
+  function mashiSim(mode, N){
+    var keep = cur, tot = 0, hitN = 0, acc = 0, nI = 0, i, t, saveBet = bet; bet = BET;
+    for (t = 0; t < N; t++){
+      cur = draw(kinds, ymtNow()); var intended = cur.kind !== 'miss'; mashiInit();
+      for (i = 0; i < 3; i++){
+        var r = reels[i], pk, ff;
+        if (mode === 'random' || (mode === 'semi' && i === 0)) pk = mashiPick(i, Math.floor(Math.random() * r.L), r);
+        else {
+          pk = null;
+          for (ff = 0; ff < r.L && !pk; ff++){ var sv = { hit: mk.hit, cols: mk.cols.slice() }, p2 = mashiPick(i, ff, r); if (mk.hit || !sv.hit) pk = p2; else { mk.hit = sv.hit; mk.cols = sv.cols; } }
+          if (!pk) pk = mashiPick(i, 0, r);
+        }
+        mk.cols[i] = pk.cols;
+      }
+      var res = mashiResult(mk.cols.slice()); tot += res.pts; if (res.pts > 0) hitN++; if (res.pts > 0 && !intended) acc++; if (intended) nI++;
+    }
+    cur = keep; bet = saveBet; return { rtp: tot / N / BET, hit: hitN / N, acc: acc / N, intended: nI / N };
+  }
+  function mashiStop(i){
+    if (nv.on) return naviStop(i);
+    var r = reels[i]; if (!r.can || r.mode !== 'spin') return;
+    r.can = false; r.el.classList.remove('is-tap'); mashiN++;
+    var f = Math.floor(r.pos), pk = mashiPick(i, f, r);
+    mk.cols[i] = pk.cols;
+    r.from = r.pos; r.to = f - pk.s; r.dur = 140 + pk.s * 60; r.t0 = performance.now(); r.mode = 'land';
+    if (mashiN === 2 && mk.hit && (cur.kind === 'tri' || cur.kind === 'pair' || cur.kind === 'seven')){
+      var rch = false, L; for (L = 0; L < 5; L++){ var kn = lineSyms(mk.cols, L).filter(Boolean); if (kn.length === 2 && kn[0] === kn[1]) rch = true; }
+      if (rch){
+        var yl2 = (KK || cur.seven) ? 0 : ykLevel(cur), strong = yl2 >= 2 || (cur.kind === 'tri' && cur.st >= 3) || Math.random() < .2, rk = strong ? 'vr' : 'vr2';
+        if (Math.random() < .5) rk = 'vr3'; if (strong || !KK || rk === 'vr3') sePlay(rk, 1, 1); sayNow(strong ? 'リーチ！！' : 'リーチ…！？🥺'); chibiPop('reach');
+      }
+    }
+    if (mashiN >= 3){
+      var was = cur.kind !== 'miss', sv2 = !!cur.seven, res = mashiResult(mk.cols.slice()); res.slip = was && res.kind === 'miss'; res.seven = sv2; cur = res;
+    }
+  }
+  function launch(reach){
+    hideGain(); landedN = 0; state = 'spin'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true; clearWin(); $('machine').classList.remove('is-flash'); ykClear();
+    var yl = (KK || cur.seven) ? 0 : ykLevel(cur), dl = yl >= 3 ? 1300 : 0; cur.yl = yl;      // 激アツ・ゴールドは「ため」を長めに
+    setTimeout(function(){ yokoku(yl); }, 350);
+    if (yl >= 3) setTimeout(function(){ ykClear(); }, 350 + dl + 250);
+    tone(440, .08, 'triangle', .1); setTimeout(function(){ tone(660, .1, 'triangle', .1); }, 70);
+    var fast = mashiOn(); reels.forEach(function(r){ r.mode = 'spin'; r.speed = (fast ? 9.5 : 7.5) + Math.random(); });
+    if (naviOn()) return naviStart(350 + dl + 300);
+    if (mashiOn()) return mashiStart(350 + dl + 300);
+    var plan = planGrid();
+    setTimeout(function(){ landC(0, plan[0]); }, 700 + dl);
+    setTimeout(function(){ landC(1, plan[1]); }, 1300 + dl);
+    setTimeout(function(){
+      var rr = reach && cur.syms[0] === cur.syms[1];
+      if (rr){ var strong = yl >= 2 || !!cur.ch || (cur.kind === 'tri' && cur.st >= 3) || Math.random() < .2; var rk = strong ? 'vr' : 'vr2'; if (Math.random() < .5) rk = 'vr3'; if (strong || !KK || rk === 'vr3') sePlay(rk, 1, 1); sayNow(strong ? 'リーチ！！' : 'リーチ…！？🥺'); chibiPop('reach'); }
+      landC(2, plan[2], rr ? 1 : 0);
+    }, 1900 + dl);
+  }
+  // 小窓の部屋：ふだんは3種類からランダム、8回転ごとに模様がえ
+  var ROOMS = ['pastel'], roomN = 0;
+  function roomChange(){ var r = ROOMS[Math.floor(Math.random() * ROOMS.length)]; document.querySelector('.swbg').style.setProperty('--room', 'url(img/room-' + r + '.webp)'); }
+  roomChange();
+  function lever(){ if (++roomN % 8 === 0) roomChange();
+    if (!running || state !== 'idle') return;
+    clampBet(); var bm = bet / BET;
+    if (lamp){ cur = { kind: 'seven', seven: true, pts: 0, syms: [SYM7, SYM7, SYM7], win: [0, 1, 2] }; }
+    else if (KK){ cur = drawKK(); }
+    else { if (medals < bet) return; medals -= bet; cur = draw(kinds, 't' + SHP.ymNow()); }
+    cur.pts = Math.round(cur.pts * bm);
+    spin++; if (M.sd !== SHP.today()){ M.sd = SHP.today(); M.sn = 0; } M.sn++; saveM();
+    $('tot').textContent = medals; $('rd').textContent = spin; $('say').textContent = ['どうかな…！', 'おねがい…！', 'そろえ〜！', 'きて〜！'][Math.floor(Math.random() * 4)]; 
+    var rch = cur.kind === 'seven' || cur.kind === 'tri' || (cur.kind === 'pair' && cur.win[0] === 0 && cur.win[1] === 1);
+    state = 'idle'; launch(rch);
+  }
+  function landed(){
+    landedN++; if (landedN < 3) return;
+    state = 'eval'; setTimeout(evaluate, 250);
+  }
+  function popText(t, big){ var pop = document.createElement('div'); pop.className = 'pop' + (big ? ' pop--big' : ''); pop.textContent = t; $('stage').appendChild(pop); setTimeout(function(){ pop.remove(); }, 1200); }
+  function evaluate(){
+    ykClear(); naviEnd();
+    if (cur.seven) return sevenResult();
+    if (cur.ch) return chResult();
+    var pts = cur.pts, say = '', hop = pts > 0;
+    medals += pts; total = medals; if (medals > peak) peak = medals; if (pts >= 9) big++; if (pts > 0) hits++;
+    if (KK){ KK.gain += pts; KK.left--; }
+    saveM(); hist.push(pts); countTo(medals); showHist();
+    if (pts >= 15) confetti(Math.min(70, 10 + Math.round(pts / 4)), [], true);
+    if (!KK){ if (pts > 0) combo++; else combo = 0; showCombo(); }
+    winHi();
+    if (KK || cur.kind === 'tri') say = (KK ? 'スイーツラッシュ！' : '') + (cur.st >= 3 ? 'おおあたりーー！！✨' : 'そろったー！✨'); else if (cur.kind === 'theme') say = '🎄 季節のスイーツ そろった！'; else if (cur.kind === 'pair') say = '2つそろい！すこしもどってきた'; else say = cur.slip ? 'とりこぼし…！おしい！' : 'ざんねん…つぎこそ！';
+    if (pts){
+      popText('🪙+' + pts + '', pts >= 60);
+      showGain(pts);
+      if (cur.kind === 'theme') setTimeout(function(){ popText('🎄季節そろい！'); }, 450);
+      if (cur.kind === 'pair'){ sePlay('two', 1.1 + Math.min(combo, 8) * .05, .7); confetti(6, [], true); }
+      else {
+        $('machine').classList.add('is-flash'); sePlay('win', 1 + Math.min(combo, 8) * .03, .8);
+        if (cur.kind === 'tri' && cur.st >= 3) setTimeout(function(){ sePlay('vb', 1, 1); }, 220); else if (!KK || Math.random() < .3) setTimeout(function(){ sePlay('vw', 1, 1); }, 220);
+        if (cur.kind === 'tri'){ confetti(cur.st >= 3 ? 40 : 20, [cur.syms[0]], cur.st >= 3); if (cur.st >= 3){ shake(); cutIn((cur.st >= 4 ? '超大当たり！' : '大当たり！') + '\n🪙+' + pts + 'まい', cur.st >= 4); } if (cur.st >= 4) flashScreen(); }
+        else confetti(14, cur.syms, false);
+        if (combo >= 3) popText('🔥' + combo + 'れんぞく');
+      }
+    } else tone(300, .16, 'sine', .08);
+    if (cur.navimiss) say = 'ナビむし…！ あたり半分';
+    sayNow(say); $('pchibi').src = hop ? 'img/chibi-a.webp' : 'img/chibi-b.webp';
+    $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; if (pts){ $('pchibi').classList.add('is-hop'); chibiPop(cur.kind === 'tri' && cur.st >= 3 ? 'kk' : 'win'); }
+    var delay = pts >= 9 ? 1400 : pts ? 900 : 500;
+    setTimeout(function(){
+      $('machine').classList.remove('is-flash');
+      if (KK){ if (KK.left <= 0) kkEnd(); else idleReady(); return; }
+      if (medals < BET){ finish(true); return; }
+      var trig = forceKK || (!cur.ch && !cur.seven && ((cur.yl || 0) >= 3 || Math.random() < KKTRIG_X)); forceKK = false;      // 激アツ・ゴールド予告が出たら かならずランプ点灯（ほかは ごくまれ）
+      if (trig) lampOn(); else idleReady();
+    }, delay);
+  }
+  // 当たり ▶ しぃランプ点灯 ▶ 7をそろえる ▶ ラッシュチャレンジ
+  function lampOn(){
+    lamp = true; saveM(); state = 'idle'; lampUi(); tone(1200, .12, 'sine', .08); setTimeout(function(){ tone(1600, .16, 'sine', .08); }, 130);
+    $('say').textContent = 'しぃランプが ついた…！💡';
+    // ① まずランプが点灯 ▶ ② そのあと演出
+    setTimeout(function(){
+      $('machine').classList.add('is-flash'); sePlay('win', 1.2, .8); setTimeout(function(){ sePlay('vk', 1, 1); }, 250);
+      cutIn('しぃランプ\nてんとう！！', true); popText('💡 しぃランプ点灯！'); chibiPop('chance'); flashScreen();
+    }, 1100);
+    setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 3300);
+  }
+  function sevenResult(){
+    if (cur.kind === 'seven'){
+      lamp = false; lampHold = true; saveM(); lampUi(); winHi();
+      $('machine').classList.add('is-flash'); sePlay('win', 1.3, 1); confetti(60, [], true); shake(); flashScreen(); popText('7そろい！', true); $('say').textContent = '7そろい！！ラッシュチャレンジへ🌟'; chibiPop('kk');
+      setTimeout(function(){ $('machine').classList.remove('is-flash'); openPick(); }, 1800);
+    } else {
+      $('say').textContent = 'とりこぼし…！もういちど7をねらおう💡'; tone(300, .16, 'sine', .08); $('pchibi').src = 'img/chibi-b.webp';
+      setTimeout(idleReady, 900);
+    }
+  }
+  function openPick(){
+    auto = false; autoStopped = false; state = 'pick'; renderBet(true); $('kkforce').textContent = '🧪 ラッシュチャレンジをためす（試作用）'; $('kkpick').hidden = false; $('lever').disabled = true; $('giveup').disabled = true;
+    $('say').textContent = 'チャンス到来！ラッシュチャレンジ🌟'; sePlay('win', 1.2, .8); $('machine').classList.add('is-flash');
+    kkSpin();
+  }
+  // チャレンジは1しゅるい（突破70%・あたり×2）
+  function kkSpin(){
+    $('kkres').textContent = 'じゅんびが できたら タップしてね！';
+    $('kkgo').hidden = false; setTimeout(function(){ sePlay('win', 1, .6); }, 300);
+  }
+  // タップするまで チャレンジは はじまらない
+  $('kkpick').addEventListener('click', function(e){
+    if (state !== 'pick' || $('kkgo').hidden) return; if (e.target.id === 'kkforce') return;
+    $('kkgo').hidden = true; $('kkres').textContent = '3つそろえ〜！いくよ…！'; tone(660, .12, 'square', .07); setTimeout(function(){ pickKK(0); }, 450);
+  });
+  function pickKK(i){
+    if (state !== 'pick') return;
+    $('kkpick').hidden = true; $('machine').classList.remove('is-flash'); cur = chOutcome(KKT[i]);
+    $('say').textContent = 'ラッシュチャレンジ中！3つそろえ〜！'; chOn(KKT[i]); launch(true);
+  }
+  // バナーで リールが せまくならないよう、きかいの高さを まもる
+  var mhBase = 0;
+  function keepReel(on){ var m = $('machine'); if (on){ if (!mhBase) mhBase = m.offsetHeight; m.style.minHeight = (mhBase + 36) + 'px'; } else { mhBase = 0; m.style.minHeight = ''; } }
+  function chOn(t){ $('chbar').innerHTML = '<b>🌟 ラッシュチャレンジ中！</b><span>3つそろえば とっぱ！（突破' + Math.round(t.rate * 100) + '%・あたり×' + t.mult + '）</span>'; keepReel(true); $('chbar').hidden = false; $('stage').classList.add('is-ch'); }
+  function ltUi(){ var on = !!(KK && KK.lt), cb = $('chbar'); if (on) keepReel(true); $('stage').classList.toggle('is-lt', on); if (on){ cb.innerHTML = '<b>👑 プレミアムラッシュ中！</b><span>あたり×2・継続80%</span>'; cb.hidden = false; } else if (!$('stage').classList.contains('is-ch')){ cb.hidden = true; keepReel(false); } }
+  function chOff(){ $('chbar').hidden = true; $('stage').classList.remove('is-ch'); ltUi(); }
+  function chResult(){
+    chOff();
+    if (cur.cont) return kkEndResult();
+    winHi();
+    if (cur.pass){
+      KK = { left: KKN, mult: cur.ch.mult, chain: 1, gain: 0, nm: cur.ch.nm }; lampHold = false; saveM(); bgmSwitch(); lampUi(); $('machine').classList.add('is-flash', 'is-kk'); $('stage').classList.add('is-kk'); kkBg(); cutIn('スイーツラッシュ\nとつにゅう！！', true); confetti(46, kinds, true); flashScreen(); shake();
+      popText('🌟スイーツラッシュ！'); sePlay('win', 1, .9); setTimeout(function(){ sePlay('vk', 1, 1); }, 300); $('say').textContent = 'スイーツラッシュとっぱ！！🌟 ' + KKN + 'かいあたり！';
+      $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
+      setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
+    } else {
+      lampHold = false; lampUi(); tone(300, .2, 'sine', .08); sePlay('vz', 1, 1); $('say').textContent = 'RUSH突入ならず… 通常にもどるよ'; chibiPop('fail');
+      var fb = document.createElement('div'); fb.className = 'rfail'; fb.innerHTML = '<b>RUSH突入失敗…</b><span>通常時にもどる</span>'; document.body.appendChild(fb); setTimeout(function(){ fb.remove(); }, 2500);
+      setTimeout(function(){ if (medals < BET) finish(true); else idleReady(); }, 2600);
+    }
+  }
+  // スイーツラッシュの10かいが おわったら、かならず「継続チャンス」。リールが回って、50% で そろえば つづく
+  var KKLT = .10, KKRUSH = .80;
+  function kkEnd(){
+    state = 'eval'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true;
+    var x = Math.random(), res = KK && KK.lt ? (x < KKRUSH ? 'pass' : 'fail') : (x < KKLT ? 'lt' : x < KKCONT ? 'pass' : 'fail');
+    cur = { cont: true, pass: res !== 'fail', lt: res === 'lt', win: [] };
+    $('machine').classList.add('is-flash'); sePlay('win', 1.2, .8); popText('継続チャンス！');
+    $('say').textContent = KK && KK.lt ? '継続チャンス！ 80%にかける👑' : '継続チャンス！ 50%にかける🌟';
+    setTimeout(function(){ $('machine').classList.remove('is-flash'); roulette(res); }, 1500);
+  }
+  // ルーレット：ふだんは「LT10%・継続40%・終了50%」。プレミアムラッシュ中は「継続80%・終了20%」
+  function roulette(res){
+    var rush = !!(KK && KK.lt), w = $('wheel'), seg = rush ? (res === 'pass' ? [8, 280] : [296, 352]) : (res === 'lt' ? [150, 174] : res === 'pass' ? [8, 136] : [188, 352]);
+    var ang = seg[0] + Math.random() * (seg[1] - seg[0]), total = 360 * 7 + (360 - ang);
+    var lb = function(cls, a, t, sm){ return '<span class="roul__lb ' + cls + '" style="transform: rotate(' + a + 'deg) translateY(-66px) rotate(-' + a + 'deg)">' + t + (sm ? '<small>' + sm + '</small>' : '') + '</span>'; };
+    if (rush){
+      w.style.background = 'conic-gradient(#F28FB2 0deg 288deg, #D9CDE0 288deg 360deg)';
+      w.innerHTML = lb('roul__lb--y', 144, '継続', '80%') + lb('roul__lb--n', 324, '終了', '');
+      $('roulnote').innerHTML = '👑 プレミアムラッシュ中！<br>継続80%にかける';
+    } else {
+      w.style.background = 'conic-gradient(#F28FB2 0deg 144deg, #FFB400 144deg 180deg, #D9CDE0 180deg 360deg)';
+      w.innerHTML = lb('roul__lb--y', 72, '継続', '40%') + lb('roul__lb--lt', 162, 'LT', '') + lb('roul__lb--n', 270, '終了', '50%');
+      $('roulnote').innerHTML = 'LT（10%）を引くと プレミアムラッシュ！<br>あたり×2・継続80%';
+    }
+    $('roul').hidden = false;
+    w.style.transition = 'none'; w.style.transform = 'rotate(0deg)'; void w.offsetWidth;
+    setTimeout(function(){
+      w.style.transition = 'transform 5.2s cubic-bezier(.08,.62,.12,1)'; w.style.transform = 'rotate(' + total.toFixed(1) + 'deg)';
+      var t0 = performance.now(), gap = 55, f = 900;
+      (function tick(){ var el = performance.now() - t0; if (el > 5000) return; tone(f, .03, 'square', .045); f = Math.max(420, f - 12); gap *= 1.07; setTimeout(tick, Math.min(gap, 420)); })();
+    }, 300);
+    setTimeout(function(){ $('say').textContent = res === 'lt' ? 'LT！！ラッキートリガー…！！👑' : res === 'pass' ? 'ピンクで とまった…！？✨' : 'グレーで とまった…'; }, 5700);
+    setTimeout(function(){ $('roul').hidden = true; kkEndResult(); }, 6700);
+  }
+  // スイーツラッシュのリザルト：タップ（とじる）するまで ずっと出す。Xでシェアもできる
+  function showRush(g, c, nm, lt){
+    state = 'eval'; $('lever').disabled = true;
+    $('rr-chain').textContent = c; $('rr-gain').textContent = '+' + g;
+    $('rr-t').textContent = g >= 300 ? '🎉 スイーツラッシュ だいばくはつ！' : g >= 100 ? '🌟 スイーツラッシュ しゅうりょう！' : 'スイーツラッシュ しゅうりょう';
+    $('rr-d').innerHTML = (lt ? '👑 プレミアムラッシュ にとうたつ！<br>' : '') + 'いまのメダル：<b>' + medals + 'まい</b>';
+    $('rr-chibi').src = g >= 100 ? 'img/chibi-a.webp' : 'img/chibi-b.webp';
+    var msg = 'しぃのスイーツスロットで スイーツラッシュ ' + c + 'れん！ ' + g + 'まいゲット！' + (lt ? '（プレミアムラッシュ到達👑）' : '') + '\n#しぃの部屋';
+    $('rr-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
+    $('rres').hidden = false; sePlay('fin', 1, .8); if (g >= 100) confetti(40, kinds, true);
+  }
+  // LT：プチュン（画面がしぼんで まっくら）
+  function crtOff(){
+    var d = document.createElement('div'); d.className = 'fx-crt'; d.innerHTML = '<i class="t"></i><i class="b"></i><i class="l"></i><i class="k"></i>'; document.body.appendChild(d);
+    var f = 2200, n = 0; (function sw(){ if (n++ > 9) return; tone(f, .035, 'sawtooth', .06); f = Math.max(140, f * .72); setTimeout(sw, 28); })();
+    setTimeout(function(){ tone(90, .09, 'square', .09); }, 520);
+    return d;
+  }
+  function ltBurst(){
+    var r = document.createElement('div'); r.className = 'fx-rb'; document.body.appendChild(r); setTimeout(function(){ r.remove(); }, 2300);
+    flashScreen(); setTimeout(flashScreen, 260); shake(); setTimeout(shake, 330); setTimeout(shake, 700);
+    confetti(90, kinds, true); setTimeout(function(){ confetti(70, [], true); }, 350); setTimeout(function(){ confetti(70, kinds, true); }, 750);
+    sePlay('win', 1.3, 1); setTimeout(function(){ sePlay('win', 1.6, .9); }, 220); setTimeout(function(){ sePlay('win', 1.9, .8); }, 440);
+  }
+  function kkEndResult(){
+    cur.win.forEach(function(i){ reels[i].el.classList.add('is-win'); });
+    if (cur.pass && cur.lt){
+      KK.left = KKN; KK.chain++; KK.lt = true; KK.mult *= 2; saveM();
+      $('say').textContent = 'LT…！？'; $('machine').classList.remove('is-flash');
+      var crt = crtOff();   // ① プチュン
+      setTimeout(function(){   // ② まっくらのあと ド派手に
+        crt.remove(); ltUi(); $('machine').classList.add('is-flash');
+        setTimeout(function(){ sePlay('vk', 1, 1); }, 120);
+        ltBurst(); cutIn('ラッキー\nトリガー！！', true); popText('👑 プレミアムラッシュ！', true);
+        $('say').textContent = 'ラッキートリガー！！👑 あたり×2・継続80%'; chibiPop('kk');
+        $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop');
+      }, 1700);
+      setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 4600);
+    } else if (cur.pass){
+      KK.left = KKN; KK.chain++; saveM(); $('machine').classList.add('is-flash'); cutIn('スイーツラッシュ\nけいぞく！！', false); confetti(46, kinds, true); flashScreen(); shake(); sePlay('win', 1.1, .9); popText('継続！' + KK.chain + 'れん');
+      $('say').textContent = '継続とっぱ！！スイーツラッシュけいぞく🎉（' + KK.chain + 'れんめ）';
+      $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
+      setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
+    } else {
+      var g = KK.gain, c = KK.chain, rnm = KK.nm, rlt = !!KK.lt; KK = null; ltUi(); lampUi(); auto = false; saveM(); bgmSwitch(); $('machine').classList.remove('is-kk'); $('stage').classList.remove('is-kk'); kkBg(); tone(260, .3, 'sine', .08); sePlay('vz', 1, 1); $('pchibi').src = 'img/chibi-b.webp';
+      $('say').textContent = 'スイーツラッシュしゅうりょう… ' + c + 'れんで ' + g + 'まい！'; chibiPop('fail');
+      setTimeout(function(){ showRush(g, c, rnm, rlt); }, 1500);
+    }
+  }
+  function showGain(n){ var g = $('swgain'); g.textContent = '🪙 +' + n; g.classList.toggle('is-big', n >= 60); g.hidden = false; }
+  function hideGain(){ $('swgain').hidden = true; }
+  function clearWin(){ reels.forEach(function(r){ r.el.classList.remove('is-win'); }); hideLine(); }
+  function showHist(){}
+
+  // ---- 記録 ----
+  function bests(){ var b = SHP.rd(BEST); return b && typeof b === 'object' ? b : {}; }
+  function showBest(){
+    M = loadM(); var broke = M.m < BET && !M.kk;
+    $('best').innerHTML = (M.kk ? '🌟 <b>スイーツラッシュ中</b>！ のこり ' + M.kk.left + 'かい（つづきから あそべるよ）<br>' : '') + (broke ? '🪙 メダルが なくなっちゃった…<br><b>あしたの0時に 50まい ふっかつ</b>するよ' : ' いまのメダル：<b>' + M.m + 'メダル</b>') + '<br>ベスト（いちばん多かったメダル）：' + M.p + 'まい';
+    $('start').disabled = broke; $('start').textContent = broke ? 'また あした あそぼうね' : 'スタート';
+    $('reset').hidden = !PREVIEW;
+  }
+  function rankOf(m){ return m >= 200 ? '大もうけ👑' : m >= 100 ? 'ツイてる！' : m >= 50 ? 'とんとん' : 'またチャレンジ'; }
+  function finish(broke){
+    bgmStop(); running = false; document.body.classList.remove('kk-on', 'pk-on'); $('sheet').hidden = true; state = 'idle'; cancelAnimationFrame(raf); sePlay('fin', 1, .8); saveM(); $('kkpick').hidden = true;
+    var tk = 0, out = medals < BET;
+    if (!PREVIEW && M.p > M.sub){ M.sub = M.p; SHP.wr(MK, M); SHR.submit('slot', M.p, 0).then(function(r){ SHR.note($('f-rk'), r); }); }
+    var rk = rankOf(medals);
+    if (M.sn >= 10){ if (PREVIEW) tk = 1 + (medals >= 100 ? 1 : 0); else tk = SHP.reward('slot', 1) + (medals >= 100 ? SHP.reward('slot2', 1) : 0); }
+    $('f-rank').textContent = rk; $('f-chibi').src = medals >= 50 ? 'img/chibi-a.webp' : 'img/chibi-b.webp'; $('f-sc').textContent = medals; $('f-new').hidden = !(medals >= M.p && medals > START);
+    $('f-msg').textContent = out ? 'メダルが なくなっちゃった…\nあしたの0時に 50まい ふっかつ！' : 'メダルは とっておくよ\nまた つづきから あそべるよ';
+    $('f-detail').innerHTML = 'このプレイ：' + spin + 'かいてん・そろい ' + hits + '回（おおあたり ' + big + '回）<br>きょう あそんだ回数：' + M.sn + 'かい<br>ベスト：' + M.p + 'まい';
+    $('f-again').hidden = out;
+    $('f-tk').hidden = !tk; if (tk) $('f-tk').textContent = '🎟 ガチャチケット +' + tk + '！' + (PREVIEW ? '（試作なので ふえません）' : '');
+    var msg = 'しぃのスイーツスロットで メダル' + medals + 'まい！（' + rk.replace('👑', '') + '）\n#しぃの部屋';
+    $('f-share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(GAME_URL);
+    $('play').hidden = true; $('fin').hidden = false; $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function start(){
+    M = loadM(); if (M.m < BET && !M.kk && !M.lp){ menu(); return; }
+    if (!PREVIEW) SHP.daily();
+    pool = makePool(); kinds = pickKinds();
+    SHP.preload(pool, function(){});
+    combo = 0; hideGain(); medals = M.m; KK = M.kk; lamp = !!M.lp && !M.kk; lampHold = false; bet = M.b || 3; forceKK = false; $('kkpick').hidden = true; $('roul').hidden = true; $('rres').hidden = true; total = medals; peak = medals; spin = 0; hits = 0; big = 0; hist = []; state = 'idle'; running = true;
+    $('sel').hidden = true; $('fin').hidden = true; $('play').hidden = false; document.body.classList.add('pk-on'); window.scrollTo(0, 0);
+    $('tot').textContent = medals; $('combo').hidden = true; ykClear(); $('rd').textContent = '0'; $('pchibi').src = 'img/chibi-b.webp';
+    $('machine').classList.remove('is-flash'); idleReady();
+    var els = document.querySelectorAll('#reels .reel');
+    reels = [].map.call(els, function(el){ el.classList.remove('is-win'); var r = { el: el, pos: Math.floor(Math.random() * 12), mode: 'stop', speed: 0 }; buildReel(r, makeStrip(kinds)); return r; });
+    measure(); reels.forEach(put); runLoop();
+    if (KK && KK.left <= 0){ $('lever').disabled = true; $('giveup').disabled = true; setTimeout(kkEnd, 600); }
+  }
+  function menu(){ chOff(); auto = false; document.body.classList.remove('kk-on', 'pk-on'); $('sheet').hidden = true; $('cutin').hidden = true; $('kkpick').hidden = true; $('roul').hidden = true; running = false; state = 'idle'; bgmStop(); cancelAnimationFrame(raf); $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
+
+  $('lever').addEventListener('click', lever);
+  [].forEach.call($('bets').querySelectorAll('button[data-b]'), function(b){ b.addEventListener('click', function(){ setBet(+b.dataset.b); }); });
+  $('reels').addEventListener('pointerdown', function(e){ var el = e.target.closest ? e.target.closest('.reel') : null; if (!el) return; var i = [].indexOf.call($('reels').children, el); if (i >= 0 && state === 'spin' && reels[i] && reels[i].can){ e.preventDefault(); (nv.on ? naviStop : mashiStop)(i); } });
+  $('mashi').addEventListener('click', function(){ if (state !== 'idle') return; mashi = !mashi; try { localStorage.setItem('shii_mashi', mashi ? '1' : '0'); } catch (e) {} mashiLabel(); $('say').textContent = mashi ? '目押しON！ レバーのあと リールをタップしてね' : '目押しOFF（じどうでとまるよ）'; });
+  mashiLabel();
+  $('rr-close').addEventListener('click', function(){ $('rres').hidden = true; tone(600, .06, 'triangle', .1); if (medals < BET) finish(true); else idleReady(); });
+  $('auto').addEventListener('click', function(){ auto = !auto; syncAuto(); if (auto && state === 'spin'){ var q = 0; reels.forEach(function(r, k){ var ii = nv.on ? nv.order[nv.n + q] : k; if (r.can){ setTimeout(function(){ (nv.on ? naviStop : mashiStop)(nv.on ? ii : k); }, 500 + q * 450); q++; } }); } if (auto && running && state === 'idle' && (KK ? KK.left > 0 : medals >= BET)) lever(); });
+  $('kkforce').addEventListener('click', function(){ forceKK = true; $('kkforce').textContent = '🧪 つぎのレバーのあと ラッシュチャレンジが出ます'; $('sheet').hidden = true; });
+  function relayout(){ fitZoom(); if (mhBase){ mhBase = 0; $('machine').style.minHeight = ''; keepReel(true); } if (running && reels.length){ measure(); reels.forEach(put); } }
+  window.addEventListener('resize', function(){ relayout(); setTimeout(relayout, 250); setTimeout(relayout, 700); });
+  window.addEventListener('orientationchange', function(){ setTimeout(relayout, 150); setTimeout(relayout, 500); setTimeout(relayout, 1000); });
+  $('gear').addEventListener('click', function(){ $('sheet').hidden = false; });
+  // iPadなど大きい画面では ぜんたいを ひろげて 小さく見えないように
+  function fitZoom(){ var w = window.innerWidth, h = window.innerHeight, z = Math.max(1, Math.min(w / 470, h / 720, 2.2)), r = document.documentElement.style; z = Math.round(z * 100) / 100;
+    r.setProperty('--z', z); r.setProperty('--dh', (h / 100 / z) + 'px'); r.setProperty('--dw', (w / 100 / z) + 'px'); }
+  fitZoom();
+  $('sheetx').addEventListener('click', function(){ $('sheet').hidden = true; });
+  $('flowbtn').addEventListener('click', function(){ $('flowv').hidden = false; $('flowv').scrollTop = 0; });
+  ['flowx', 'flowx2'].forEach(function(id){ $(id).addEventListener('click', function(){ $('flowv').hidden = true; }); });
+  volLabels(); [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.addEventListener('input', function(){ setVol(r.dataset.k, r.value); }); r.addEventListener('change', function(){ if (r.dataset.k === 'se' && soundOn) tone(660, .12, 'sine', .12); if (r.dataset.k === 'voice' && vv > 0){ seLoad(); setTimeout(function(){ sePlay('vw', 1, 1); }, 120); } }); });
+  $('start').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
+  $('f-again').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
+  $('reset').addEventListener('click', function(){ SHP.wr(MK, { m: START, z: '', p: START, sub: 0, sd: '', sn: 0, kk: null }); showBest(); });
+  $('giveup').addEventListener('click', function(){ if (running && state === 'idle') finish(false); });
+  if (PREVIEW){ $('pv').hidden = false; $('kkforce').hidden = false; }
+  if (PREVIEW) window.__dbg = { showRush: showRush, navi: function(){ return JSON.stringify({order: nv.order, n: nv.n, on: nv.on}); }, sevenCheck: function(n){ var keep=cur, okN=0, rnd=0, t,i,ff; bet=BET; for(t=0;t<n;t++){ cur={kind:'seven',seven:true,pts:0,syms:[SYM7,SYM7,SYM7],win:[0,1,2]}; mashiInit(); for(i=0;i<3;i++){ var r=reels[i], pk=null; for(ff=0;ff<r.L&&!pk;ff++){ var sv={hit:mk.hit,cols:mk.cols.slice()}, p2=mashiPick(i,ff,r); if(mk.hit) pk=p2; else {mk.hit=sv.hit; mk.cols=sv.cols;} } if(!pk) pk=mashiPick(i,0,r); mk.cols[i]=pk.cols; } if(mashiResult(mk.cols.slice()).kind==='seven') okN++; } cur=keep; return {n:n, aimedOK:okN}; }, planCheck: function(n){ var BK={}; var keep=cur, bad=0, t, c, ws, fb=0; bet=BET; for(t=0;t<n;t++){ cur=draw(kinds,ymtNow()); var kd=cur.kind, st=cur.st; c=planGrid(); var cols=c.map(function(cc,i){return colAt(reels[i],cc)}); ws=gridWins(cols); var bd=false; if(kd==='miss'){ if(ws.length) bd=true; } else if(!ws.length || ws.some(function(w){return w.kind!==kd;})) bd=true; if(bd){ bad++; BK[kd+(st||'')]=(BK[kd+(st||'')]||0)+1; } if(cur.line===1 && kd!=='miss' && false) fb++; } cur=keep; return {n:n,bad:bad,BK:BK}; }, force: function(){ forceKK = true; }, getLamp: function(){ return lamp; }, mashiSim: mashiSim, kkEnd: kkEnd, setKK: function(o){ KK = o; saveM(); ltUi(); lampUi(); }, getKK: function(){ return KK; },  voiceSay: voiceSay, chibiPop: chibiPop, yokoku: yokoku, cutIn: cutIn, shake: shake };
+  showBest();
+  SHP.preload(makePool(), function(){});
+})();
+</script>
+</body></html>
