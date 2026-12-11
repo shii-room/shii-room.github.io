@@ -31,6 +31,17 @@
 </script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://shii-room.github.io/slot.html">
+<meta name="slotbuild" content="20261212025500">
+<script>
+// 新しい版が出たら、古いキャッシュのまま遊ばないよう1回だけ読み直す
+(function(){ try {
+  var m = document.querySelector('meta[name="slotbuild"]'), mine = m && m.content; if (!mine || location.protocol !== 'https:') return;
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
+    var nb = v && v.pages && v.pages['slot.html'];
+    if (nb && nb > mine && !sessionStorage.getItem('slot_rl_' + nb)) { sessionStorage.setItem('slot_rl_' + nb, '1'); location.replace(location.pathname + '?v=' + nb); }
+  }).catch(function(){});
+} catch (e) {} })();
+</script>
 <title>スイーツスロット｜しぃの部屋</title>
 <meta name="description" content="3つのリールをタイミングよくとめて、同じスイーツをそろえよう！あそんでガチャチケットがもらえるよ。">
 <meta name="theme-color" content="#F3DDE3">
