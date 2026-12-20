@@ -31,7 +31,7 @@
 </script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://shii-room.github.io/slot.html">
-<meta name="slotbuild" content="20261212025500">
+<meta name="slotbuild" content="20261220191500">
 <script>
 // 新しい版が出たら、古いキャッシュのまま遊ばないよう1回だけ読み直す
 (function(){ try {
@@ -415,6 +415,8 @@
   .reel.is-tap { box-shadow: inset 0 0 0 3px #FF8A3C, 0 0 12px 2px rgba(255,138,60,.7); animation: tappulse .5s ease-in-out infinite alternate; cursor: pointer; touch-action: manipulation; }
   .reel.is-tap::after { content: "👆"; position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); font-size: 26px; animation: tapbob .5s ease-in-out infinite alternate; z-index: 5; }
   @keyframes tappulse { to { box-shadow: inset 0 0 0 3px #FFD23C, 0 0 18px 4px rgba(255,210,60,.9); } } @keyframes tapbob { to { transform: translateX(-50%) translateY(-8px); } }
+ .swin #vsay {white-space:normal;overflow-wrap:anywhere;line-height:1.24;max-width:62%!important}
+.vcap {white-space:normal;text-align:center}
 </style>
 </head>
 <body>
@@ -431,6 +433,8 @@
     <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
     <p class="lead"><b>🪙 メダル50まい</b>からスタート！<br>レバーをひくと <b>1回3まい</b>。まん中のならびに<br><b>同じスイーツがそろう</b>と メダルがふえるよ✨<br>レアなスイーツほど <b>おおあたり</b>！<br>メダルが たりなくなるか、<b>「やめる」</b>でおしまい。<br>ふやして かえるか、すべて つかいきるか…運だめし🎰</p>
     <button class="btn" id="start" type="button">スタート</button>
+    <details style="margin:10px auto;color:#813457;font-weight:700;font-size:14px"><summary style="cursor:pointer">🎙 しぃのボイスを聴く</summary>
+    <div style="display:flex;gap:6px;padding:8px"><select id="listenLine" aria-label="ボイス一覧" style="min-width:0;flex:1;border:1px solid #efabc6;border-radius:12px;background:white;color:inherit;font-size:16px"></select><button type="button" style="background:#ae356b;color:white;border:none;border-radius:12px;padding:12px" id="testLine">▶ 聴く</button></div></details>
     <button class="btn btn--sub" id="rulebtn" type="button" style="min-width:0;font-size:13px;margin-top:8px">📖 ルール・あたり表を見る</button>
     <div class="cdbox"><input id="cdin" type="text" maxlength="30" placeholder="🎁 あいことば" autocomplete="off"><button class="btn btn--sub" id="cdgo" type="button">つかう</button></div>
     <p id="cdmsg" class="cdmsg" aria-live="polite"></p>
@@ -639,30 +643,94 @@
     }).then(cb).catch(function(){}); } catch (e) {}
   }
   var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vb: 'se/v-oatari.mp3', vr3: 'se/v-reach3.mp3', vk: 'se/v-kk.mp3', vk2: 'se/v-kk2.mp3', vz5: 'se/v-zannen5.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
-  function seLoad(){ try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (!SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
+  function seLoad(){ if(vv)prepareLines(); try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (!SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
   // ボイスのセリフを、小窓の吹き出しにも出す（空のものは出さない）
   var VTXT = { vw: 'これだよね！', vz: '家 帰りますぅ〜', vz2: 'つんだ！', vz3: 'つみました…', vz4: 'ぎゃー', vr: 'なんだ？', vr2: 'わかんない…', vr3: 'これなに？', vk: '過呼吸がはじまる', vh: 'まちがいないっほんとに', vh2: 'やばい！' };
   function voiceSay(k){
     var t = VTXT[k]; if (!t) return;
     var w = $('swin'), vs = $('vsay'); vs.textContent = t; vs.style.fontSize = ''; var ms = document.createElement('span'); ms.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:700;font-size:15px'; ms.textContent = t; w.appendChild(ms);
     var tw = ms.getBoundingClientRect().width, av = w.clientWidth * .64 - 34; ms.remove(); if (tw > av) vs.style.fontSize = Math.max(10, Math.floor(15 * av / tw)) + 'px'; w.classList.remove('v-on'); void w.offsetWidth; w.classList.add('v-on', 'is-on');
-    clearTimeout(voiceSay.t); voiceSay.t = setTimeout(function(){ w.classList.remove('v-on'); }, 1700);
+    clearTimeout(voiceSay.t); voiceSay.t = setTimeout(function(){ w.classList.remove('v-on'); }, voiceSay.ms);
     voiceSay.txt = t; voiceSay.at = performance.now(); vcapShow(); placeSay();
   }
   // カットイン中は 画面の手前にもセリフを出す（カットインが小窓をおおうため）
   function vcapShow(){
-    var ci = $('cutin'), old = document.querySelector('.vcap'), left = 1700 - (performance.now() - (voiceSay.at || 0));
+    var ci = $('cutin'), old = document.querySelector('.vcap'), left = voiceSay.ms - (performance.now() - (voiceSay.at || 0));
     if (old) old.remove(); if (!voiceSay.txt || left <= 0 || !ci || ci.hidden) return;
     var d = document.createElement('div'); d.className = 'vcap'; d.textContent = voiceSay.txt; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, left);
   }
-  var SEV = { vz: ['vz', 'vz2', 'vz3', 'vz4', 'vz5'], vh: ['vh', 'vh2'], vk: ['vk', 'vk2'] };
-  function sePlay(k, rate, vol){
-    var isV = k.charAt(0) === 'v';
-    if (isV ? vv <= 0 : !soundOn) return;
-    var kk0 = k;
-    if (SEV[k]){ var ok = SEV[k].filter(function(x){ return SE[x]; }); if (ok.length) k = ok[Math.floor(Math.random() * ok.length)]; }
-    try { acx(); if (!SE[k]) return; voiceSay(k); var s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SE[k]; s.playbackRate.value = rate || 1; g.gain.value = (vol || .6) * (isV ? VG : VM); s.connect(g); g.connect(AC.destination); s.start(0); } catch (e) {}
+  var lines = {"v_1": [0.0, 3.12, "いらっしゃいませ！ ゆっくりしていってね"], "v_2": [3.32, 4.29, "今日は何が揃うかなぁ？ ワクワクするね"], "v_3": [7.81, 3.69, "よーし、頑張るぞ！ おー！"], "v_4": [11.7, 2.19, "いっくよー、えいっ！"], "v_5": [14.09, 0.69, "それっ！"], "v_6": [14.98, 2.25, "お願い、揃って！"], "v_7": [17.43, 0.69, "ぴたっ"], "v_8": [18.32, 2.46, "あ、揃いそうかも"], "v_9": [20.98, 2.46, "あー、惜しい"], "v_10": [23.64, 2.22, "あとちょっとだったのに"], "v_12": [26.06, 2.28, "えへへ、いい感じ！"], "v_13": [28.54, 2.46, "やったぁ！ 揃ったよ！"], "v_14": [31.2, 3.24, "わーい！ 見て見て、揃ってる！"], "v_15": [34.64, 3.36, "せ、セブンだ！ すごいすごい！"], "v_16": [38.2, 3.56, "来た来た来たぁ！ うそみたい！"], "v_17": [41.96, 4.08, "あ、私だ！ なんだか照れちゃうなぁ"], "v_22": [46.24, 3.03, "ちょっとだけ勝負しちゃおっかな"], "v_23": [49.47, 3.36, "え、本気なの？ ドキドキ"], "v_R1": [53.03, 4.41, "あ、ランプがついた！ ドキドキしちゃう"], "v_R2": [57.64, 3.78, "チャンスだよ！ 3つ揃えて！ お願い！"], "v_R3": [61.62, 2.31, "頑張って！ 揃えて！"], "v_R4": [64.13, 2.79, "やったー！ 突破できたよ！"], "v_R5": [67.12, 5.79, "あー、残念。でも、次があるよね"], "v_R6": [73.11, 3.75, "スイーツラッシュ、始まるよー！ わーい！"], "v_R7": [77.06, 2.28, "さあ、行くよー！"], "v_R8": [79.54, 3.15, "来た来た来たー！ やったー！"], "v_R9": [82.89, 1.89, "まだまだいけちゃう！"], "v_R11": [84.98, 2.82, "あれ？ 次、次！"], "v_R12": [88.0, 2.25, "大丈夫、まだいけるよ"], "v_R13": [90.45, 3.54, "あと3回だよー！ どうなるかなぁ"], "v_R14": [94.19, 3.36, "ラスト！ お願い、お願い！"], "v_R16": [97.75, 3.51, "わあ、続くの？ やったー！"], "v_R17": [101.46, 5.52, "あー、終わっちゃった。楽しかったなぁ"], "v_R18": [107.18, 4.11, "え、LT？ うそ、うそでしょ？"], "v_R19": [111.49, 2.9, "ぷ、プレミアムラッシュだー！"], "v_R20": [114.59, 3.21, "止まんないよー！ すごーい！"], "v_R22": [118.0, 2.88, "まだまだ続くよー！ やったー！"], "v_R26": [121.08, 4.17, "残念。でも、また挑戦してね！"], "v_25": [125.45, 4.38, "おーい、遊ばないの？ 寂しいよー"], "v_R23": [130.03, 4.89, "ふぅ、楽しかった！ ありがとね！"], "v_R24": [135.12, 3.36, "すごいすごーい！ お疲れさまー！"], "v_R25": [138.68, 3.09, "お疲れさまー！ また遊んでね"], "v_11": [141.97, 3.51, ""], "v_24": [145.68, 1.62, ""], "v_SP": [147.5, 5.38704, "よーし、頑張るぞ！ おー！"]}, bank, loading, speaking, pendingVoice, idleVoice, lastLine = {};
+  Object.keys(lines).forEach(function(k){ VTXT[k]=lines[k][2]; });
+  function prepareLines(){
+    if (bank) return Promise.resolve(bank);
+    if (!loading) loading=fetch('slot-lines-v1.mp3').then(function(r){
+      if(!r.ok) throw Error('voice'); return r.arrayBuffer();
+    }).then(function(a){return new Promise(function(ok,no){ acx().decodeAudioData(a,ok,no); });})
+      .then(function(b){bank=b;return b;}).catch(function(){loading=null;return null;});
+    return loading;
   }
+  function silence(){
+    pendingVoice=null;
+    if(speaking){ speaking.src.onended=null; try{speaking.src.stop();}catch(e){} speaking=null; }
+    clearTimeout(voiceSay.t); voiceSay.txt=''; $('swin').classList.remove('v-on');
+    var d=document.querySelector('.vcap'); if(d)d.remove();
+  }
+  function talk(list,priority){
+    if(!vv || document.hidden)return;
+    var ids=list.split(' ').map(function(id){return id[0]==='v'?id:'v_'+id;});
+    var available=ids.filter(function(id){return lines[id]?bank:SE[id];});
+    if(!available.length){
+      if(!bank && ids.some(function(id){return lines[id];})){
+        var token={};pendingVoice=token;
+        var t=performance.now();prepareLines().then(function(b){if(b&&pendingVoice===token&&performance.now()-t<3000)talk(list,priority);});
+      }
+      return;
+    }
+    if(speaking && priority<=speaking.priority)return;
+    var choices=available.filter(function(id){return id!==lastLine[list];});
+    if(!choices.length)choices=available;
+    var k=choices[Math.floor(Math.random()*choices.length)], row=lines[k];
+    try {
+      var a=acx(),src=a.createBufferSource(),gain=a.createGain();
+      src.buffer=row?bank:SE[k];
+      var len=row?row[1]:src.buffer.duration;
+      silence();lastLine[list]=k;
+      gain.gain.value=VG;src.connect(gain);gain.connect(a.destination);
+      speaking={src:src,gain:gain,priority:priority,key:k};
+      src.onended=function(){if(speaking&&speaking.src===src)silence();};
+      src.start(0,row?row[0]:0,len);
+      if(running){voiceSay.ms=len*1000;voiceSay(k);}
+    }catch(e){silence();}
+  }
+  function armIdle(){
+    clearTimeout(idleVoice);
+    idleVoice=setTimeout(function(){if(running && state==='idle' && !auto && !$('lever').disabled && $('sheet').hidden)talk('25',1);},30000);
+  }
+  document.addEventListener('visibilitychange',function(){if(document.hidden)silence();else if(running)armIdle();});
+  function sePlay(k,rate,vol){
+    if(k[0]==='v'){
+      if(k==='vh')talk('vh vh2',2);
+      else if(k==='vw')talk('12 13 14 vw',2);
+      else if(k==='vb')talk('16 vb',3);
+      else if(k==='vk')talk('vk vk2',2);
+      else if(k==='vz')talk('vz vz2 vz3 vz4 vz5',1);
+      else talk('6 8 6 8 '+k,1);
+      return;
+    }
+    if(!soundOn || !SE[k])return;
+    try{var a=acx(),s=a.createBufferSource(),g=a.createGain();s.buffer=SE[k];s.playbackRate.value=rate||1;g.gain.value=(vol||.6)*VM;s.connect(g);g.connect(a.destination);s.start();}catch(e){}
+  }
+  var listen=$('listenLine'),testButton=$('testLine');
+  Object.keys(lines).concat(Object.keys(SEF).filter(function(k){return k[0]==='v';})).forEach(function(k,i){
+    var o=document.createElement('option');o.value=k;o.textContent=(i+1)+'  '+(VTXT[k]||'おまけボイス '+(i+1));listen.appendChild(o);
+  });
+  testButton.onclick=function(){
+    silence(); if(!vv){testButton.textContent='音量を上げてね';return;}
+    testButton.textContent='▶ 聴く';seLoad();var k=listen.value;
+    if(lines[k]||SE[k])talk(k,5);
+    else load(SEF[k],function(b){SE[k]=b;if(!$('sel').hidden&&listen.value===k)talk(k,5);});
+  };
+  listen.onchange=silence;
   function tone(f, d, type, vol){
     if (!soundOn) return;
     try { acx(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'sine'; o.frequency.value = f;
@@ -689,7 +757,7 @@
     v = Math.max(0, Math.min(100, +v || 0));
     if (k === 'bgm'){ bp = v; BM = bgmGain(bp); try { localStorage.setItem('shii_bgmvol2', String(bp)); } catch (e) {}
       if (bp <= 0) bgmStop(); else if (!$('play').hidden && running){ bgmVol(); bgmPlay(); } else bgmVol(); }
-    else if (k === 'voice'){ vv = v; VG = seGain(vv); try { localStorage.setItem('shii_vvol', String(vv)); } catch (e) {} }
+    else if (k === 'voice'){ vv = v; VG = seGain(vv); if(!vv)silence();else if(speaking)speaking.gain.gain.value=VG; try { localStorage.setItem('shii_vvol', String(vv)); } catch (e) {} }
     else { vp = v; VM = seGain(vp); soundOn = vp > 0; try { localStorage.setItem('shii_vol2', String(vp)); } catch (e) {} }
     volLabels();
   }
@@ -962,13 +1030,13 @@
     $('mashi').disabled = !!dis;
     lvLabel();
   }
-  function setBet(v){ if (state !== 'idle' || KK) return; bet = v; renderBet(false); saveM(); $('say').textContent = KK ? 'スイーツラッシュ中！ レバーをひいてね🌟' : bet + 'まい かけるよ。レバーをひいてね'; tone(600, .06, 'triangle', .1); }
+  function setBet(v){ if (state !== 'idle' || KK) return; bet = v; armIdle(); talk(v>=15?"23":"22",2); renderBet(false); saveM(); $('say').textContent = KK ? 'スイーツラッシュ中！ レバーをひいてね🌟' : bet + 'まい かけるよ。レバーをひいてね'; tone(600, .06, 'triangle', .1); }
   var auto = false;
   var autoStopped = false;
   function syncAuto(){ $('auto').hidden = false; $('auto').textContent = auto ? '■ とめる' : '▶ オート'; }
   var lampHold = false;   // 7がそろってから ラッシュチャレンジの結果が出るまで
   function lampUi(){ $('slamp').classList.toggle('on', !!lamp || !!KK || lampHold); }
-  function idleReady(){
+  function idleReady(){ armIdle();
     state = 'idle'; naviEnd(); $('lever').disabled = false; $('giveup').disabled = !!KK; lvLabel();
     $('machine').classList.toggle('is-kk', !!KK); $('stage').classList.toggle('is-kk', !!KK); kkBg(); ltUi(); lampUi();
     $('say').textContent = lamp ? '💡 しぃランプ点灯中！7をそろえてね' : KK ? 'スイーツラッシュ中！ レバーをひいてね🌟' : 'レバーをひいてね';
@@ -1099,7 +1167,7 @@
   function mashiStop(i){
     if (nv.on) return naviStop(i);
     var r = reels[i]; if (!r.can || r.mode !== 'spin') return;
-    r.can = false; r.el.classList.remove('is-tap'); mashiN++;
+    r.can = false; r.el.classList.remove('is-tap'); mashiN++; if(mashiN===1 && spin%3===0)talk("7",1);
     var f = Math.floor(r.pos), pk = mashiPick(i, f, r);
     mk.cols[i] = pk.cols;
     r.from = r.pos; r.to = f - pk.s; r.dur = 140 + pk.s * 60; r.t0 = performance.now(); r.mode = 'land';
@@ -1143,6 +1211,14 @@
     else if (KK){ cur = drawKK(); }
     else { if (medals < bet) return; medals -= bet; cur = draw(kinds, 't' + SHP.ymNow()); }
     cur.pts = Math.round(cur.pts * bm);
+    clearTimeout(idleVoice);
+    if(KK){
+      if(KK.left===3)talk('R13',4);
+      else if(KK.left===1)talk('R14',4);
+      else if(KK.left===KKN)talk('R7',1);
+      else if(KK.left===5)talk('R9 R12',1);
+    }else if(lamp)talk('6 R3',1);
+    else if(spin%4===2)talk('4 5 3 SP',1);
     spin++; if (M.sd !== SHP.today()){ M.sd = SHP.today(); M.sn = 0; } M.sn++; saveM();
     $('tot').textContent = medals; $('rd').textContent = spin; $('say').textContent = ['どうかな…！', 'おねがい…！', 'そろえ〜！', 'きて〜！'][Math.floor(Math.random() * 4)]; 
     var rch = cur.kind === 'seven' || cur.kind === 'tri' || (cur.kind === 'pair' && cur.win[0] === 0 && cur.win[1] === 1);
@@ -1169,15 +1245,17 @@
       popText('🪙+' + pts + '', pts >= 60);
       showGain(pts);
       if (cur.kind === 'theme') setTimeout(function(){ popText('🎄季節そろい！'); }, 450);
-      if (cur.kind === 'pair'){ sePlay('two', 1.1 + Math.min(combo, 8) * .05, .7); confetti(6, [], true); }
+      if (cur.kind === 'pair'){ if(spin%2)talk('9 10',1);sePlay('two', 1.1 + Math.min(combo, 8) * .05, .7); confetti(6, [], true); }
       else {
         $('machine').classList.add('is-flash'); sePlay('win', 1 + Math.min(combo, 8) * .03, .8);
-        if (cur.kind === 'tri' && cur.st >= 3) setTimeout(function(){ sePlay('vb', 1, 1); }, 220); else if (!KK || Math.random() < .3) setTimeout(function(){ sePlay('vw', 1, 1); }, 220);
+        if(cur.navimiss)talk('R11 R12',2);
+        else if(KK && KK.left>0 && KK.left%3===1)talk(KK.lt?'R20 R22':'R8 R9',2);
+        else if (cur.kind === 'tri' && cur.st >= 3) setTimeout(function(){ sePlay('vb', 1, 1); }, 220); else if (!KK || Math.random() < .3) setTimeout(function(){ sePlay('vw', 1, 1); }, 220);
         if (cur.kind === 'tri'){ confetti(cur.st >= 3 ? 40 : 20, [cur.syms[0]], cur.st >= 3); if (cur.st >= 3){ shake(); cutIn((cur.st >= 4 ? '超大当たり！' : '大当たり！') + '\n🪙+' + pts + 'まい', cur.st >= 4); } if (cur.st >= 4) flashScreen(); }
         else confetti(14, cur.syms, false);
         if (combo >= 3) popText('🔥' + combo + 'れんぞく');
       }
-    } else tone(300, .16, 'sine', .08);
+     } else {tone(300,.16,'sine',.08);if(cur.slip)talk('9 10',2);else if(spin%4===0)sePlay('vz');}
     if (cur.navimiss) say = 'ナビむし…！ あたり半分';
     sayNow(say); $('pchibi').src = hop ? 'img/chibi-a.webp' : 'img/chibi-b.webp';
     $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; if (pts){ $('pchibi').classList.add('is-hop'); chibiPop(cur.kind === 'tri' && cur.st >= 3 ? 'kk' : 'win'); }
@@ -1192,18 +1270,18 @@
   }
   // 当たり ▶ しぃランプ点灯 ▶ 7をそろえる ▶ ラッシュチャレンジ
   function lampOn(){
-    lamp = true; saveM(); state = 'idle'; lampUi(); tone(1200, .12, 'sine', .08); setTimeout(function(){ tone(1600, .16, 'sine', .08); }, 130);
+    lamp = true; talk('R1',4); saveM(); state = 'idle'; lampUi(); tone(1200, .12, 'sine', .08); setTimeout(function(){ tone(1600, .16, 'sine', .08); }, 130);
     $('say').textContent = 'しぃランプが ついた…！💡';
     // ① まずランプが点灯 ▶ ② そのあと演出
     setTimeout(function(){
-      $('machine').classList.add('is-flash'); sePlay('win', 1.2, .8); setTimeout(function(){ sePlay('vk', 1, 1); }, 250);
+      $('machine').classList.add('is-flash'); sePlay('win', 1.2, .8); 
       cutIn('しぃランプ\nてんとう！！', true); popText('💡 しぃランプ点灯！'); chibiPop('chance'); flashScreen();
     }, 1100);
     setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 3300);
   }
   function sevenResult(){
     if (cur.kind === 'seven'){
-      lamp = false; lampHold = true; saveM(); lampUi(); winHi();
+      talk('15 15 17',4); lamp = false; lampHold = true; saveM(); lampUi(); winHi();
       $('machine').classList.add('is-flash'); sePlay('win', 1.3, 1); confetti(60, [], true); shake(); flashScreen(); popText('7そろい！', true); $('say').textContent = '7そろい！！ラッシュチャレンジへ🌟'; chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); openPick(); }, 1800);
     } else {
@@ -1211,7 +1289,7 @@
       setTimeout(idleReady, 900);
     }
   }
-  function openPick(){
+  function openPick(){ setTimeout(function(){if(state==='pick'&&!$('kkgo').hidden)talk('R2',3);},2400);
     auto = false; autoStopped = false; state = 'pick'; renderBet(true); $('kkforce').textContent = '🧪 ラッシュチャレンジをためす（試作用）'; $('kkpick').hidden = false; $('lever').disabled = true; $('giveup').disabled = true;
     $('say').textContent = 'チャンス到来！ラッシュチャレンジ🌟'; sePlay('win', 1.2, .8); $('machine').classList.add('is-flash');
     kkSpin();
@@ -1224,7 +1302,7 @@
   // タップするまで チャレンジは はじまらない
   $('kkpick').addEventListener('click', function(e){
     if (state !== 'pick' || $('kkgo').hidden) return; if (e.target.id === 'kkforce') return;
-    $('kkgo').hidden = true; $('kkres').textContent = '3つそろえ〜！いくよ…！'; tone(660, .12, 'square', .07); setTimeout(function(){ pickKK(0); }, 450);
+    talk('R3',2); $('kkgo').hidden = true; $('kkres').textContent = '3つそろえ〜！いくよ…！'; tone(660, .12, 'square', .07); setTimeout(function(){ pickKK(0); }, 450);
   });
   function pickKK(i){
     if (state !== 'pick') return;
@@ -1243,11 +1321,11 @@
     winHi();
     if (cur.pass){
       KK = { left: KKN, mult: cur.ch.mult, chain: 1, gain: 0, nm: cur.ch.nm }; lampHold = false; saveM(); bgmSwitch(); lampUi(); $('machine').classList.add('is-flash', 'is-kk'); $('stage').classList.add('is-kk'); kkBg(); cutIn('スイーツラッシュ\nとつにゅう！！', true); confetti(46, kinds, true); flashScreen(); shake();
-      popText('🌟スイーツラッシュ！'); sePlay('win', 1, .9); setTimeout(function(){ sePlay('vk', 1, 1); }, 300); $('say').textContent = 'スイーツラッシュとっぱ！！🌟 ' + KKN + 'かいあたり！';
+      popText('🌟スイーツラッシュ！'); sePlay('win', 1, .9); setTimeout(function(){ talk('R4 R6 R4 R6 vk vk2',4); }, 300); $('say').textContent = 'スイーツラッシュとっぱ！！🌟 ' + KKN + 'かいあたり！';
       $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
     } else {
-      lampHold = false; lampUi(); tone(300, .2, 'sine', .08); sePlay('vz', 1, 1); $('say').textContent = 'RUSH突入ならず… 通常にもどるよ'; chibiPop('fail');
+      lampHold = false; lampUi(); tone(300, .2, 'sine', .08); talk('R5 R26',4); $('say').textContent = 'RUSH突入ならず… 通常にもどるよ'; chibiPop('fail');
       var fb = document.createElement('div'); fb.className = 'rfail'; fb.innerHTML = '<b>RUSH突入失敗…</b><span>通常時にもどる</span>'; document.body.appendChild(fb); setTimeout(function(){ fb.remove(); }, 2500);
       setTimeout(function(){ if (medals < BET) finish(true); else idleReady(); }, 2600);
     }
@@ -1318,19 +1396,19 @@
       var crt = crtOff();   // ① プチュン
       setTimeout(function(){   // ② まっくらのあと ド派手に
         crt.remove(); ltUi(); $('machine').classList.add('is-flash');
-        setTimeout(function(){ sePlay('vk', 1, 1); }, 120);
+        setTimeout(function(){ talk('R18 R19',5); }, 120);
         ltBurst(); cutIn('ラッキー\nトリガー！！', true); popText('👑 プレミアムラッシュ！', true);
         $('say').textContent = 'ラッキートリガー！！👑 もらえるメダル2ばい・継続80%'; chibiPop('kk');
         $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop');
       }, 1700);
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 4600);
     } else if (cur.pass){
-      KK.left = KKN; KK.chain++; saveM(); $('machine').classList.add('is-flash'); cutIn('スイーツラッシュ\nけいぞく！！', false); confetti(46, kinds, true); flashScreen(); shake(); sePlay('win', 1.1, .9); popText('継続！' + KK.chain + 'れん');
+      talk(KK.lt?'R20 R22':'R16 R22',4); KK.left = KKN; KK.chain++; saveM(); $('machine').classList.add('is-flash'); cutIn('スイーツラッシュ\nけいぞく！！', false); confetti(46, kinds, true); flashScreen(); shake(); sePlay('win', 1.1, .9); popText('継続！' + KK.chain + 'れん');
       $('say').textContent = '継続とっぱ！！スイーツラッシュけいぞく🎉（' + KK.chain + 'れんめ）';
       $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
     } else {
-      var g = KK.gain, c = KK.chain, rnm = KK.nm, rlt = !!KK.lt; KK = null; ltUi(); lampUi(); auto = false; saveM(); bgmSwitch(); $('machine').classList.remove('is-kk'); $('stage').classList.remove('is-kk'); kkBg(); tone(260, .3, 'sine', .08); sePlay('vz', 1, 1); $('pchibi').src = 'img/chibi-b.webp';
+      var g = KK.gain, c = KK.chain, rnm = KK.nm, rlt = !!KK.lt; KK = null; ltUi(); lampUi(); auto = false; saveM(); bgmSwitch(); $('machine').classList.remove('is-kk'); $('stage').classList.remove('is-kk'); kkBg(); tone(260, .3, 'sine', .08); talk('R17',4); $('pchibi').src = 'img/chibi-b.webp';
       $('say').textContent = 'スイーツラッシュしゅうりょう… ' + c + 'れんで ' + g + 'まい！'; chibiPop('fail');
       setTimeout(function(){ showRush(g, c, rnm, rlt); }, 1500);
     }
@@ -1369,7 +1447,7 @@
     if (!$('fin').hidden){ $('f-again').hidden = false; $('f-msg').textContent = 'メダル 50まい もらったよ！\nまた あそべるね🪙'; } else showBest();
   }
   function rankOf(m){ return m >= 200 ? '大もうけ👑' : m >= 100 ? 'ツイてる！' : m >= 50 ? 'とんとん' : 'またチャレンジ'; }
-  function finish(broke){
+  function finish(broke){ clearTimeout(idleVoice);silence();talk(medals>START?'R24':'R23 R25',5);
     bgmStop(); running = false; document.body.classList.remove('kk-on', 'pk-on'); $('sheet').hidden = true; state = 'idle'; cancelAnimationFrame(raf); sePlay('fin', 1, .8); saveM(); $('kkpick').hidden = true;
     var tk = 0, out = medals < BET;
     if (!PREVIEW && M.p > M.sub){ M.sub = M.p; SHP.wr(MK, M); SHR.submit('slot', M.p, 0).then(function(r){ SHR.note($('f-rk'), r); }); }
@@ -1385,7 +1463,7 @@
     $('play').hidden = true; $('fin').hidden = false; $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  function start(){
+  function start(){ silence();
     M = loadM(); if (M.m < BET && !M.kk && !M.lp){ menu(); return; }
     if (!PREVIEW) SHP.daily();
     pool = makePool(); kinds = pickKinds();
@@ -1396,10 +1474,10 @@
     $('machine').classList.remove('is-flash'); idleReady();
     var els = document.querySelectorAll('#reels .reel');
     reels = [].map.call(els, function(el){ el.classList.remove('is-win'); var r = { el: el, pos: Math.floor(Math.random() * 12), mode: 'stop', speed: 0 }; buildReel(r, makeStrip(kinds)); return r; });
-    measure(); reels.forEach(put); runLoop();
+    measure(); reels.forEach(put); runLoop(); if(!KK&&!lamp)talk("1 2 3",1);
     if (KK && KK.left <= 0){ $('lever').disabled = true; $('giveup').disabled = true; setTimeout(kkEnd, 600); }
   }
-  function menu(){ chOff(); auto = false; document.body.classList.remove('kk-on', 'pk-on'); $('sheet').hidden = true; $('cutin').hidden = true; $('kkpick').hidden = true; $('roul').hidden = true; running = false; state = 'idle'; bgmStop(); cancelAnimationFrame(raf); $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
+  function menu(){ silence();clearTimeout(idleVoice); chOff(); auto = false; document.body.classList.remove('kk-on', 'pk-on'); $('sheet').hidden = true; $('cutin').hidden = true; $('kkpick').hidden = true; $('roul').hidden = true; running = false; state = 'idle'; bgmStop(); cancelAnimationFrame(raf); $('play').hidden = true; $('fin').hidden = true; $('sel').hidden = false; showBest(); }
 
   $('lever').addEventListener('click', lever);
   [].forEach.call($('bets').querySelectorAll('button[data-b]'), function(b){ b.addEventListener('click', function(){ setBet(+b.dataset.b); }); });
