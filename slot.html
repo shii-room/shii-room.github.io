@@ -31,7 +31,7 @@
 </script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://shii-room.github.io/slot.html">
-<meta name="slotbuild" content="20261220191500">
+<meta name="slotbuild" content="20261220191600">
 <script>
 // 新しい版が出たら、古いキャッシュのまま遊ばないよう1回だけ読み直す
 (function(){ try {
@@ -433,8 +433,6 @@
     <img class="chibi" src="img/chibi-a.webp" alt="" width="68" height="120">
     <p class="lead"><b>🪙 メダル50まい</b>からスタート！<br>レバーをひくと <b>1回3まい</b>。まん中のならびに<br><b>同じスイーツがそろう</b>と メダルがふえるよ✨<br>レアなスイーツほど <b>おおあたり</b>！<br>メダルが たりなくなるか、<b>「やめる」</b>でおしまい。<br>ふやして かえるか、すべて つかいきるか…運だめし🎰</p>
     <button class="btn" id="start" type="button">スタート</button>
-    <details style="margin:10px auto;color:#813457;font-weight:700;font-size:14px"><summary style="cursor:pointer">🎙 しぃのボイスを聴く</summary>
-    <div style="display:flex;gap:6px;padding:8px"><select id="listenLine" aria-label="ボイス一覧" style="min-width:0;flex:1;border:1px solid #efabc6;border-radius:12px;background:white;color:inherit;font-size:16px"></select><button type="button" style="background:#ae356b;color:white;border:none;border-radius:12px;padding:12px" id="testLine">▶ 聴く</button></div></details>
     <button class="btn btn--sub" id="rulebtn" type="button" style="min-width:0;font-size:13px;margin-top:8px">📖 ルール・あたり表を見る</button>
     <div class="cdbox"><input id="cdin" type="text" maxlength="30" placeholder="🎁 あいことば" autocomplete="off"><button class="btn btn--sub" id="cdgo" type="button">つかう</button></div>
     <p id="cdmsg" class="cdmsg" aria-live="polite"></p>
@@ -720,17 +718,6 @@
     if(!soundOn || !SE[k])return;
     try{var a=acx(),s=a.createBufferSource(),g=a.createGain();s.buffer=SE[k];s.playbackRate.value=rate||1;g.gain.value=(vol||.6)*VM;s.connect(g);g.connect(a.destination);s.start();}catch(e){}
   }
-  var listen=$('listenLine'),testButton=$('testLine');
-  Object.keys(lines).concat(Object.keys(SEF).filter(function(k){return k[0]==='v';})).forEach(function(k,i){
-    var o=document.createElement('option');o.value=k;o.textContent=(i+1)+'  '+(VTXT[k]||'おまけボイス '+(i+1));listen.appendChild(o);
-  });
-  testButton.onclick=function(){
-    silence(); if(!vv){testButton.textContent='音量を上げてね';return;}
-    testButton.textContent='▶ 聴く';seLoad();var k=listen.value;
-    if(lines[k]||SE[k])talk(k,5);
-    else load(SEF[k],function(b){SE[k]=b;if(!$('sel').hidden&&listen.value===k)talk(k,5);});
-  };
-  listen.onchange=silence;
   function tone(f, d, type, vol){
     if (!soundOn) return;
     try { acx(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'sine'; o.frequency.value = f;
@@ -1499,7 +1486,7 @@
   $('sheetx').addEventListener('click', function(){ $('sheet').hidden = true; });
   $('flowbtn').addEventListener('click', function(){ $('flowv').hidden = false; $('flowv').scrollTop = 0; });
   ['flowx', 'flowx2'].forEach(function(id){ $(id).addEventListener('click', function(){ $('flowv').hidden = true; }); });
-  volLabels(); [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.addEventListener('input', function(){ setVol(r.dataset.k, r.value); }); r.addEventListener('change', function(){ if (r.dataset.k === 'se' && soundOn) tone(660, .12, 'sine', .12); if (r.dataset.k === 'voice' && vv > 0){ seLoad(); setTimeout(function(){ sePlay('vw', 1, 1); }, 120); } }); });
+  volLabels(); [].forEach.call(document.querySelectorAll('.vol'), function(r){ r.addEventListener('input', function(){ setVol(r.dataset.k, r.value); }); r.addEventListener('change', function(){ if (r.dataset.k === 'se' && soundOn) tone(660, .12, 'sine', .12); if (r.dataset.k === 'voice' && vv > 0){ seLoad(); } }); });
   $('cdgo').addEventListener('click', redeemCode); $('cdin').addEventListener('keydown', function(e){ if (e.key === 'Enter') redeemCode(); });
   $('xbonus').addEventListener('click', claimX); $('f-xb').addEventListener('click', claimX);
   $('start').addEventListener('click', function(){ seLoad(); start(); bgmPlay(); });
