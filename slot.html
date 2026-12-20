@@ -31,7 +31,7 @@
 </script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://shii-room.github.io/slot.html">
-<meta name="slotbuild" content="20261220191600">
+<meta name="slotbuild" content="20261220194000">
 <script>
 // 新しい版が出たら、古いキャッシュのまま遊ばないよう1回だけ読み直す
 (function(){ try {
@@ -417,6 +417,67 @@
   @keyframes tappulse { to { box-shadow: inset 0 0 0 3px #FFD23C, 0 0 18px 4px rgba(255,210,60,.9); } } @keyframes tapbob { to { transform: translateX(-50%) translateY(-8px); } }
  .swin #vsay {white-space:normal;overflow-wrap:anywhere;line-height:1.24;max-width:62%!important}
 .vcap {white-space:normal;text-align:center}
+/* しぃの一日。背景と筐体の光だけを変え、リールの寸法は固定 */
+#stage{--jam:#b62d61;--glow:#ff8dae;--cream:#fff2ba}
+#stage[data-hour="1"]{--jam:#953925;--glow:#ff9149;--cream:#ffe69b}
+#stage[data-hour="2"]{--jam:#553486;--glow:#9681ff;--cream:#c6f5ff}
+#stage[data-hour]:not(.is-kk):not(.is-ch):not(.is-lt){background:linear-gradient(155deg,var(--cream),var(--glow) 68%,var(--jam))}
+#stage[data-hour] .machine:not(.is-kk):not(.y3):not(.y4){background:linear-gradient(180deg,var(--jam),var(--glow) 65%,var(--jam))}
+#stage[data-hour="1"] .swbg{filter:sepia(.32) saturate(1.35)}
+#stage[data-hour="2"] .swbg{filter:brightness(.64) hue-rotate(-54deg)}
+#stage .swbg{transition:filter 1.4s}
+#swin .ambience{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#stage[data-hour="0"] .ambience{background:linear-gradient(115deg,#fff8cd77 10%,transparent 45%,#ffd1de44)}
+#stage[data-hour="1"] .ambience{background:radial-gradient(circle at 76% 28%,#fffbd9 0 5%,#ffcf58aa 6%,transparent 30%),linear-gradient(#ff995252,#e8543c50)}
+#stage[data-hour="2"] .ambience{background:radial-gradient(ellipse at 55% 110%,#d889fc66,transparent 56%),linear-gradient(#281854c9,#404a972e)}
+#stage[data-hour="2"] .ambience:before{content:"";position:absolute;top:8%;left:48%;width:29px;height:29px;border-radius:50%;box-shadow:-7px 4px 1px 0 #fff5c0;transform:rotate(-20deg)}
+.ambience i{position:absolute;top:-18px;width:10px;height:7px;background:#fff1f8;border-radius:90% 0;animation:petal 7s linear infinite;box-shadow:0 0 7px #fff9}
+#stage[data-hour="1"] .ambience i{background:#ffdf6b;border-radius:50%;height:6px;width:6px;animation-direction:reverse}
+#stage[data-hour="2"] .ambience i{background:#fffbda;width:12px;height:14px;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:twinkle 2.2s ease-in-out infinite alternate}
+@keyframes petal{0%{transform:translate(0,-20px) rotate(0)}50%{transform:translate(23px,95px) rotate(160deg)}100%{transform:translate(-18px,380px) rotate(410deg)}}
+@keyframes twinkle{from{transform:scale(.32);opacity:.3}to{transform:scale(1);opacity:1}}
+#stage.is-kk .ambience{background:repeating-conic-gradient(from -15deg at 50% 115%,#ffffde53 0deg 7deg,transparent 7deg 16deg)}
+#stage.is-lt .ambience{background:linear-gradient(115deg,#6134c77a,#ff8bd467,#5de8ff88,#f6bd4877);background-size:250% 100%;animation:aurora 3s ease-in-out infinite alternate}
+@keyframes aurora{to{background-position:100% 0}}
+#machine #lamps{position:relative;margin-left:auto;margin-right:auto;letter-spacing:.08em;line-height:15px;font-size:10px;font-weight:800;color:white;text-shadow:0 1px 2px #622140}
+#machine.is-kk #lamps{color:#783206;text-shadow:0 1px #fffc}
+#stage #lamps:before,#stage #lamps:after{content:'✦';display:inline-block;margin:0 7px;color:#fff1a3}
+#stage.is-kk #lamps:before,#stage.is-kk #lamps:after{color:#a9490a}
+#machine[data-finale] #lamps{padding:0 12px;background:#92214e;color:#fff8ca;border-radius:20px;text-shadow:none;animation:finalbeat .7s ease-in-out infinite alternate}
+@keyframes finalbeat{to{box-shadow:0 0 10px 2px #ffed94}}
+#machine[data-finale="1"] .reels{border-color:#ff5679;box-shadow:0 0 10px #ff405b,inset 0 0 8px #ffc2d4}
+#stage .reel.focus .sym:not(.match) img{opacity:.52}
+#stage .sym.match{position:relative;background:radial-gradient(ellipse,#fffef9,#ffe998);box-shadow:inset 0 0 0 3px #ffae39;border-radius:13px}
+#stage .sym.match img{animation:floatCake .52s ease-in-out infinite alternate;filter:drop-shadow(0 3px 3px #97440044)}
+@keyframes floatCake{from{transform:scale(.91)}to{transform:translateY(-2%) scale(1.04)}}
+#stage .sym.served img{animation:served .65s cubic-bezier(.18,.8,.22,1) both}
+@keyframes served{0%{transform:scale(.85)}36%{transform:translateY(-7%) scale(1.11) rotate(-7deg)}70%{transform:scale(.96) rotate(4deg)}100%{transform:scale(1)}}
+#stage .reel.expect:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px var(--glow),inset 0 0 13px var(--glow);border-radius:inherit;animation:edgePulse .46s ease-in-out infinite alternate}
+@keyframes edgePulse{from{opacity:.3}to{opacity:1}}
+#stage[data-hour="2"] #cutin:not(.is-card) .ci__bg{background:radial-gradient(circle at 65% 45%,#fcce83,transparent 33%),repeating-conic-gradient(at 65% 45%,#4e358b 0 7deg,#724aab 7deg 12deg,#aa86da 12deg 14deg)}
+#stage #cutin[data-encore] .ci__bg{background:repeating-conic-gradient(at 50% 50%,#f79552 0 6deg,#ffda73 6deg 10deg,#fff7b2 10deg 12deg)}
+#stage #cutin[data-encore="lt"] .ci__bg{background:conic-gradient(#ff6291,#fff58b,#6cfcdc,#75caff,#bf8aff,#ff6291)}
+#stage #cutin[data-encore] .ci__t{font-size:9cqw}
+#stage #cutin[data-encore] .ci__s{font-size:1.32em;color:#fff5a9}
+#stage .slamp.on{animation:lampBloom .85s ease-out 2,slampOn .8s 1.7s ease-in-out infinite alternate}
+@keyframes lampBloom{0%{box-shadow:0 0 0 0 #fff8b3}100%{box-shadow:0 0 0 18px transparent}}
+@media(prefers-reduced-motion:reduce){#stage .ambience i,#stage .ambience,#stage .sym.match img,#stage .sym.served img,#stage .reel.expect:after,#stage .slamp.on,#stage #lamps{animation:none!important}}
+#stage[data-hour="2"] .ambience i{--star-y:var(--height)}
+#stage #machine .reel.expect.is-tap:after{content:"👆";transform:translateX(-50%);left:50%;bottom:6px;top:auto;right:auto;box-shadow:none;animation:tapbob .5s ease-in-out infinite alternate}
+#stage .reel.expect.is-tap{outline:3px solid #ff9634;outline-offset:-3px}
+#stage .sym.served{background:radial-gradient(ellipse,#fff 30%,#fff2ac 68%,#ffc36d);border-radius:12px}
+#stage #cutin[data-encore] .ci__t{top:43%;transform:translateY(-50%) rotate(-4deg)}
+#stage #cutin[data-encore] .ci__s{display:block}
+#stage #machine[data-finale] #lamps{color:white}
+#stage[data-hour="2"] .ambience b{position:absolute;left:110%;top:4%;width:84px;height:2px;background:linear-gradient(90deg,white,transparent);transform:rotate(-24deg);animation:shoot 5s linear infinite}
+@keyframes shoot{0%{opacity:0}5%{opacity:1}22%,100%{translate:-540px 210px;opacity:0}}
+@media(prefers-reduced-motion:reduce){#stage .ambience b{display:none}}
+#stage .reel .sym.seal{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse,#fffade 30%,#ffce50 75%,#f78729)}
+#stage .sym.seal:before{content:"";position:absolute;inset:-60%;z-index:-1;background:repeating-conic-gradient(#fff8 0deg 8deg,transparent 8deg 24deg);animation:goldTurn 3s linear infinite}
+#stage .sym.seal:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fffc 49%,transparent 60%);transform:translateX(-120%);animation:icing .8s .35s 2}
+@keyframes goldTurn{to{transform:rotate(1turn)}}
+@keyframes icing{to{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){#stage .sym.seal:before,#stage .sym.seal:after{animation:none}}
 </style>
 </head>
 <body>
@@ -966,7 +1027,13 @@
   function showCombo(){ var c = $('combo'); if (combo >= 2){ c.textContent = '🔥 ' + combo + 'れんぞく！'; c.hidden = false; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; } else c.hidden = true; }
 
   function cutIn(txt, card){
-    var c = $('cutin'), ct = $('cutint'), pr = String(txt).split('\n🪙'); if (pr.length === 2){ ct.textContent = pr[0]; var sm = document.createElement('small'); sm.className = 'ci__s'; sm.textContent = '🪙' + pr[1]; ct.appendChild(document.createElement('br')); ct.appendChild(sm); } else ct.textContent = txt; $('ciimg').src = card ? 'img/shii-santa-card.webp' : 'img/shii-santa.webp'; c.className = card ? 'is-card' : ''; c.hidden = true; void c.offsetWidth; c.hidden = false;
+    var c = $('cutin'), ct = $('cutint'), pr = String(txt).split('\n🪙'); if (pr.length === 2){ ct.textContent = pr[0]; var sm = document.createElement('small'); sm.className = 'ci__s'; sm.textContent = '🪙' + pr[1]; ct.appendChild(document.createElement('br')); ct.appendChild(sm); } else ct.textContent = txt; $('ciimg').src = card ? 'img/shii-santa-card.webp' : 'img/shii-santa.webp'; c.className = card ? 'is-card' : '';
+    c.removeAttribute('data-encore');
+    if(KK && txt.indexOf('けいぞく')>=0){
+      c.dataset.encore=KK.lt?'lt':'gold';
+      ct.textContent=KK.chain%5===0?'大記録！':KK.lt?'プレミアム継続':'ラッシュ継続';
+      var num=document.createElement('small');num.className='ci__s';num.textContent=KK.chain+'連目！';ct.appendChild(num);
+    } c.hidden = true; void c.offsetWidth; c.hidden = false;
     tone(330, .12, 'square', .07); setTimeout(function(){ tone(494, .12, 'square', .07); }, 110); setTimeout(function(){ tone(660, .3, 'square', .08); }, 220);
     clearTimeout(cutIn.t); cutIn.t = setTimeout(function(){ c.hidden = true; var v = document.querySelector('.vcap'); if (v) v.remove(); }, 2100); vcapShow();
   }
@@ -1023,7 +1090,7 @@
   function syncAuto(){ $('auto').hidden = false; $('auto').textContent = auto ? '■ とめる' : '▶ オート'; }
   var lampHold = false;   // 7がそろってから ラッシュチャレンジの結果が出るまで
   function lampUi(){ $('slamp').classList.toggle('on', !!lamp || !!KK || lampHold); }
-  function idleReady(){ armIdle();
+  function idleReady(){ armIdle(); cafeScene(Math.max(0,M.sn-1));
     state = 'idle'; naviEnd(); $('lever').disabled = false; $('giveup').disabled = !!KK; lvLabel();
     $('machine').classList.toggle('is-kk', !!KK); $('stage').classList.toggle('is-kk', !!KK); kkBg(); ltUi(); lampUi();
     $('say').textContent = lamp ? '💡 しぃランプ点灯中！7をそろえてね' : KK ? 'スイーツラッシュ中！ レバーをひいてね🌟' : 'レバーをひいてね';
@@ -1055,7 +1122,7 @@
     for (ri = 0; ri < 3; ri++){ k = nv.order.indexOf(ri); cs[ri].className = k < nv.n ? 'done' : k === nv.n ? 'now' : ''; cs[ri].innerHTML = '<b>' + (k + 1) + '</b><small>' + NVN[ri] + '</small>'; }
     $('nvb').style.display = 'flex';
   }
-  function naviEnd(){ nv.on = false; $('nvb').style.display = 'none'; $('machine').classList.remove('is-navi'); $('lamps').textContent = '✨ SWEETS SLOT ✨'; }
+  function naviEnd(){ nv.on = false; $('nvb').style.display = 'none'; $('machine').classList.remove('is-navi'); cafeTitle(); }
   function landQ(i, c){
     var r = reels[i], f = Math.floor(r.pos), want = c - 1, delta = mod(f - want, r.L); if (delta < 3) delta += r.L;
     r.from = r.pos; r.to = f - delta; r.dur = 260 + delta * 40; r.t0 = performance.now(); r.mode = 'land';
@@ -1170,6 +1237,9 @@
     }
   }
   function launch(reach){
+    clearLights();cafeScene(M.sn-1);
+    if(cur.ch)$('lamps').textContent='３つそろえて！';
+    if(KK && (KK.left===1||KK.left===3))tone(KK.left===1?784:523,.32,'sine',.08);
     hideGain(); landedN = 0; state = 'spin'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true; clearWin(); $('machine').classList.remove('is-flash'); ykClear();
     var yl = (KK || cur.seven) ? 0 : ykLevel(cur), dl = yl >= 3 ? 1300 : 0; cur.yl = yl;      // 激アツ・ゴールドは「ため」を長めに
     setTimeout(function(){ yokoku(yl); }, 350);
@@ -1187,7 +1257,70 @@
       landC(2, plan[2], rr ? 1 : 0);
     }, 1900 + dl);
   }
-  // 小窓の部屋：ふだんは3種類からランダム、8回転ごとに模様がえ
+  // Visual cues read only settled symbols. No random draws or changes to reel timing.
+  var cafeNames=['いちごの朝','はちみつの夕暮れ','星空のカフェ'];
+  var sky=document.createElement('div');
+  sky.className='ambience';sky.setAttribute('aria-hidden','true');
+  document.querySelector('.swbg').after(sky);
+  sky.appendChild(document.createElement('b'));
+  for(var starNo=0;starNo<17;starNo++){
+    var spark=document.createElement('i');
+    spark.style.left=(starNo*37%96)+'%';
+    spark.style.top='var(--star-y,-18px)';
+    spark.style.setProperty('--height',(starNo*43%87+3)+'%');
+    spark.style.animationDelay=-(starNo*.83)+'s';
+    sky.appendChild(spark);
+  }
+  function cafeScene(n){
+    var h=Math.floor(Math.max(0,n)/8)%3;
+    $('stage').dataset.hour=String(h);
+    var label=$('swin').querySelector('.swin__lb');
+    label.textContent=KK?(KK.lt?'プレミアムラッシュ':'スイーツラッシュ'):cafeNames[h];
+    $('machine').removeAttribute('data-finale');
+    if(KK && KK.left>0 && KK.left<=3)$('machine').dataset.finale=String(KK.left);
+    cafeTitle();
+  }
+  function cafeTitle(){
+    $('lamps').textContent=KK?(KK.chain+'連　'+(KK.left===1?'LAST！':KK.left?'残り '+KK.left+' 回':'継続チャンス')):lamp?'７をねらって！':'SWEETS SLOT';
+  }
+  function clearLights(){
+    reels.forEach(function(r){
+      r.el.classList.remove('focus','expect');
+      r.strip.querySelectorAll('.match,.served').forEach(function(cell){cell.classList.remove('match','served','seal');});
+    });
+  }
+  function cakeCell(i,row){
+    var r=reels[i];return r.strip.children[mod(Math.round(r.pos),r.L)+row];
+  }
+  function onTwoStopped(){
+    if(nv.on||KK)return;
+    var stopped=[],other;
+    reels.forEach(function(r,i){if(r.mode==='stop')stopped.push(i);else other=i;});
+    if(stopped.length!==2)return;
+    var a=stopped[0],b=stopped[1];
+    // 同じ図柄が実際に2つ止まった有効ラインだけを照らす。
+    for(var j=0;j<5;j++){
+      var rows=LINES[[1,0,2,3,4][j]],one=cakeCell(a,rows[a]),two=cakeCell(b,rows[b]);
+      if(!one||!two||one.firstChild.src!==two.firstChild.src)continue;
+      one.classList.add('match');two.classList.add('match');
+      reels[a].el.classList.add('focus');reels[b].el.classList.add('focus');
+      reels[other].el.classList.add('expect');
+      $('lamps').textContent=cur.ch?'あとひとつ！':cur.seven?'７ リーチ！':'リーチ！';
+      break;
+    }
+  }
+  function serveCakes(){
+    if(cur.line==null||!cur.win.length)return;
+    cur.win.forEach(function(i){
+      var cell=cakeCell(i,LINES[cur.line][i]); if(!cell)return;
+      cell.classList.add('served');if(cur.seven)cell.classList.add('seal');
+      cell.firstChild.style.animationDelay=(i*.09)+'s';
+    });
+    if(cur.seven){$('lamps').textContent='７ ７ ７';return;} if(KK){$('lamps').textContent=KK.chain+'連　合計 +'+KK.gain+' 枚';return;}
+    if(cur.kind==='theme')$('lamps').textContent='季節の盛り合わせ';
+    if(cur.kind==='tri')$('lamps').textContent=combo>=3?'連続おめでとう！':'３つそろい！';
+  }
+  // 元の背景選択の呼び出しを維持する。
   var ROOMS = ['pastel'], roomN = 0;
   function roomChange(){ var r = ROOMS[Math.floor(Math.random() * ROOMS.length)]; document.querySelector('.swbg').style.setProperty('--room', 'url(img/room-' + r + '.webp)'); }
   roomChange();
@@ -1212,7 +1345,9 @@
     state = 'idle'; launch(rch);
   }
   function landed(){
-    landedN++; if (landedN < 3) return;
+    landedN++; if(landedN===2)onTwoStopped();
+    if (landedN < 3) return;
+    clearLights();
     state = 'eval'; setTimeout(evaluate, 250);
   }
   function popText(t, big){ var pop = document.createElement('div'); pop.className = 'pop' + (big ? ' pop--big' : ''); pop.textContent = t; $('stage').appendChild(pop); setTimeout(function(){ pop.remove(); }, 1200); }
@@ -1226,7 +1361,7 @@
     saveM(); hist.push(pts); countTo(medals); showHist();
     if (pts >= 15) confetti(Math.min(70, 10 + Math.round(pts / 4)), [], true);
     if (!KK){ if (pts > 0) combo++; else combo = 0; showCombo(); }
-    winHi();
+    winHi(); serveCakes();
     if (KK || cur.kind === 'tri') say = (KK ? 'スイーツラッシュ！' : '') + (cur.st >= 3 ? 'おおあたりーー！！✨' : 'そろったー！✨'); else if (cur.kind === 'theme') say = '🎄 季節のスイーツ そろった！'; else if (cur.kind === 'pair') say = '2つそろい！すこしもどってきた'; else say = cur.slip ? 'とりこぼし…！おしい！' : 'ざんねん…つぎこそ！';
     if (pts){
       popText('🪙+' + pts + '', pts >= 60);
@@ -1257,7 +1392,7 @@
   }
   // 当たり ▶ しぃランプ点灯 ▶ 7をそろえる ▶ ラッシュチャレンジ
   function lampOn(){
-    lamp = true; talk('R1',4); saveM(); state = 'idle'; lampUi(); tone(1200, .12, 'sine', .08); setTimeout(function(){ tone(1600, .16, 'sine', .08); }, 130);
+    lamp = true; cafeTitle(); talk('R1',4); saveM(); state = 'idle'; lampUi(); tone(1200, .12, 'sine', .08); setTimeout(function(){ tone(1600, .16, 'sine', .08); }, 130);
     $('say').textContent = 'しぃランプが ついた…！💡';
     // ① まずランプが点灯 ▶ ② そのあと演出
     setTimeout(function(){
@@ -1268,7 +1403,7 @@
   }
   function sevenResult(){
     if (cur.kind === 'seven'){
-      talk('15 15 17',4); lamp = false; lampHold = true; saveM(); lampUi(); winHi();
+      talk('15 15 17',4); lamp = false; lampHold = true; saveM(); lampUi(); winHi(); serveCakes();
       $('machine').classList.add('is-flash'); sePlay('win', 1.3, 1); confetti(60, [], true); shake(); flashScreen(); popText('7そろい！', true); $('say').textContent = '7そろい！！ラッシュチャレンジへ🌟'; chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); openPick(); }, 1800);
     } else {
@@ -1321,6 +1456,7 @@
   var KKLT = .10, KKRUSH = .80;
   function kkEnd(){
     state = 'eval'; renderBet(true); $('lever').disabled = true; $('giveup').disabled = true;
+    cafeTitle(); $('machine').removeAttribute('data-finale');
     var x = Math.random(), res = KK && KK.lt ? (x < KKRUSH ? 'pass' : 'fail') : (x < KKLT ? 'lt' : x < KKCONT ? 'pass' : 'fail');
     cur = { cont: true, pass: res !== 'fail', lt: res === 'lt', win: [] };
     $('machine').classList.add('is-flash'); sePlay('win', 1.2, .8); popText('継続チャンス！');
@@ -1395,7 +1531,7 @@
       $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
     } else {
-      var g = KK.gain, c = KK.chain, rnm = KK.nm, rlt = !!KK.lt; KK = null; ltUi(); lampUi(); auto = false; saveM(); bgmSwitch(); $('machine').classList.remove('is-kk'); $('stage').classList.remove('is-kk'); kkBg(); tone(260, .3, 'sine', .08); talk('R17',4); $('pchibi').src = 'img/chibi-b.webp';
+      var g = KK.gain, c = KK.chain, rnm = KK.nm, rlt = !!KK.lt; KK = null; cafeScene(M.sn-1); ltUi(); lampUi(); auto = false; saveM(); bgmSwitch(); $('machine').classList.remove('is-kk'); $('stage').classList.remove('is-kk'); kkBg(); tone(260, .3, 'sine', .08); talk('R17',4); $('pchibi').src = 'img/chibi-b.webp';
       $('say').textContent = 'スイーツラッシュしゅうりょう… ' + c + 'れんで ' + g + 'まい！'; chibiPop('fail');
       setTimeout(function(){ showRush(g, c, rnm, rlt); }, 1500);
     }
