@@ -31,7 +31,7 @@
 </script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://shii-room.github.io/slot.html">
-<meta name="slotbuild" content="20261220194100">
+<meta name="slotbuild" content="20261220200000">
 <script>
 // 新しい版が出たら、古いキャッシュのまま遊ばないよう1回だけ読み直す
 (function(){ try {
@@ -705,7 +705,7 @@
     }).then(cb).catch(function(){}); } catch (e) {}
   }
   var SE = {}, SEF = { stop: 'se/drop.mp3', two: 'se/merge0.mp3', win: 'se/big.mp3', fin: 'se/ticket.mp3', vz: 'se/v-zannen.mp3', vr: 'se/v-reach.mp3', vh: 'se/v-gekiatsu.mp3', vw: 'se/v-kore.mp3', vb: 'se/v-oatari.mp3', vr3: 'se/v-reach3.mp3', vk: 'se/v-kk.mp3', vk2: 'se/v-kk2.mp3', vz5: 'se/v-zannen5.mp3', vr2: 'se/v-reach2.mp3', vh2: 'se/v-gekiatsu2.mp3', vz2: 'se/v-zannen2.mp3', vz3: 'se/v-zannen3.mp3', vz4: 'se/v-zannen4.mp3' };
-  function seLoad(){ if(vv)prepareLines(); try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (!SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
+  function seLoad(){ if(vv)prepareLines(); try { acx(); } catch (e) { return; } Object.keys(SEF).forEach(function(k){ if (k[0]!=='v' && !SE[k]) load(SEF[k], function(b){ SE[k] = b; }); }); }
   // ボイスのセリフを、小窓の吹き出しにも出す（空のものは出さない）
   var VTXT = { vw: 'これだよね！', vz: '家 帰りますぅ〜', vz2: 'つんだ！', vz3: 'つみました…', vz4: 'ぎゃー', vr: 'なんだ？', vr2: 'わかんない…', vr3: 'これなに？', vk: '過呼吸がはじまる', vh: 'まちがいないっほんとに', vh2: 'やばい！' };
   function voiceSay(k){
@@ -724,12 +724,21 @@
   }
   var lines = {"v_1": [0.0, 3.12, "いらっしゃいませ！ ゆっくりしていってね"], "v_2": [3.32, 4.29, "今日は何が揃うかなぁ？ ワクワクするね"], "v_3": [7.81, 3.69, "よーし、頑張るぞ！ おー！"], "v_4": [11.7, 2.19, "いっくよー、えいっ！"], "v_5": [14.09, 0.69, "それっ！"], "v_6": [14.98, 2.25, "お願い、揃って！"], "v_7": [17.43, 0.69, "ぴたっ"], "v_8": [18.32, 2.46, "あ、揃いそうかも"], "v_9": [20.98, 2.46, "あー、惜しい"], "v_10": [23.64, 2.22, "あとちょっとだったのに"], "v_12": [26.06, 2.28, "えへへ、いい感じ！"], "v_13": [28.54, 2.46, "やったぁ！ 揃ったよ！"], "v_14": [31.2, 3.24, "わーい！ 見て見て、揃ってる！"], "v_15": [34.64, 3.36, "せ、セブンだ！ すごいすごい！"], "v_16": [38.2, 3.56, "来た来た来たぁ！ うそみたい！"], "v_17": [41.96, 4.08, "あ、私だ！ なんだか照れちゃうなぁ"], "v_22": [46.24, 3.03, "ちょっとだけ勝負しちゃおっかな"], "v_23": [49.47, 3.36, "え、本気なの？ ドキドキ"], "v_R1": [53.03, 4.41, "あ、ランプがついた！ ドキドキしちゃう"], "v_R2": [57.64, 3.78, "チャンスだよ！ 3つ揃えて！ お願い！"], "v_R3": [61.62, 2.31, "頑張って！ 揃えて！"], "v_R4": [64.13, 2.79, "やったー！ 突破できたよ！"], "v_R5": [67.12, 5.79, "あー、残念。でも、次があるよね"], "v_R6": [73.11, 3.75, "スイーツラッシュ、始まるよー！ わーい！"], "v_R7": [77.06, 2.28, "さあ、行くよー！"], "v_R8": [79.54, 3.15, "来た来た来たー！ やったー！"], "v_R9": [82.89, 1.89, "まだまだいけちゃう！"], "v_R11": [84.98, 2.82, "あれ？ 次、次！"], "v_R12": [88.0, 2.25, "大丈夫、まだいけるよ"], "v_R13": [90.45, 3.54, "あと3回だよー！ どうなるかなぁ"], "v_R14": [94.19, 3.36, "ラスト！ お願い、お願い！"], "v_R16": [97.75, 3.51, "わあ、続くの？ やったー！"], "v_R17": [101.46, 5.52, "あー、終わっちゃった。楽しかったなぁ"], "v_R18": [107.18, 4.11, "え、LT？ うそ、うそでしょ？"], "v_R19": [111.49, 2.9, "ぷ、プレミアムラッシュだー！"], "v_R20": [114.59, 3.21, "止まんないよー！ すごーい！"], "v_R22": [118.0, 2.88, "まだまだ続くよー！ やったー！"], "v_R26": [121.08, 4.17, "残念。でも、また挑戦してね！"], "v_25": [125.45, 4.38, "おーい、遊ばないの？ 寂しいよー"], "v_R23": [130.03, 4.89, "ふぅ、楽しかった！ ありがとね！"], "v_R24": [135.12, 3.36, "すごいすごーい！ お疲れさまー！"], "v_R25": [138.68, 3.09, "お疲れさまー！ また遊んでね"], "v_11": [141.97, 3.51, ""], "v_24": [145.68, 1.62, ""], "v_SP": [147.5, 5.38704, "よーし、頑張るぞ！ おー！"]}, bank, loading, speaking, pendingVoice, idleVoice, lastLine = {};
   Object.keys(lines).forEach(function(k){ VTXT[k]=lines[k][2]; });
+  // 新録の取得・デコードに失敗した場合のみ旧音源を使う。
+  var backupMode=false;
+  function useBackup(){
+    if(backupMode)return;
+    backupMode=true;
+    Object.keys(SEF).forEach(function(k){
+      if(k[0]==='v')load(SEF[k],function(b){SE[k]=b;});
+    });
+  }
   function prepareLines(){
     if (bank) return Promise.resolve(bank);
     if (!loading) loading=fetch('slot-lines-v1.mp3').then(function(r){
       if(!r.ok) throw Error('voice'); return r.arrayBuffer();
     }).then(function(a){return new Promise(function(ok,no){ acx().decodeAudioData(a,ok,no); });})
-      .then(function(b){bank=b;return b;}).catch(function(){loading=null;return null;});
+      .then(function(b){bank=b;return b;}).catch(function(){loading=null;useBackup();return null;});
     return loading;
   }
   function silence(){
@@ -740,6 +749,11 @@
   }
   function talk(list,priority){
     if(!vv || document.hidden)return;
+    if(backupMode && !bank){
+      var backup={'6 8 R3':'vr vr3','9 10':'vz vz2 vz3','R11 R12':'vz vz4 vz5','12 13 14':'vw','16 R8':'vb','6 R3':'vh vh2','R4 R6':'vk vk2'};
+      if(!backup[list])return;
+      list=backup[list];
+    }
     var ids=list.split(' ').map(function(id){return id[0]==='v'?id:'v_'+id;});
     var available=ids.filter(function(id){return lines[id]?bank:SE[id];});
     if(!available.length){
@@ -750,14 +764,15 @@
       return;
     }
     if(speaking && priority<=speaking.priority)return;
-    var choices=available.filter(function(id){return id!==lastLine[list];});
+    var choices=available.filter(function(id){return id!==lastLine[list] && id!==lastLine.recent;});
+    if(!choices.length)choices=available.filter(function(id){return id!==lastLine.recent;});
     if(!choices.length)choices=available;
     var k=choices[Math.floor(Math.random()*choices.length)], row=lines[k];
     try {
       var a=acx(),src=a.createBufferSource(),gain=a.createGain();
       src.buffer=row?bank:SE[k];
       var len=row?row[1]:src.buffer.duration;
-      silence();lastLine[list]=k;
+      silence();lastLine[list]=k;lastLine.recent=k;
       gain.gain.value=VG;src.connect(gain);gain.connect(a.destination);
       speaking={src:src,gain:gain,priority:priority,key:k};
       src.onended=function(){if(speaking&&speaking.src===src)silence();};
@@ -772,12 +787,11 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden)silence();else if(running)armIdle();});
   function sePlay(k,rate,vol){
     if(k[0]==='v'){
-      if(k==='vh')talk('vh vh2',2);
-      else if(k==='vw')talk('12 13 14 vw',2);
-      else if(k==='vb')talk('16 vb',3);
-      else if(k==='vk')talk('vk vk2',2);
-      else if(k==='vz')talk('vz vz2 vz3 vz4 vz5',1);
-      else talk('6 8 6 8 '+k,1);
+      if(k==='vh')talk('6 R3',2);
+      else if(k==='vw')talk('12 13 14',2);
+      else if(k==='vb')talk('16 R8',3);
+      else if(k==='vz')talk('R11 R12',1);
+      else talk('6 8 R3',1);
       return;
     }
     if(!soundOn || !SE[k])return;
@@ -1448,7 +1462,7 @@
     winHi();
     if (cur.pass){
       KK = { left: KKN, mult: cur.ch.mult, chain: 1, gain: 0, nm: cur.ch.nm }; lampHold = false; saveM(); bgmSwitch(); lampUi(); $('machine').classList.add('is-flash', 'is-kk'); $('stage').classList.add('is-kk'); kkBg(); cutIn('スイーツラッシュ\nとつにゅう！！', true); confetti(46, kinds, true); flashScreen(); shake();
-      popText('🌟スイーツラッシュ！'); sePlay('win', 1, .9); setTimeout(function(){ talk('R4 R6 R4 R6 vk vk2',4); }, 300); $('say').textContent = 'スイーツラッシュとっぱ！！🌟 ' + KKN + 'かいあたり！';
+      popText('🌟スイーツラッシュ！'); sePlay('win', 1, .9); setTimeout(function(){ talk('R4 R6',4); }, 300); $('say').textContent = 'スイーツラッシュとっぱ！！🌟 ' + KKN + 'かいあたり！';
       $('pchibi').src = 'img/chibi-a.webp'; $('pchibi').classList.remove('is-hop'); void $('pchibi').offsetWidth; $('pchibi').classList.add('is-hop'); chibiPop('kk');
       setTimeout(function(){ $('machine').classList.remove('is-flash'); idleReady(); }, 2200);
     } else {
