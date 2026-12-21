@@ -961,7 +961,7 @@
     </div>
   </section>
 
-</main><footer class="page-foot">しぃの歌える（かも）リスト ♡</footer><script>
+</main><footer class="page-foot">しぃの歌える（かも）リスト ♡</footer><script src="./song-genres.js"></script><script>
 (function(){
   // ---- 歌える（かも）リスト ----
   var list=document.getElementById('song-list'); if(!list) return;
@@ -1094,46 +1094,21 @@
       .then(function(){clearTimeout(timer);});
     return utaemoLoading;
   }
-  // 既存7分類は管理画面の指定を優先。追加の3分類は既存のタグと併用する。
-  var GENRE_LIST=['J-POP','アニソン','ボカロ','アイドル曲','洋楽','演歌','その他'];
-  // UTAEMOの歌手別ルール。曲が未収録の場合や読み込み前も絞り込めるようにする。
-  var EXTRA_GENRE_ARTISTS={
-    'K-POP': new Set([
-      'BIGBANG', 'D-LITE(from BIGBANG)', 'TWICE', 'BoA',
-      'KyoungSeo', 'UNIS',
-    ]),
-    'VTuber': new Set([
-      '湊あくあ', 'にじさんじ', 'にじさんじ〔ChiroNoiR(叶、葛葉)〕', '猫又おかゆ',
-      '星街すいせい', '宝鐘マリン', '不破湊', 'ROF-MAO',
-      '甲斐田晴', 'しぐれうい', 'いずれ菖蒲か杜若', 'HoneyWorks feat.星川サラ',
-      'カグラナナ', 'ぼっちぼろまる',
-    ]),
-    '歌い手': new Set([
-      'Ado', 'jon-YAKITORY feat. Ado', 'Eve', 'まふまふ',
-      'After the Rain [そらる×まふまふ]', '天月-あまつき-', 'ウォルピスカーター', '96猫',
-      'Gero', 'ぱなまん', 'めいちゃん', 'いれいす',
-      'すとぷり', 'ころん', '莉犬', '浦島板田船', '浦島坂田船',
-      '超学生', 'EVO+', '夏代孝明', 'まじ娘',
-      'majiko', 'ナノ', 'れをる', '吉乃',
-      'シユイ', '9Lana', 'Akie秋絵', 'リリぴ',
-      'HoneyWorks feat.kotoha', 'yama', 'ロクデナシ', 'Royal Scandal',
-      'P丸様。', 'やなぎなぎ', '佐香智久',
-    ]),
-  };
+  var GENRE_LIST=["J-POP","アニソン","ボカロ","アイドル曲","K-POP","VTuber","歌い手","洋楽","演歌","その他"];
+  function genreNames(s){
+    return window.shiiSongGenres ? window.shiiSongGenres(s,s.searchGenres) : (s.tag?[s.tag]:s.searchGenres||[]);
+  }
   function matchesGenre(s){
-    if(!genre || s.tag===genre) return true;
-    var autoMatch=(s.searchGenres||[]).indexOf(genre)>=0;
-    if(Object.prototype.hasOwnProperty.call(EXTRA_GENRE_ARTISTS,genre)){
-      return autoMatch || EXTRA_GENRE_ARTISTS[genre].has(s.artist);
-    }
-    return GENRE_LIST.indexOf(s.tag)<0 && autoMatch;
+    if(!tag && !genre) return true;
+    var labels=genreNames(s);
+    return (!tag || labels.indexOf(tag)>=0) && (!genre || labels.indexOf(genre)>=0);
   }
   function filteredSongs(){
     var nq=norm(q);
     var hits=songs.filter(function(s){
       var text=mode==='artist'?(s.artistSearch||s.artist):(s.titleSearch||s.title);
       var first=mode==='artist'?(s.artistKana||norm(s.artist).charAt(0)):(s.titleKana||norm(s.title).charAt(0));
-      return (!tag||s.tag===tag)&&matchesQuery(text,nq)&&(!kana||(kana==='abc'?/^[a-z]/.test(norm(mode==='artist'?s.artist:s.title)):kana.indexOf(first)>=0))&&matchesGenre(s);
+      return matchesQuery(text,nq)&&(!kana||(kana==='abc'?/^[a-z]/.test(norm(mode==='artist'?s.artist:s.title)):kana.indexOf(first)>=0))&&matchesGenre(s);
     });
     if(order!=='original') hits.sort(function(a,b){
       if(order==='artist') return collator.compare(a.artistSort||norm(a.artist),b.artistSort||norm(b.artist))||collator.compare(a.titleSort||norm(a.title),b.titleSort||norm(b.title));
@@ -1204,7 +1179,10 @@
     });
   }
   function tags(){
-    var t=[]; songs.forEach(function(s){ if(s.tag && t.indexOf(s.tag)<0) t.push(s.tag); });
+    var available=new Set();
+    songs.forEach(function(s){ genreNames(s).forEach(function(g){available.add(g);}); });
+    var t=GENRE_LIST.filter(function(g){return available.has(g);});
+    available.forEach(function(g){ if(GENRE_LIST.indexOf(g)<0) t.push(g); });
     var box=$('song-tags'); if(!t.length){ box.hidden=true; return; }
     box.hidden=false; box.innerHTML='';
     [''].concat(t).forEach(function(name){
