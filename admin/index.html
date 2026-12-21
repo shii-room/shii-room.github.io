@@ -507,10 +507,10 @@
         <input id="songArtist" type="text" maxlength="80" autocomplete="off" placeholder="アーティスト（なくてもOK）　例）μ's">
         <select id="songTag" aria-label="ジャンル">
           <option value="">ジャンル：自動（おまかせ）</option>
-          <option>J-POP</option><option>アニソン</option><option>ボカロ</option><option>アイドル曲</option><option>洋楽</option><option>演歌</option><option>その他</option>
+          <option>J-POP</option><option>アニソン</option><option>ボカロ</option><option>アイドル曲</option><option>K-POP</option><option>VTuber</option><option>歌い手</option><option>洋楽</option><option>演歌</option><option>その他</option>
         </select>
         <div class="row"><button class="primary" id="songOneAdd" type="button">この曲を追加</button></div>
-        <p class="hint">ジャンルを選ばないと、サイト側で自動判定されます。選んだ場合はそのジャンルが優先されます。追加後もジャンルは残るので、同じジャンルの曲を続けて足せます。</p>
+        <p class="hint">ジャンルを選ばないと、サイト側で自動判定されます。選んだジャンルを主ジャンルとして保存します。複数のジャンルに該当する曲は、追加のジャンルでも検索できます。追加後もジャンルは残るので、同じジャンルの曲を続けて足せます。</p>
         <p class="msg" id="songOneMsg"></p>
       </div>
       <div class="card">
@@ -526,7 +526,7 @@
         <input id="songQ" type="text" autocomplete="off" placeholder="曲名・アーティストで絞り込み">
         <select id="songG" aria-label="ジャンルで絞り込み">
           <option value="">全ジャンル</option><option value="__unknown">ジャンル不明（要設定）</option><option value="__none">手動指定なし（おまかせ）</option>
-          <option>J-POP</option><option>アニソン</option><option>ボカロ</option><option>アイドル曲</option><option>洋楽</option><option>演歌</option><option>その他</option>
+          <option>J-POP</option><option>アニソン</option><option>ボカロ</option><option>アイドル曲</option><option>K-POP</option><option>VTuber</option><option>歌い手</option><option>洋楽</option><option>演歌</option><option>その他</option>
         </select>
       </div>
       <ul id="songList"><li class="empty">読み込み中…</li></ul>
@@ -569,6 +569,7 @@
     <p class="sheet__hint">「Xに投稿する」→ 出てきた一覧から X を選ぶと、画像つきで投稿画面が開きます。<br>X が出ない時は、画像を長押しで保存してから X で投稿してね。</p>
   </div>
 </div>
+<script src="../song-genres.js"></script>
 <script>
 (function(){
   var SB='https://uglxilcwbgqoofnzngux.supabase.co/rest/v1/rpc/', SBKEY='sb_publishable_R83zSq90hslRd5jl04sIPg_hZlLxfRC';
@@ -1284,9 +1285,11 @@
     }
     return {load:load, genres:genresOf, ready:function(){ return ready; }};
   })();
-  var GENRES=['J-POP','アニソン','ボカロ','アイドル曲','洋楽','演歌','その他'];
-  // サイトと同じ決め方：手動ジャンルがあればそれだけ、なければUTAEMOの判定
-  function effGenres(s){ if(GENRES.indexOf(s.tag)>=0) return [s.tag]; var g=UT.ready()?UT.genres(s):[]; if(s.tag&&g.indexOf(s.tag)<0) g=g.concat(s.tag); return g; }
+  var GENRES=["J-POP","アニソン","ボカロ","アイドル曲","K-POP","VTuber","歌い手","洋楽","演歌","その他"];
+  function effGenres(s){
+    var auto=UT.ready()?UT.genres(s):[];
+    return window.shiiSongGenres ? window.shiiSongGenres(s,auto) : (s.tag?[s.tag]:auto);
+  }
   var songs=[];
   function scall(act,songsArg,id){ return call('shii_songs_admin',{p_action:act,p_songs:songsArg||null,p_id:id||null}); }
   function parseSongs(text){
@@ -1330,9 +1333,13 @@
       var d=document.createElement('div'); var b=document.createElement('b'); b.textContent=s.title; d.appendChild(b);
       var sm=document.createElement('small'); sm.textContent=s.artist||''; d.appendChild(sm);
       var ag=(!s.tag&&UT.ready())?UT.genres(s):null;
-      if(UT.ready()){ var sg=document.createElement('small'); sg.textContent=s.tag?'手動：'+s.tag:('自動判定：'+(ag.length?ag.join('・'):'なし')); d.appendChild(sg); }
+      if(s.tag||UT.ready()){
+        var sg=document.createElement('small'), more=effGenres(s).filter(function(g){return g!==s.tag;});
+        sg.textContent=s.tag?'主ジャンル：'+s.tag+(more.length?' ／ 追加：'+more.join('・'):''):('自動判定：'+(more.length?more.join('・'):'なし'));
+        d.appendChild(sg);
+      }
       var sel=document.createElement('select'); sel.className='tagSel'; sel.setAttribute('aria-label','ジャンルを変更');
-      var opts=['','J-POP','アニソン','ボカロ','アイドル曲','洋楽','演歌','その他']; if(s.tag&&opts.indexOf(s.tag)<0) opts.push(s.tag);
+      var opts=[''].concat(GENRES); if(s.tag&&opts.indexOf(s.tag)<0) opts.push(s.tag);
       opts.forEach(function(o){ var op=document.createElement('option'); op.value=o; op.textContent=o||(ag&&ag.length?'自動（'+ag.join('・')+'）':'自動（おまかせ）'); if(o===(s.tag||'')) op.selected=true; sel.appendChild(op); });
       sel.onchange=function(){ var v=sel.value; sel.disabled=true; say($('songMsg'),'ジャンルを変えています…');
         scall('list').then(function(cur){
