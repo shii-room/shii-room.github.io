@@ -4159,7 +4159,10 @@ document.addEventListener('DOMContentLoaded',function glassMiss(){
   src.start()
  }
  releaseVerdict=function(manual){
-  if(!manual||!verdictOpen()||active.hit||active.fast||mode!=='normal'||active.route==='final'||![3,4].includes(active.kind))return release(manual)
+  if(!manual||!verdictOpen()||active.hit)return release(manual)
+  const duelMiss=mode==='final'&&active.route==='final'
+  const normalMiss=mode==='normal'&&!active.fast&&active.route!=='final'&&[3,4].includes(active.kind)
+  if(!duelMiss&&!normalMiss)return release(manual)
   release(true)
   verdict.glass=true
   endSong()
@@ -4262,7 +4265,7 @@ document.addEventListener('DOMContentLoaded',function sweetHelp(){
  <p><b>LT　70回・1/38</b><br>当たりの45％が500発、25％が1,000発、10％が1,500発、20％が3,000発。1,000発のうちV-STOCK告知は全当たりの5％です。</p><p>規定回数での継続率はRUSH約69.9％、LT約84.5％。残保留4個を含めると約72.9％、約86.1％です。RUSH・LTの最終変動後は、残っている保留で復活することも。左打ちの案内に戻ったら通常プレイを続けられます。</p><p>出玉は規定数まで入賞した場合の払い出しです。各ラウンドは規定数の入賞または25秒で終了します。入賞数によって実際の払い出しは変わります。</p><p>自動補充を除き、遊技中の最低持ち玉から差玉が95,000玉に達するとコンプリート（遊技終了）です。</p></section>
  <section><h3>6つのステージの見どころ</h3>
  <p>ケーキショップ、しぃのカフェ、キャンディランド、チョコレート工場では、お菓子やラテの仕上がりに注目。工場でPUSHが出たら、ボタンでラインを止めてみよう。</p>
- <p>夜のスイーツ王国では星がハートを描けるか、魔法のお城では扉が開くかに注目です。PUSHを押さなくても抽選結果は変わりません。</p><p>通常時のSP・SPSPで最後のPUSH後にガラスが割れて暗転するのはハズレ演出です。確定の「プチュン」とは異なります。</p></section>
+ <p>夜のスイーツ王国では星がハートを描けるか、魔法のお城では扉が開くかに注目です。PUSHを押さなくても抽選結果は変わりません。</p><p>通常時のSP・SPSPとスイーツ決戦では、最後のPUSHを押してハズレるとガラスが割れ、暗転します。確定の「プチュン」とは異なります。</p></section>
  <section><h3>続きから遊ぶ・記録を残す</h3>
  <p>通常プレイはブラウザに自動保存。次回は同じ端末・ブラウザで「続きから遊ぶ」を選び、発射を再開してください。演出体験への切り替えで通常プレイの進行はリセットされます。</p>
  <p>「ランキング・リザルト」で前回の結果画像を保存・共有できます。ランキングは任意参加。公開ニックネームを登録すると、以降の確定結果も自動送信されます。停止しても登録済みの順位は残ります。</p></section>
