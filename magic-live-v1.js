@@ -3906,7 +3906,8 @@ modeScreen=function(){
 
 // Keep the counter below the central nail, above the reel masks.
 function turnsBadge(lt,compact){
- const x=180,y=compact?83:113,h=compact?21:34,w=compact?128:164
+ const portrait=(active?show.style:currentStyle())===2
+ const x=180,y=portrait?296:compact?83:113,h=compact?21:34,w=compact?128:164
  const ink=lt?'#52154c':'#093a56'
  g.save()
  box(x-w/2,y-h/2,w,h,h/2,gold(y-h/2,h))
