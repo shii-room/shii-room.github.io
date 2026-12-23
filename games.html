@@ -76,7 +76,7 @@
   .sm-guide { margin-top:auto; background:#b83d67; color:#fff; font-size:13px; border-radius:24px; min-height:42px; width:94%; padding:5px 2px; box-shadow:0 2px 0 #8b2f4e; }
   .sm-guide:active { transform:translateY(2px); box-shadow:none; }
   .sm-guide:hover { background:#a53159; }
-</style>
+.sm-start{display:flex;align-items:center;flex-direction:column;gap:5px;width:100%;color:inherit;text-decoration:none}.sm-play{display:block;width:91%;border-radius:22px;background:#af2958;color:white;font-size:14px;font-weight:bold;line-height:36px;box-shadow:0 2px 0 #842244}.sm-help{color:#882248;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:700;padding:6px 10px}.sm-start:active{transform:translateY(2px)}</style>
 </head>
 <body>
 <div class="bar">
@@ -120,15 +120,17 @@
     <span class="g__b"><span class="g__t">スイーツキャッチ</span><br><span class="g__d">しぃを動かして、降ってくるスイーツを30秒キャッチ！ピーマンはよけてね。</span><br><span class="g__s" id="b-game">ベスト —</span> <span class="g__s is-tk">🎟 +1〜3（1日5枚まで）</span> <span class="g__s g__st" id="st-game"></span></span>
   </a>
   <section class="g sm" aria-label="パチンコ スイーツマジック">
-    <span class="g__ic"><img src="sweets-magic-board.webp" alt="パチンコ盤"><span class="sm-key"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.1" fill="none" aria-hidden="true" stroke-linecap="round"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg></span></span>
-    <div class="g__b"><h2 class="g__t">スイーツマジック</h2><p class="sm-lock">公開準備中</p></div>
-    <a href="sweets-magic-guide.html" class="sm-guide" aria-label="スイーツマジックの説明書を読む"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14Z"/></svg>説明書を読む</a>
+    <a class="sm-start" href="sweets-magic.html" aria-label="スイーツマジックで遊ぶ">
+      <span class="g__ic"><img src="sweets-magic-board.webp?v=20261224c" alt="スイーツマジックの盤面"></span>
+      <span class="g__t">スイーツマジック</span><span class="sm-play">▶ 遊ぶ</span>
+    </a>
+    <a class="sm-help" href="sweets-magic-guide.html?v=live1">説明書を読む</a>
   </section>
   </div>
 
-  <a class="g rankc" href="rank.html">
+  <a class="g rankc" href="rank.html?v=live1">
     <span class="g__ic" aria-hidden="true">👑</span>
-    <span class="g__b"><span class="g__t">ベスト記録ランキング</span><br><span class="g__d">7つのゲームの上位30人！ベストを更新すると自動でのるよ🏆</span></span>
+    <span class="g__b"><span class="g__t">ベスト記録ランキング</span><br><span class="g__d">7ゲームのTOP30とスイーツマジックの3部門TOP10をチェック！</span></span>
   </a>
 
   <a class="g gacha" href="gacha.html">
