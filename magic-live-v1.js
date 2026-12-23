@@ -427,6 +427,7 @@ const priorEnterMode=enterMode
 enterMode=function(next){
  const leaving=next==='normal'&&(mode==='rush'||mode==='lt')
  priorEnterMode(next)
+ if(firstLT())playClip('shine',.62,.08)
  if(leaving){
   power=.56
   if(id!=null){
@@ -447,7 +448,7 @@ advance=function(){
  if(pendingV)return
  if(!active){
   const n=mode==='normal'?holds:mode==='final'?(go===3?1:0):reserve.length
-  if(!n||(rush&&clock-enteredAt<1.85)||(!rush&&clock-returnAt<1.65))return
+  if(!n||firstLT()||(rush&&clock-enteredAt<1.85)||(!rush&&clock-returnAt<1.65))return
   teaTick=0;chainPressed=-1;chainWait=0
   const stored=mode==='normal'?wrapping[0]?.spin:mode==='final'?duelTicket:reserve.shift()
   if(!stored)return
@@ -2777,7 +2778,7 @@ stageState.drawTrip=function({from,to,at}){
  let auto=false,savedMusic
  try{auto=localStorage.getItem(pref)==='1'}catch{}
  try{savedMusic=JSON.parse(localStorage.getItem(storageName)||'{}')}catch{}
- if(!Object.hasOwn(librarySongs,savedMusic?.rush)||savedMusic.rush==='shii')musicPref.rush='bank'
+ if(!Object.hasOwn(librarySongs,savedMusic?.rush)||(savedMusic.rush==='shii'&&!songUnlocked))musicPref.rush='bank'
  librarySongs.bank.detail='通常・RUSH・LTの初期曲'
  librarySongs.fantasy.detail='通常・RUSH・LT共通'
  footerState=''
@@ -3366,6 +3367,15 @@ document.addEventListener('DOMContentLoaded',function sweetSession(){
  if(!raw)return
  let state
  try{state=decode(raw)}catch{warn('保存データを読み込めませんでした。元のデータは保持しています。');return}
+ if(state.series?.secretOpen||earnedShii(state.report)){
+  unlockShii()
+  if(state.series?.secretChosen){
+   musicPref.rush='shii'
+   try{localStorage.setItem(storageName,JSON.stringify(musicPref))}catch{rememberMusic=false}
+   state.series.secretChosen=false
+  }
+  updateMusicSummary()
+ }
  waiting=true
  const d=document.createElement('dialog');d.id='sweetResume'
  d.setAttribute('aria-labelledby','resumeTitle')
@@ -3726,6 +3736,36 @@ function burst(t){
  }
  jewelBurst(180,194,t/1.05,178,'#ff62ae',41)
 }
+// Celebrate the first 70-turn start after payout, independently of the selected RUSH style.
+const normalLCD=lcd
+lcd=function(){
+ if(!firstLT())return normalLCD()
+ const t=clock-enteredAt
+ g.save();panel();g.clip()
+ stage(t,true)
+ foilRain(t)
+ if(t<1.21){
+  strip(t*1.7)
+  fanLines(t,180,204,.62)
+  ltStamp('SWEETS',180,270,22,1+.32*(1-ease(t/.35)),t,true)
+  nightVeil('#fff7db',.86*ease((t-.97)/.24))
+ }else{
+  const u=t-1.21
+  wings(u,195,u*1.45)
+  burst(u)
+  if(u>1.45)burst(u-1.45)
+  for(const side of [-1,1]){
+   jewelBurst(180+side*87,161,u/1.1,83,'#ffeb64',26)
+   if(u>.8)jewelBurst(180+side*86,235,(u-.8)/1.3,79,'#ff7abb',26)
+  }
+  ltStamp('SWEETS',180,121,20,1,t,true)
+  candyTitle('LT',180,183,62+23*(1-ease(u/.36))+2*Math.sin(u*6),t,candyStyle.honey)
+  if(u>.23)ltStamp('突入！',180,243,31,1+.49*(1-ease((u-.23)/.31)),t,true)
+  if(u>.64)plaque('70回転 スタート！',284,158,14)
+  nightVeil('#fff7db',.86*(1-ease(u/.27)))
+ }
+ g.restore()
+}
 function strip(t){
  if(t<0)return
  const f=ease(t/.34)
@@ -3781,7 +3821,7 @@ rushLCD=function(r,t,p,ns){
   if(a>.43&&a<1.39)for(const s of [-1,1])jewelBurst(180+s*115,186,a-.43,80,'#ffcf66',14)
   if(a<.52)nightVeil('#11031e',1-ease((a-.16)/.36))
   if(a>1.35)wings(a,258,ease((a-1.35)/1.15))
-  if(a>1.5)ltStamp('SWEETS LT',180,241,19,1+.29*(1-ease((a-1.5)/.38)),a,true)
+  if(a>1.5)ltStamp('SWEETS',180,241,19,1+.29*(1-ease((a-1.5)/.38)),a,true)
   rim(a,gold(86,240),.83)
  }else{
   portraitScene(arts[0],175,530+115*ease(u/.88),-13)
@@ -4256,7 +4296,7 @@ document.addEventListener('DOMContentLoaded',function sweetHelp(){
  <article tabindex="0">
  <section><h3>まずは左打ち</h3>
  <p>右下のハンドルをタップして連射開始。「停止」で止め、「連射」で再開します。中央のスタートに入ると図柄が回転。保留は変動中を含めて最大4個です。</p>
- <p>持ち玉がなくなると1,000発を自動補充します。</p></section>
+ <p>持ち玉がなくなると1,000発を自動補充します。</p><p>RUSH・LT中の大当たりでV入賞すると隠し曲を解禁。同じブラウザでは次回からも通常時とRUSH・LT中の両方で選べます。</p></section>
  <section><h3>大当たりしたら右打ち</h3>
  <p>上の「右打ち」をタップ。左右の風車は同じデザインです。右側の風車を目印にしましょう。V入賞の案内が出たら、入賞するまで右打ちを続けてください。</p>
  <p><b>通常時　約1/99.9</b><br>初当たりの99.8％は300発でスイーツ決戦へ。0.2％は1,500発でLTへ直行します。</p>
