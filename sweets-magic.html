@@ -181,8 +181,6 @@ body{padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
  <div class="resetRow"><button id="resetTune">標準に戻す</button><span id="tuneStatus" role="status">自動保存</span></div>
 </section>
 <div id="choices">
-<button class="pick" data-play="normal"><strong>通常プレイ</strong><small>右下のハンドルをタップで連射開始。<br>「停止」で止めて「連射」で再開。<br>大当たりやRUSH中は上の「右打ち」をタップ。<br>持ち玉が0発になると1,000発を自動補充。</small></button>
-<button class="pick" data-play="demo"><strong>演出体験</strong><small>「ライブ」でRUSHカスタムを体験できます。</small></button>
 </div>
 <div id="confirm" hidden><p id="confirmMessage"></p><button id="leave"></button></div>
 <button id="cancel">閉じる</button>
@@ -7823,9 +7821,7 @@ function sampleFrame(now){
  }
  requestAnimationFrame(sampleFrame)
 }
-let waitForRushTap=location.hash==='#rush-custom'
-if(waitForRushTap){
- teaTab=false;rightMenu=festivalTab=true;startSample(15,true);refreshNav()
-}else if(location.hash==='#highlights'){openNormalPlay(true);returnMenu();specialMenu=true}else openNormalPlay(true)
+let waitForRushTap=false
+openNormalPlay(true)
 sampleFrame(prev)
 </script></html>
