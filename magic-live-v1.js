@@ -869,21 +869,6 @@ teaBeat=function(){
  if(n===1020)playClip(round?'shine':'build',.36,0,1.14)
  teaTick++
 }
-// Five strawberry candy sticks follow the existing rotor and its contact points.
-function candyRotor(w){
- g.save();g.translate(w.x,w.y);g.rotate(w.a)
- for(let j=0;j<5;j++){
-  g.rotate(j?Math.PI*.4:0)
-  line(3,.36,10,.36,6.6,'#a53854')
-  line(3,0,10,0,5.8,'#ff567b')
-  shell('M3.6 -2.88H5.95L8.8 2.88H6.45Z M8.15 -2.88H10Q10.4 -2.88 10.76 -2.78L12.56 .95Q12.2 1.97 10.97 2.6Z','#fff8e5')
-  line(5,-1.7,10,-1.7,.76,'#ffffffa6')
- }
- g.restore()
- bulb(w.x,w.y,4.6,'#fff3c6')
- heart(w.x,w.y+.12,3.48,'#d51351')
- dot(w.x-1.4,w.y-1.28,.65,'#fff5f0')
-}
 draw=function(){
  mixMusic();updateTrackFooter()
  g.save();boardTransform()
@@ -935,7 +920,6 @@ draw=function(){
  box(163,524,34,12,5,ink);label('OUT',180,530,9,white)
  for(let [x,y] of pins){if(y===428)startPinStem(x,y);dot(x+.45,y+1,3,'#92433b44');dot(x,y,3,'#81491c');dot(x,y-.25,2.45,'#e59835');dot(x-.65,y-.95,1.24,'#fff9bf')}
  for(let w of rotors){
- if(w.s===1){candyRotor(w);continue}
  for(let i=0;i<5;i++){
  let a=w.a+i*Math.PI*.4
  line(w.x,w.y,w.x+10*Math.cos(a),w.y+10*Math.sin(a),6,i%2?pink:'#f09c42')
@@ -4271,7 +4255,7 @@ document.addEventListener('DOMContentLoaded',function sweetHelp(){
  <p>右下のハンドルをタップして連射開始。「停止」で止め、「連射」で再開します。中央のスタートに入ると図柄が回転。保留は変動中を含めて最大4個です。</p>
  <p>持ち玉がなくなると1,000発を自動補充します。</p></section>
  <section><h3>大当たりしたら右打ち</h3>
- <p>上の「右打ち」をタップ。右側の目印は、中央にハートが付いたピンクと白のいちごミルクキャンディ柄の風車です。V入賞の案内が出たら、入賞するまで右打ちを続けてください。</p>
+ <p>上の「右打ち」をタップ。左右の風車は同じデザインです。右側の風車を目印にしましょう。V入賞の案内が出たら、入賞するまで右打ちを続けてください。</p>
  <p><b>通常時　約1/99.9</b><br>初当たりの99.8％は300発でスイーツ決戦へ。0.2％は1,500発でLTへ直行します。</p>
  <p><b>スイーツ決戦　1/2.2</b><br>GOに3個入ると1回の決戦が始まります。突破率は約45.5％。成功で500発を獲得し、RUSHへ。</p>
  <p><b>RUSH　45回・1/38</b><br>当たりの9％で1,500発を獲得し、LTへ。残りの91％は500発でRUSH継続です。</p>

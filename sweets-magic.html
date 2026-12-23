@@ -185,7 +185,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
 <div id="confirm" hidden><p id="confirmMessage"></p><button id="leave"></button></div>
 <button id="cancel">閉じる</button>
 <small style="display:block;text-align:center;margin-top:10px;color:#86415e">確定音「キュイン」 ©スマートマイズ<br>背景　みんちりえ ・ OKUMONO</small></dialog>
-<div id="playField"><canvas width="1080" height="1932" aria-label="スイーツマジック 遊技盤"></canvas><button type="button" id="tuneKey" aria-label="遊技カスタム 音量・光量・演出・楽曲" aria-haspopup="dialog"></button></div><footer id="trackFooter" aria-label="選択中の楽曲"><b></b><span></span><small></small></footer><script src="./magic-live-v1.js"></script><script src="./shii-lines-8340a244ef.js"></script><script src="./result-portrait-55a0b03294.js"></script><script src="./result-santa-733e719dcc.js"></script><script>
+<div id="playField"><canvas width="1080" height="1932" aria-label="スイーツマジック 遊技盤"></canvas><button type="button" id="tuneKey" aria-label="遊技カスタム 音量・光量・演出・楽曲" aria-haspopup="dialog"></button></div><footer id="trackFooter" aria-label="選択中の楽曲"><b></b><span></span><small></small></footer><script src="./magic-live-v1.js?v=pair1"></script><script src="./shii-lines-8340a244ef.js"></script><script src="./result-portrait-55a0b03294.js"></script><script src="./result-santa-733e719dcc.js"></script><script>
 const dt=1/240, pins=[],walls=[],rotors=[56.5,303.5].map((x,i)=>({x,y:213,a:0,w:0,s:i?1:-1}))
 const startGate={x:180,pinY:428,lipY:438,gap:11.5,r:5.5,half:12}
 function mirror(x,y){pins.push([x,y],[360-x,y])}
@@ -6859,10 +6859,6 @@ function rightUnit(){
  label('右打ち',273,104.5,8,cream)
  for(let i=0;i<2;i++){let x=289+i*5;line(x,102,x+2,104.5,1.4,cream);line(x+2,104.5,x,107,1.4,cream)}
  }
- g.save();g.translate(303.5,213);g.scale(.81,.81);g.translate(-298,-213)
- dot(298,213,21.7,'#af744a');dot(298,213,20.8,gold(192,42));dot(298,213,18.6,'#fffbdf');dot(298,213,17.6,grad(194,38,'#e89b9c','#fff3d8','#ffc9ab'))
- for(let j=0;j<12;j++){let a=j*Math.PI/6;dot(298+20*Math.cos(a),213+20*Math.sin(a),.78,lit?white:'#a75b42')}
- g.restore()
  // Faceted acrylic feeder and its side light windows.
  shell('M269 336 L284 389 L284 417 L273 426 L258 419 L254 385 Z',grad(336,90,'#f7fcffba','#f4c1a0cb','#fffadecf','#edba78c3'),'#b37b56')
  shell('M269 345 L279 391 L279 411 L270 418 L259 413 L258 387 Z',grad(345,74,'#f9d4b6','#ce5e77','#7c274a'),'#fffbca',1.6)
