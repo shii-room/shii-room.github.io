@@ -185,7 +185,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
 <div id="confirm" hidden><p id="confirmMessage"></p><button id="leave"></button></div>
 <button id="cancel">閉じる</button>
 <small style="display:block;text-align:center;margin-top:10px;color:#86415e">確定音「キュイン」 ©スマートマイズ<br>背景　みんちりえ ・ OKUMONO</small></dialog>
-<div id="playField"><canvas width="1080" height="1932" aria-label="スイーツマジック 遊技盤"></canvas><button type="button" id="tuneKey" aria-label="遊技カスタム 音量・光量・演出・楽曲" aria-haspopup="dialog"></button></div><footer id="trackFooter" aria-label="選択中の楽曲"><b></b><span></span><small></small></footer><script src="./magic-live-v1.js?v=lt3"></script><script src="./shii-lines-8340a244ef.js"></script><script src="./result-portrait-55a0b03294.js"></script><script src="./result-santa-733e719dcc.js"></script><script>
+<div id="playField"><canvas width="1080" height="1932" aria-label="スイーツマジック 遊技盤"></canvas><button type="button" id="tuneKey" aria-label="遊技カスタム 音量・光量・演出・楽曲" aria-haspopup="dialog"></button></div><footer id="trackFooter" aria-label="選択中の楽曲"><b></b><span></span><small></small></footer><script src="./magic-live-v1.js?v=candy4"></script><script src="./shii-lines-8340a244ef.js"></script><script src="./result-portrait-55a0b03294.js"></script><script src="./result-santa-733e719dcc.js"></script><script>
 const dt=1/240, pins=[],walls=[],rotors=[56.5,303.5].map((x,i)=>({x,y:213,a:0,w:0,s:i?1:-1}))
 const startGate={x:180,pinY:428,lipY:438,gap:11.5,r:5.5,half:12}
 function mirror(x,y){pins.push([x,y],[360-x,y])}
@@ -1399,11 +1399,41 @@ function prepareBank(){
  }
  return decodeTask
 }
+// Hold silence for a few render blocks before suspending the device.
+// A new tap cancels any pending pause, including after a background timer freeze.
+let boardGate,boardTimer,boardPaused=false
+function rampOutput(ctx,node,to,seconds){
+ const p=node.gain,t=ctx.currentTime
+ if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t)
+ else{const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t)}
+ p.linearRampToValueAtTime(to,t+seconds)
+}
+function pauseBoard(){
+ if(!sound||!boardGate||boardPaused)return
+ boardPaused=true
+ rampOutput(sound,boardGate,0,.032)
+ const deadline=sound.currentTime+.055
+ function quiet(){
+  if(!boardPaused||sound.state!=='running')return
+  if(sound.currentTime<deadline){boardTimer=setTimeout(quiet,25);return}
+  sound.suspend().catch(()=>{})
+ }
+ boardTimer=setTimeout(quiet,75)
+}
+function resumeBoard(){
+ if(!sound||!boardGate||options.open||document.hidden)return
+ clearTimeout(boardTimer)
+ if(boardPaused||sound.state!=='running'){
+  boardPaused=false
+  rampOutput(sound,boardGate,1,.045)
+  sound.resume().catch(()=>{})
+ }
+}
 function enableSound(){
  try{
-  if(!sound){sound=new (window.AudioContext||window.webkitAudioContext)();bus=sound.createGain();bus.connect(sound.destination)}
+  if(!sound){sound=new (window.AudioContext||window.webkitAudioContext)();bus=sound.createGain();boardGate=sound.createGain();bus.connect(boardGate);boardGate.connect(sound.destination)}
   bus.gain.setTargetAtTime(levels[volume],sound.currentTime,.005)
-  if(sound.state!=='running')sound.resume()
+  if(options.open||document.hidden)pauseBoard();else resumeBoard()
   prepareBank();prepareChallenge()
  }catch{}
 }
@@ -1928,9 +1958,11 @@ const echoes=new Set()
 
 document.addEventListener('visibilitychange',()=>{
  if(!sound)return
- if(document.hidden){endSong();sound.suspend().catch(()=>{})}
- else if(volume&&!options.open)sound.resume().catch(()=>{})
+ if(document.hidden){pauseBoard();endSong(sound.currentTime+.033)}
+ else resumeBoard()
 })
+window.addEventListener('pagehide',()=>{pauseBoard();stopPreview()})
+window.addEventListener('pageshow',resumeBoard)
 
 const pink='#cf3f70',wine='#672943',cream='#fff8e8'
 function grad(y,h,...cols){let a=g.createLinearGradient(0,y,0,y+h);cols.forEach((c,i)=>a.addColorStop(i/(cols.length-1),c));return a}
@@ -4998,7 +5030,7 @@ const show={}
 const modeOrder=[0,5,6,2,3,1]
 const clueNames=['','左下に虹のハート','ハンドルに虹の星','左のパネルにサンタしぃ','一瞬だけBGMが消えた','確定音とロゴの輝き','ステージに王冠','PUSHが金色に光った','右下に小さなハート']
 // Presentation is a pure function of an already-issued ticket. No gameplay RNG is consumed.
-const finaleNames=['金の王冠','虹のアーチ','流れ星の夜','幸せの四つ葉','天使の羽','ダイヤの雨','サンタの贈り物','ハートの花火','星の砂時計','金のマカロン','双子の彗星','魔法の鍵']
+const finaleNames=['金の王冠','虹のアーチ','流れ星の夜','幸せの四つ葉','天使の羽','キャンディシャワー','サンタの贈り物','ハートの花火','星の砂時計','金のマカロン','双子の彗星','魔法の鍵']
 const routeLabel={teaSave:'星降るティータイム',teaWin:'星降るティータイム',teaMiss:'星降るティータイム',tower:'スイーツタワー',parfait:'いちごパフェ',claw:'マカロンクレーン',catch:'スイーツキャッチ'}
 const routeBonus={tower:'金のプレート',parfait:'黄金のいちご',claw:'金のアーム',catch:'星のシャワー',teaWin:'一番星',teaSave:'一番星',teaMiss:'一番星'}
 function edition(r){
@@ -5091,7 +5123,31 @@ function rareShow(id,u){
   for(let s of [-1,1])for(let i=0;i<5;i++)candyEllipse(s*(23+i*3),i*4-13,21-i,5,'#fff8df',s*(-.55+Math.sin(7*u)*.27))
   heart(0,0,19,'#ff4975')
  }
- if(id===6)for(let i=0;i<21;i++)toyAt((i*67)%160-80,(i*31+u*90)%130-65,1,0,()=>shell('M-7 0L0 -11L7 0L0 11Z',foil(u+i),'#fffddb',1))
+ if(id===6){
+  const sugar=['#ff82ac','#a5fbea','#ffce58','#c69cff']
+  for(let i=0;i<24;i++){
+   const lane=i%8,layer=Math.floor(i/8),p=(lane*.382+layer*.333+u*(.54+layer*.083))%1
+   const x=(lane-3.5)*26+5*Math.sin(i*2+u*4),y=145*p-77
+   g.save();g.globalAlpha*=Math.min(1,p*9,(1-p)*9)
+   toyAt(x,y,.72+layer*.17,Math.sin(i*8+u*4)*.68+i%2*.45,()=>{
+    if((i+layer)%3===0)bonbon(.42)
+    else{
+     g.rotate(u*(i%2?2:-2))
+     const c=sugar[(i+layer)%4]
+     g.beginPath()
+     for(let k=0;k<16;k++){
+      const a=k*Math.PI/8,r=k%2?5:7.6
+      g.lineTo(r*Math.cos(a),r*Math.sin(a))
+     }
+     g.closePath();g.lineJoin='round';g.strokeStyle='#fff8df';g.lineWidth=1.45;g.stroke()
+     g.fillStyle=grad(-7,14,'#fffde9',c,c);g.fill()
+     dot(-1.8,-1.3,1.65,'#fff')
+    }
+   })
+   g.restore()
+  }
+  toyAt(0,0,1.75+.19*Math.sin(Math.PI*u/1.75),.23*Math.sin(5*u),()=>bonbon(1))
+ }
  if(id===8)for(let j=0;j<22;j++){let q=(j*.065+u)%1;heart(62*q*Math.cos(j*2.4),43*q*Math.sin(j*2.4),8*(1-q)+2,foil(u+j))}
  if(id===9){
   g.rotate(Math.PI*ease((u-.36)/.65));shell('M-16 -25H16L-16 25H16Z','#ffd463','#fff9d7',3);teaStar(0,0,10,u*3)
@@ -7204,7 +7260,7 @@ const currentPlay=()=>normalPlay?'normal':'demo'
 settingsBtn.onclick=()=>{
  if(options.open)return
  releaseControls()
- if(sound)sound.suspend().catch(()=>{})
+ pauseBoard()
  for(const b of picks.children)b.setAttribute('aria-current',String(b.dataset.play===currentPlay()))
  picks.hidden=false;confirmBox.hidden=true;cancelBtn.textContent='閉じる'
  options.showModal();options.scrollTop=0
@@ -7214,7 +7270,7 @@ function dismissOptions(){
  hideTune();resetMusicPanel();options.close();prev=performance.now()
  if(wasTuning&&volume&&demoTime>=0&&!sound)enableSound()
  tuneKey.blur()
- if(sound&&volume)sound.resume().catch(()=>{})
+ resumeBoard()
  settingsBtn.blur()
 }
 function switchPlay(next){
@@ -7454,10 +7510,20 @@ function refreshMusic(){
 // The board's AudioContext is suspended in the settings dialog.
 let songSpeech=null,menuSpeechId=0,songTextTimer
 const songVoice=document.getElementById('songVoice')
+let previewTimer,previewVolume,speechVolume
+function wakePreview(){
+ clearTimeout(previewTimer)
+ return previewCtx.resume()
+}
+function fadeMenuSource(src,gain){
+ src.onended=()=>{src.disconnect();gain.disconnect()}
+ rampOutput(previewCtx,gain,0,.026)
+ src.stop(previewCtx.currentTime+.032)
+}
 function stopSongSpeech(){
  menuSpeechId++
  clearTimeout(songTextTimer);songVoice.hidden=true
- if(songSpeech){songSpeech.onended=null;songSpeech.stop();songSpeech.disconnect();songSpeech=null}
+ if(songSpeech){fadeMenuSource(songSpeech,speechVolume);songSpeech=null}
 }
 async function askSong(){
  stopSongSpeech()
@@ -7469,21 +7535,29 @@ async function askSong(){
  if(!volume||!tune.voice)return
  try{
   if(!previewCtx)previewCtx=new (window.AudioContext||window.webkitAudioContext)()
-  await Promise.all([previewCtx.resume(),prepareBank()])
+  await Promise.all([wakePreview(),prepareBank()])
   if(id!==menuSpeechId||!takeBank||!options.open||musicPane.hidden||document.hidden||previewKey)return
   const a=previewCtx.createBufferSource(),v=previewCtx.createGain()
-  v.gain.value=levels[volume]*channelScale[tune.voice]*.92
+  v.gain.value=0;rampOutput(previewCtx,v,levels[volume]*channelScale[tune.voice]*.92,.014)
   a.buffer=takeBank;a.connect(v);v.connect(previewCtx.destination)
   a.onended=()=>{if(songSpeech===a){songSpeech=null;songVoice.hidden=true}a.disconnect();v.disconnect()}
-  a.start(0,...takes.vN18);songSpeech=a
+  a.start(0,...takes.vN18);songSpeech=a;speechVolume=v
  }catch{}
 }
 function stopPreview(){
  stopSongSpeech()
  previewTicket++
- if(previewSrc){previewSrc.onended=null;previewSrc.stop();previewSrc.disconnect();previewSrc=null}
+ if(previewSrc){fadeMenuSource(previewSrc,previewVolume);previewSrc=null}
  previewKey=''
- if(previewCtx)previewCtx.suspend().catch(()=>{})
+ clearTimeout(previewTimer)
+ if(previewCtx){
+  const deadline=previewCtx.currentTime+.055
+  previewTimer=setTimeout(function quiet(){
+   if(previewKey||songSpeech||previewCtx.state!=='running')return
+   if(previewCtx.currentTime<deadline){previewTimer=setTimeout(quiet,25);return}
+   previewCtx.suspend().catch(()=>{})
+  },80)
+ }
 }
 async function listenSong(key){
  if(key==='shii'&&!secretAvailable(musicScene))return
@@ -7494,7 +7568,7 @@ async function listenSong(key){
  previewKey=key;refreshMusic();musicInfo.textContent='読み込み中…'
  try{
   if(!previewCtx)previewCtx=new (window.AudioContext||window.webkitAudioContext)()
-  const resumed=previewCtx.resume()
+  const resumed=wakePreview()
   await Promise.all([resumed,prepareMusic(key)])
   if(ticket!==previewTicket||document.hidden||!options.open||musicPane.hidden)return
   const src=previewCtx.createBufferSource(),gain=previewCtx.createGain()
@@ -7508,7 +7582,7 @@ async function listenSong(key){
   gain.gain.linearRampToValueAtTime(0,end)
   src.connect(gain);gain.connect(previewCtx.destination)
   src.onended=()=>{if(ticket===previewTicket){stopPreview();refreshMusic()}}
-  src.start(begin,key==='medley'?medleyStart(musicScene):librarySongs[key].demo,12);previewSrc=src
+  src.start(begin,key==='medley'?medleyStart(musicScene):librarySongs[key].demo,12);previewSrc=src;previewVolume=gain
   musicInfo.textContent='試聴中　'+librarySongs[key].name
  }catch{
   if(ticket===previewTicket){stopPreview();refreshMusic();musicInfo.textContent='再生できませんでした。もう一度お試しください。'}
