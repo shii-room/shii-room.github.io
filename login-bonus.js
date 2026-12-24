@@ -57,7 +57,7 @@ window.shiiLoginBonus=function(ev,onZukan){
   function open(){
     if(lb.classList.contains('is-open')) return;
     lb.classList.add('is-open');
-    try{ var a=new Audio('se/big.mp3'); a.volume=.6; var p=a.play(); if(p) p.catch(function(){}); }catch(e){}
+    try{ var a=new Audio('se/login.mp3'); a.volume=.6; var p=a.play(); if(p) p.catch(function(){}); }catch(e){}
     var list=['🎄','✨','🍓','🎁','⭐'];
     for(var i=0;i<28;i++){ var s=document.createElement('span'); s.className='lb-c'; s.textContent=list[i%list.length];
       s.style.cssText='left:'+Math.random()*96+'%;font-size:'+(14+Math.random()*16)+'px;animation-duration:'+(2.6+Math.random()*2.4)+'s;animation-delay:'+(Math.random()*1.8)+'s'; lb.insertBefore(s,lb.children[1]); }
