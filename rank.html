@@ -32,7 +32,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://shii-room.github.io/rank.html">
 <title>ランキング｜しぃゲームズ</title>
-<meta name="description" content="しぃゲームズのベスト記録ランキング。スイーツキャッチ・スイーツタワー・神経衰弱・早押しの上位30人！">
+<meta name="description" content="しぃゲームズ全8ゲームのランキング。パチンコは連チャン・一撃出玉・月間出玉の3部門！">
 <meta name="theme-color" content="#F3DDE3">
 <link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
@@ -63,16 +63,18 @@
   .nm .btn { flex:none; min-width:0; white-space:nowrap; padding:9px 18px; font-size:14px; }
   .nm__s { font-size:12px; color:var(--ink-sub); min-height:1.6em; }
   .nm__s.ok { color:#3C9A6E; font-weight:700; }
+  #pachi button{flex:1;padding:8px 2px;min-height:40px}
+  #pachi button[aria-pressed=true]{background:var(--rose-deep);color:white;border-color:var(--rose-deep)}
+  #smLink{font-size:13px}
 </style>
 </head><body>
 <div class="bar">
   <a class="bar__logo" href="./"><img src="img/icon.webp" alt="" width="30" height="30">しぃ</a>
-  <span class="bar__r"><a class="bar__home" href="games.html">← しぃゲームズ</a></span>
+  <span class="bar__r"><a class="bar__home" href="games.html?v=top8">← しぃゲームズ</a></span>
 </div>
 <main class="page">
   <div class="ttl"><p class="ttl__en">RANKING</p><h1 class="ttl__ja">ベスト記録ランキング</h1></div>
-  <a href="sweets-magic.html#ranking" style="display:block;margin:14px auto 16px;padding:12px 8px;text-decoration:none;text-align:center;background:linear-gradient(120deg,#962047,#bb3964);border:2px solid #ffdc95;border-radius:18px;color:white;box-shadow:0 3px 0 #772344;font-weight:700">スイーツマジック　TOP10 ›<br><span style="font-size:13px;color:#fff4cf">連チャン・一撃出玉・月間出玉</span></a>
-  <p class="lead">下の7ゲームはみんなのベスト記録の上位30人だよ🏆<br>ゲームでベストを更新すると、自動でのるよ！</p>
+  <p class="lead">パチンコは3部門のTOP10、<br>ほかのゲームはベスト記録のTOP30だよ🏆</p>
 
   <div class="tabs" role="tablist" id="tabs">
     <button class="tab" role="tab" data-g="catch" aria-selected="true">🍰<br>キャッチ</button>
@@ -82,6 +84,12 @@
     <button class="tab" role="tab" data-g="nine" aria-selected="false">🔲<br>ナイン</button>
     <button class="tab" role="tab" data-g="gattai" aria-selected="false">🍰<br>合体</button>
     <button class="tab" role="tab" data-g="slot" aria-selected="false">🎰<br>スロット</button>
+    <button class="tab" role="tab" data-g="pachi" aria-selected="false">🍬<br>パチンコ</button>
+  </div>
+  <div class="sub" id="pachi" aria-label="パチンコの部門" hidden>
+    <button type="button" aria-pressed="true">連チャン</button>
+    <button type="button" aria-pressed="false">一撃出玉</button>
+    <button type="button" aria-pressed="false">月間出玉</button>
   </div>
   <div class="sub" id="sub" hidden>
     <button type="button" data-k="easy" aria-selected="true">かんたん</button>
@@ -96,13 +104,14 @@
     <p class="rk__e" id="rk-e" hidden></p>
   </section>
 
-  <section class="card nm">
+  <a id="smLink" class="btn btn--ghost" href="sweets-magic.html#ranking" hidden>パチンコのランキング参加・名前設定 ›</a>
+  <section class="card nm" id="normalName">
     <label for="nm-in">ランキングに出す名前<small>（12文字まで・なしでもOK）</small></label>
     <div class="nm__r"><input id="nm-in" type="text" maxlength="12" autocomplete="off" placeholder="ななしさん"><button class="btn" id="nm-b" type="button">きめる</button></div>
     <p class="nm__s" id="nm-s">ランキングには、この名前が表示されるよ。<br>いつでも変えられるよ。</p>
   </section>
 
-  <a class="btn btn--ghost" href="games.html">← しぃゲームズへ</a>
+  <a class="btn btn--ghost" href="games.html?v=top8">← しぃゲームズへ</a>
 </main>
 <script src="rank.js"></script>
 <script>
@@ -113,6 +122,7 @@
   function key(){ return G === 'memory' ? 'memory_' + K : G === 'nine' ? 'ninet_' + K : G; }
   function fmt(t){ t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
   function val(v, v2){
+    if(G==='pachi')return [Number(v).toLocaleString('ja-JP')+(category?'玉':'連'),''];
     if (G === 'catch' || G === 'gattai') return [v + 'てん', ''];
     if (G === 'tower') return [v + 'だん', ''];
     if (G === 'slot') return [v + 'まい', '最高'];
@@ -132,11 +142,36 @@
     bs[0].textContent = nine ? 'やさしい' : 'かんたん'; bs[1].hidden = nine; bs[2].textContent = 'むずかしい';
     if (nine && K === 'mid'){ K = 'easy'; [].forEach.call(bs, function(t){ t.setAttribute('aria-selected', t.dataset.k === K ? 'true' : 'false'); }); }
   }
+  var category=0;
+  var headings=['連チャン','一撃出玉','月間出玉'];
+  var guest;
+  async function magicBoard(){
+    var token;
+    try{token=JSON.parse(localStorage.getItem('sweets.magic.records.live.1')||'{}').token}catch(err){}
+    if(!token)token=guest||(guest=crypto.randomUUID());
+    var res=await fetch('https://sqtgtzouaodytpkapmqn.supabase.co/rest/v1/rpc/sweets_magic_board',{
+      method:'POST',headers:{apikey:'sb_publishable_nJIR_zrTyJArCVLRjlrQfQ__wvnmUag','Content-Type':'application/json'},
+      body:JSON.stringify({category:category,k:token,nickname:null,results:[]}),
+      signal:AbortSignal.timeout?.(12000)
+    });
+    if(!res.ok)throw Error();
+    var d=await res.json();
+    return {top:d.rows.map(function(r){return {r:r.pos,name:r.name,v:r.score,me:r.mine}}),
+      me:d.self?{r:d.self,v:d.score}:null,month:d.month};
+  }
+  function title(){return 'スイーツマジック　'+headings[category]+' TOP10'}
+  Array.from($('pachi').children).forEach(function(btn,i){
+    btn.onclick=function(){category=i;Array.from($('pachi').children).forEach(function(b){b.setAttribute('aria-pressed',String(b===btn))});load()};
+  });
   function load(){
-    var my = ++seq, ol = $('rk'); $('rk-h').textContent = HEAD[G] + (G === 'memory' ? '' : ''); $('sub').hidden = G !== 'memory' && G !== 'nine'; subLabel();
+    var isMagic=G==='pachi';
+    $('pachi').hidden=$('smLink').hidden=!isMagic;
+    $('normalName').hidden=isMagic;
+    var my = ++seq, ol = $('rk'); $('rk-h').textContent = isMagic ? title() : HEAD[G]; $('sub').hidden = G !== 'memory' && G !== 'nine'; subLabel();
     ol.textContent = ''; $('rk-me').hidden = true; var e = $('rk-e'); e.hidden = false; e.textContent = 'よみこみ中…';
-    SHR.get(key()).then(function(d){
+    (isMagic?magicBoard():SHR.get(key())).then(function(d){
       if (my !== seq) return; ol.textContent = '';
+      if(isMagic && category===2 && d.month)$('rk-h').textContent=title()+'（'+d.month+'）';
       var top = (d && d.top) || [];
       if (!top.length){ e.hidden = false; e.textContent = 'まだ記録がないよ。いちばんのりを目指そう✨'; return; }
       e.hidden = true; top.forEach(function(r){ ol.appendChild(row(r)); });
