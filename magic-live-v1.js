@@ -4076,7 +4076,7 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
   if(!r)return
   el('Best').hidden=!r.best
   el('Pic').alt=summary(r)
-  const message='🍰 しぃのスイーツマジック\n'+summary(r)+'獲得！'+(r.best?'\n🏆 自己ベスト更新！':'')+'\n#しぃのスイーツマジック'
+  const message='🍰 しぃのスイーツマジック\n'+summary(r)+'獲得！'+(r.best?'\n🏆 自己ベスト更新！':'')+'\n#しぃのスイーツマジック #しぃの部屋'
   el('Text').textContent=summary(r);el('X').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(message)+'&url='+encodeURIComponent(game)
   el('Send').hidden=true
   el('Hint').textContent='ポストには結果とゲームのリンクが入ります。'
