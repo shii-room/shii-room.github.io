@@ -104,7 +104,7 @@
     <p class="rk__e" id="rk-e" hidden></p>
   </section>
 
-  <a id="smLink" class="btn btn--ghost" href="sweets-magic.html#ranking" hidden>パチンコのランキング参加・名前設定 ›</a>
+  <a id="smLink" class="btn btn--ghost" href="sweets-magic.html?v=back9#ranking" hidden>パチンコのランキング参加・名前設定 ›</a>
   <section class="card nm" id="normalName">
     <label for="nm-in">ランキングに出す名前<small>（12文字まで・なしでもOK）</small></label>
     <div class="nm__r"><input id="nm-in" type="text" maxlength="12" autocomplete="off" placeholder="ななしさん"><button class="btn" id="nm-b" type="button">きめる</button></div>
@@ -165,6 +165,10 @@
   });
   function load(){
     var isMagic=G==='pachi';
+    if(isMagic)$('smLink').href='sweets-magic.html?v=back9#ranking-'+category;
+    if(isMagic || /^#pachi-[012]$/.test(location.hash)){
+      history.replaceState(history.state,'',location.pathname+location.search+(isMagic?'#pachi-'+category:''));
+    }
     $('pachi').hidden=$('smLink').hidden=!isMagic;
     $('normalName').hidden=isMagic;
     var my = ++seq, ol = $('rk'); $('rk-h').textContent = isMagic ? title() : HEAD[G]; $('sub').hidden = G !== 'memory' && G !== 'nine'; subLabel();
@@ -185,7 +189,13 @@
     var s = $('nm-s'); s.className = 'nm__s'; s.textContent = 'ほぞん中…';
     SHR.setName($('nm-in').value).then(function(){ s.className = 'nm__s ok'; s.textContent = '名前をきめたよ✨'; load(); }).catch(function(){ s.textContent = 'ほぞんできなかったよ。あとでもう一度ためしてね。'; });
   });
-  SHR.syncAll(); setTimeout(load, 400);
+  SHR.syncAll();
+  var restored=/^#pachi-([012])$/.exec(location.hash);
+  if(restored){
+    category=Number(restored[1]);
+    Array.from($('pachi').children).forEach(function(b,i){b.setAttribute('aria-pressed',String(i===category))});
+    document.querySelector('[data-g="pachi"]').click();
+  }else setTimeout(load, 400);
 })();
 </script>
 </body></html>

@@ -4176,8 +4176,16 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
   d.showModal();view(result)
  }
  el('Board').onclick=()=>view(false);el('Last').onclick=()=>view(true)
- el('End').onclick=()=>d.close()
- d.onclose=()=>{if(direct&&options.open)dismissOptions()}
+ let fromList=false
+ function returnToList(){
+  location.replace('rank.html?v=back9#pachi-'+category)
+ }
+ el('End').onclick=()=>fromList?returnToList():d.close()
+ d.addEventListener('cancel',e=>{if(fromList){e.preventDefault();returnToList()}})
+ d.onclose=()=>{
+  if(fromList){returnToList();return}
+  if(direct&&options.open)dismissOptions()
+ }
  entry.children[0].onclick=()=>open(true);entry.children[1].onclick=menu.onclick=()=>open(false)
  const origStart=startBonus
  startBonus=function(r){origStart(r);if(normalPlay&&series&&!series.boardId)series.boardId=uuid()}
@@ -4200,7 +4208,14 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
   if(entry.hidden===showResult)entry.hidden=!showResult
  }
  if(sample){open(false);d.addEventListener('close',()=>{sample=false;form.hidden=false;el('Example').hidden=true;history.replaceState(null,'',location.pathname+location.search);sync()},{once:true})}
- function openRanking(){if(location.hash==='#ranking'&&!d.open){open(false);history.replaceState(null,'',location.pathname+location.search)}}
+ function openRanking(){
+  const match=/^#ranking(?:-([012]))?$/.exec(location.hash)
+  if(!match||d.open)return
+  fromList=true
+  category=Number(match[1]||0)
+  el('End').textContent='ランキング一覧に戻る'
+  open(false)
+ }
  window.addEventListener('hashchange',openRanking)
  openRanking()
  window.addEventListener('online',sync)
