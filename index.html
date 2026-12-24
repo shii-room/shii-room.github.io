@@ -2803,6 +2803,7 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
 })();
 </script>
 <script src="sweets-data.js"></script>
+<script src="login-bonus.js"></script>
 <script>
 (function(){
   // ---- 拍手カウンター：しぃをタップ → ぱちぱち。押した数をまとめて送り、みんなの合計を表示する ----
@@ -2930,8 +2931,16 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   document.getElementById('clap-zk').addEventListener('click',function(){ zkOpen(true); });
   [].forEach.call(document.querySelectorAll('.js-zk'),function(a){ a.addEventListener('click',function(e){ e.preventDefault(); setTimeout(function(){ zkOpen(true); },60); }); });   // メニューの「図鑑」
   if(/[?&]zukan=1/.test(location.search)){ setTimeout(function(){ zkOpen(true); if(!EMB){ try{ history.replaceState(null,'',location.pathname); }catch(e){} } },300); }
-  setTimeout(function(){ try{ var dn=new Date(), tds=dn.getFullYear()+'-'+('0'+(dn.getMonth()+1)).slice(-2)+'-'+('0'+dn.getDate()).slice(-2);
-    EVENTS.forEach(function(e,n){ if(tds>=e.date&&tds<=(e.until||e.date)&&!zkGet('e',n+1)){ zkAdd('e',n+1); try{ say('今だけ！「'+e.name+'」が図鑑にとどいたよ🎁✨',6000,true); burst(18,['🎄','🎍','✨','🍓','🎁']); }catch(x){} } }); }catch(e){} },1500);
+  // ログイン限定：当日は図鑑に登録して、この端末でまだ演出を見ていなければログインボーナス画面を出す（オープニングが終わってから）
+  (function lbWait(){ setTimeout(function(){ try{
+    if(EMB) return;
+    if(document.documentElement.classList.contains('op')) return lbWait();
+    var dn=new Date(), tds=dn.getFullYear()+'-'+('0'+(dn.getMonth()+1)).slice(-2)+'-'+('0'+dn.getDate()).slice(-2);
+    EVENTS.forEach(function(e,n){ if(!(tds>=e.date&&tds<=(e.until||e.date))) return;
+      if(!zkGet('e',n+1)) zkAdd('e',n+1);
+      var key='shii_lb_'+e.date; if(localStorage.getItem(key)) return;
+      localStorage.setItem(key,'1');
+      shiiLoginBonus(e,function(){ zkOpen(true); }); }); }catch(e){} },900); })();
   document.getElementById('zk-x').addEventListener('click',function(){ zkOpen(false); });
 
   document.getElementById('zk').addEventListener('click',function(e){ if(e.target.id==='zk') zkOpen(false); });
