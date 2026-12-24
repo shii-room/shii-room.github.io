@@ -4002,6 +4002,17 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
  #smBox #smExample{color:#fff;background:#8d214d;font-weight:bold;padding:5px;border-radius:10px}
  #smBox #smList:empty{display:none}
  @media(max-height:720px){#smStats h2{height:76px}#smStats h2 img{width:27%;right:2%;top:-21px}#smBox #smList{max-height:30dvh}}
+ #smBox #smX{width:100%;min-height:48px;background:#171219;color:#fff;font-size:16px;gap:8px;border:1px solid #171219;text-decoration:none;box-shadow:0 3px 0 #74304c;margin:8px 0 10px}
+ #smBox #smPic{max-height:clamp(112px,91dvh - 350px,39dvh);width:auto}
+ #smBox #smText{font-size:15px;font-weight:800;color:#87264d}
+ #smBox #smBest{margin:5px auto;padding:4px 12px;width:fit-content;background:linear-gradient(110deg,#ffdb78,#fff6c6,#ffcd5b);border:1px solid #ebb047;border-radius:22px;font-weight:bold;color:#7e3c13}
+ #smBox #smHint{font-size:11px;line-height:1.4}
+ #smBox #smSave{background:#fff4d7;border:1px solid #e4ae70}
+ #smBox #smEnd{width:100%;min-height:44px}
+ @media(prefers-reduced-motion:no-preference){
+  #smBox #smBest:not([hidden]){animation:smBestPop .55s ease-out}
+  @keyframes smBestPop{0%{transform:scale(.72);opacity:0}65%{transform:scale(1.09)}100%{transform:scale(1)}}
+ }
  #smBox #smStatus{color:#96234a}#smBox #smEnd{margin-top:9px}
  `
  document.head.append(css)
@@ -4019,9 +4030,10 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
  <form><input aria-label="公開ニックネーム" autocomplete="off" placeholder="ニックネーム" maxlength="12" required><button>参加する</button></form>
  <p id="smNote"></p><button id="smPause">自動登録を停止</button></section>
  <section id="smResult"><p id="smNone">通常プレイでRUSHまたはLTが終わると、<br>ここから結果をシェアできます。</p>
- <div id="smActions"><img id="smPic" alt="前回のリザルト">
- <p id="smText"></p><button id="smSend" class="dark">画像を共有</button>
- <div class="smRow"><a id="smX" target="_blank" rel="noopener noreferrer">Xで投稿</a><a id="smSave" download="sweets-result.png">画像を保存</a></div>
+ <div id="smActions"><img id="smPic" alt="遊技結果">
+ <p id="smText"></p><p id="smBest" hidden>🏆 自己ベスト更新！</p>
+ <a id="smX" target="_blank" rel="noopener noreferrer">𝕏　結果をポスト</a>
+ <div class="smRow"><button id="smSend" class="dark">画像を共有</button><a id="smSave" download="sweets-result.png">画像を保存</a></div>
  <p id="smHint"></p></div></section><button id="smEnd" class="wine">閉じる</button>`
  document.body.append(d)
  const el=id=>d.querySelector('#sm'+id),form=d.querySelector('form'),name=form.querySelector('input'),tabs=[...el('Tabs').children]
@@ -4062,14 +4074,19 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
   const r=state.last
   el('None').hidden=!!r;el('Actions').hidden=!r
   if(!r)return
+  el('Best').hidden=!r.best
+  el('Pic').alt=summary(r)
   const message='🍰 しぃのスイーツマジック\n'+summary(r)+'獲得！'+(r.best?'\n🏆 自己ベスト更新！':'')+'\n#しぃのスイーツマジック'
   el('Text').textContent=summary(r);el('X').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(message)+'&url='+encodeURIComponent(game)
+  el('Send').hidden=true
+  el('Hint').textContent='ポストには結果とゲームのリンクが入ります。'
   const src=picture(r);el('Pic').src=el('Save').href=src
+  if(typeof File==='undefined'||!navigator.share||!navigator.canShare){el('Hint').textContent='画像も載せるときは、保存してポストに添付してね。';return}
   const bytes=Uint8Array.from(atob(src.split(',')[1]),x=>x.charCodeAt(0))
   photo={files:[new File([bytes],'sweets-result.png',{type:'image/png'})],text:message+'\n'+game}
-  const ok=!!(navigator.share&&navigator.canShare?.({files:photo.files}))
+  let ok=false;try{ok=navigator.canShare({files:photo.files})}catch{}
   el('Send').hidden=!ok
-  el('Hint').textContent=(ok?'「画像を共有」でXを選べます。':'')+'「Xで投稿」は文章とリンクのみ。画像は保存して添付できます。'
+  el('Hint').textContent=ok?'画像も載せるなら「画像を共有」からXを選んでね。':'画像も載せるときは、保存してポストに添付してね。'
  }
  el('Send').onclick=async()=>{try{await navigator.share(photo)}catch(e){if(e.name!=='AbortError')el('Hint').textContent='画像を保存して、Xの投稿画面で添付してください。'}}
  el('Mascot').src=arts[2].src
@@ -4167,10 +4184,16 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
  function view(result){
   el('Stats').hidden=result;el('Result').hidden=!result
   el('Board').setAttribute('aria-pressed',!result);el('Last').setAttribute('aria-pressed',result)
+  if(result&&report?.boardId&&report.boardId===state.last?.id)report.sharedPrompt=true
   if(result)share();else{profile();refresh()}
   d.scrollTop=0
  }
- function open(result){
+ let finishedReport=null
+ function open(result,automatic=false){
+  if(d.open)return
+  finishedReport=automatic?report:null
+  if(!fromList)el('End').textContent=automatic?'遊技に戻る':'閉じる'
+  el('Board').textContent=automatic?'ランキングを見る':'ランキング'
   direct=!options.open
   if(direct)settingsBtn.onclick()
   d.showModal();view(result)
@@ -4184,6 +4207,10 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
  d.addEventListener('cancel',e=>{if(fromList){e.preventDefault();returnToList()}})
  d.onclose=()=>{
   if(fromList){returnToList();return}
+  if(finishedReport&&report===finishedReport){
+   report.end=clock
+   finishedReport=null
+  }
   if(direct&&options.open)dismissOptions()
  }
  entry.children[0].onclick=()=>open(true);entry.children[1].onclick=menu.onclick=()=>open(false)
@@ -4206,6 +4233,11 @@ document.addEventListener('DOMContentLoaded',function sweetsRecords(){
   origNav()
   const showResult=!!(normalPlay&&report?.saved&&report.boardId===state.last?.id&&!report.checking&&!report.winner&&clock-report.at>=1.65)
   if(entry.hidden===showResult)entry.hidden=!showResult
+  if(!showResult||report.sharedPrompt||fromList||document.hidden||options.open||d.open||complete||pendingV||bonus||mode!=='normal')return
+  // Let the final voice and caption finish before pausing the board.
+  if((report.spoken&&clock>=Math.max(lastVoiceEnd,quietUntil)&&clock-report.at>=2.3)||clock>=report.end-.18){
+   open(true,true)
+  }
  }
  if(sample){open(false);d.addEventListener('close',()=>{sample=false;form.hidden=false;el('Example').hidden=true;history.replaceState(null,'',location.pathname+location.search);sync()},{once:true})}
  function openRanking(){
