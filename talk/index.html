@@ -1807,13 +1807,48 @@ function hand(me){run(async()=>{const H=['✊','✌️','✋'];add(H[me],true);
  else if(r===2)await bot(H[cpu]+'\nやったー！お菓子は勝者のものです🍩');
  else await bot(H[cpu]+'\nあいこ！\n気が合うね（計算どおり）');
  })}
-const QZ=[['しぃの配信は、だいたい何時から？',['22時','7時','おやつの時間'],0],['しぃが大好きなものは？',['お菓子','早起き','ピーマン'],0],['しぃの所属は？',['ほにゃららLIVERS','プリン研究所','お菓子の国の警察'],0],['しぃちゃん2号の動力は？',['お菓子','電気','気合い'],0]];
-function startQuiz(){clearLookup();invites.clearHint();run(async()=>{mode='';add('クイズ出して',true);quiz=pick(QZ);await bot('じゃじゃん！\n'+quiz[0]);
- menu(quiz[1].map((t,i)=>[t,()=>answer(i)]).sort(()=>Math.random()-.5))})}
-function answer(i){run(async()=>{add(quiz[1][i],true);home();
- const prize=reward(i===quiz[2]?'win':'play','quiz');
- if(i===quiz[2])await bot('せいかーい🎉'+(prize.star?' 星のこんぺいとう、きみにあげるね🌟':' さすが！ 次は負けないよ。'));
- else await bot('ぶぶー🙅\n正解は「'+quiz[1][quiz[2]]+'」\nテストに出ます（出ません）')})}
+function drawQuiz(items,history){
+ const ids=new Set(items.map(q=>q.id));
+ const valid=a=>Array.isArray(a)?a.filter(id=>ids.has(id)):[];
+ let seen=new Set(valid(history?.seen));
+ const known=new Set(valid(history?.known));
+ if(seen.size===items.length)seen.clear();
+ const pool=items.filter(q=>!seen.has(q.id));
+ const fresh=pool.filter(q=>!known.has(q.id));
+ const candidates=fresh.length?fresh:pool;
+ const avoid=candidates.filter(q=>q.id!==history?.last);
+ const chosen=pick(avoid.length?avoid:candidates);
+ seen.add(chosen.id);known.add(chosen.id);
+ return {chosen,history:{seen:[...seen],known:[...known],last:chosen.id}}
+}
+function startQuiz(){clearLookup();invites.clearHint();return run(async()=>{
+ mode='';add('クイズ出して',true);quiz=null;
+ let items;
+ try{
+  const r=await fetch('/api/quizzes',{cache:'no-store',signal:AbortSignal.timeout(4500)});
+  if(!r.ok)throw Error();
+  items=(await r.json()).items.filter(q=>![q.question,...q.choices,q.note].some(t=>t&&blockedLine(t)));
+ }catch{
+  menu([['もう一度',startQuiz],['戻る',home]]);return bot('問題を取りに行けなかったよ。もう一度試してみてね。')
+ }
+ if(!items.length){home();return bot('今はクイズの準備中だよ。じゃんけんで遊ぶ？')}
+ const draw=drawQuiz(items,save.quizDeck);
+ quiz=draw.chosen;
+ await bot('じゃじゃん！\n'+quiz.question);
+ save.quizDeck=draw.history;keep();
+ const options=quiz.choices.map((t,i)=>[t,()=>answer(i)]);
+ for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
+ menu(options);
+ for(const b of chips.children){b.style.minWidth='0';b.style.overflowWrap='anywhere';b.style.whiteSpace='normal'}
+})}
+function answer(i){return run(async()=>{
+ const q=quiz;if(!q)return;
+ quiz=null;add(q.choices[i],true);home();
+ const win=i===q.correct,prize=reward(win?'win':'play','quiz');
+ const line=win?'せいかーい🎉'+(prize.star?' 星のこんぺいとう、きみにあげるね🌟':q.note?'':' さすが！ 次は負けないよ。'):'ぶぶー🙅\n正解は「'+q.choices[q.correct]+'」'+(q.note?'':'\nテストに出ます（出ません）');
+ await bot(line+(q.note?'\n'+q.note:''));
+ menu([['もう１問',startQuiz],['おしまい',home]])
+})}
 const canonical=s=>s.normalize('NFKC').toLowerCase().replace(/[\s。、！？!?~〜♪]+/gu,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 let pendingRules,wordCache=null;
 async function ensureRules(){
