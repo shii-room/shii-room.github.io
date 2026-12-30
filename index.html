@@ -1761,35 +1761,50 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
 #press-read { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; padding:8px 12px; min-height:46px; border:1px solid #ab5966; outline:1px solid #ab5966; outline-offset:-4px; background:#fff7e8; color:#562f2d; font:700 17px/1.45 "Hiragino Mincho ProN","Yu Mincho",serif; letter-spacing:.1em; cursor:pointer; margin:0 0 16px }
 #press-read[hidden] { display:none }
 #press-read span { color:#fff9eb; background:#a0223e; font-size:13px; padding:1px 6px; letter-spacing:.12em }
-#room-press { --wine:#a31e3d; --coffee:#49272a; --paper:#fffaeb; --serif:"Hiragino Mincho ProN","YuMincho","Yu Mincho","Noto Serif CJK JP",serif;
-  background:radial-gradient(#a3665011 .7px,transparent .9px) 0 0/4px 4px,var(--paper); color:var(--coffee);
-  position:fixed; inset:0; width:min(440px,94vw); max-width:94vw; margin:auto; max-height:92vh; max-height:calc(100dvh - max(28px,env(safe-area-inset-top)) - max(28px,env(safe-area-inset-bottom)));
-  overflow:auto; overscroll-behavior:contain; padding:5px; border:1.5px solid var(--coffee); border-radius:4px; box-shadow:0 18px 65px #29052070; font:500 16px/1.7 var(--serif); font-feature-settings:normal; text-align:left; -webkit-text-size-adjust:100% }
+#room-press {
+  --pink:#b92f54; --ink:#211e1f; --paper:#fffdf7; --pale:#fce2e6;
+  --type:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;
+  --gothic:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;
+  width:min(510px,96vw);max-width:96vw;position:fixed;inset:0;margin:auto;padding:0;border:1px solid #3b2927;
+  max-height:94vh;max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+  overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);
+  box-shadow:0 12px 52px #35101b88;text-align:left;font:500 16px/1.5 var(--type);-webkit-text-size-adjust:100%;letter-spacing:normal;
+  container-type:inline-size;
+}
 #room-press:not([open]){display:none}
-#room-press::backdrop { background:#321524ad; backdrop-filter:blur(3px) }
-html:has(#room-press[open]) { overflow:hidden }
-#room-press article { border:3px double var(--coffee); padding:clamp(10px,3.3vw,18px); }
-#room-press .press-head { display:flex; align-items:center; justify-content:space-between; gap:4px; border-bottom:4px double; padding-bottom:7px }
-#room-press .press-head b { font-size:clamp(20px,6.35vw,29px); letter-spacing:.04em; font-weight:900; line-height:1.3; white-space:nowrap }
-#room-press .press-head strong { background:var(--wine);color:var(--paper);font-size:clamp(17px,5vw,22px); line-height:1.65; padding:0 6px; transform:rotate(-4deg); white-space:nowrap }
-#press-close { font:400 26px/1 var(--sans); color:inherit; background:transparent; border:0; width:44px; height:44px; margin:-5px -7px -5px 0; cursor:pointer; display:grid; place-items:center }
-#press-close span { display:grid; place-items:center; height:31px; width:31px; border:1px solid; border-radius:50% }
-#room-press .press-date { display:flex; justify-content:space-between; font-size:12px; font-weight:700; border-bottom:1px solid; padding:3px 0; letter-spacing:.04em }
-#room-press h2 { color:var(--wine); font:900 clamp(27px,8.7vw,41px)/1.18 var(--serif); letter-spacing:-.03em; margin:13px 0 9px; text-align:center; white-space:nowrap }
-#room-press .press-deck { background:var(--coffee);color:var(--paper); font:bold clamp(13px,4vw,17px)/1.5 var(--serif); text-align:center; padding:4px 0; letter-spacing:.06em }
-#room-press .press-body { display:grid; grid-template-columns: minmax(0,1fr) 38%; gap:12px; margin:14px 0 12px; align-items:center }
-#room-press p { margin:0; color:inherit; font:500 clamp(14px,3.95vw,17px)/1.76 var(--serif); text-align:justify; line-break:strict }
-#room-press p+p { margin-top:8px }
-#room-press p strong { font-weight:900; color:var(--wine) }
-#room-press figure { border:1px solid; padding:4px; align-self:stretch; display:flex; flex-direction:column; gap:4px; background:var(--paper) }
-#room-press .press-art { flex:1; display:grid; place-items:center; background:radial-gradient(#c9557350 .8px,transparent 1px) 0 0/4px 4px,#ffe7dd }
-#room-press img { width:100%; max-height:213px; height:auto; display:block; object-fit:contain }
-#room-press figcaption { font:bold 12px/1.6 var(--serif); text-align:center; }
-#room-press footer { padding-top:12px; border-top:4px double; background:none }
-#room-press .press-go { display:block; padding:12px 5px; text-align:center; font:700 17px/1.45 var(--maru); background:var(--wine); color:#fffdf4; outline:1px solid #f7d1bd; outline-offset:-5px; border-radius:5px; text-decoration:none }
-#room-press .press-go:hover { background:#7c1530 }
-#room-press :focus-visible { outline:3px solid #17599c; outline-offset:1px }
-@media(max-width:350px){ #room-press .press-body{gap:8px} #room-press .press-head b{letter-spacing:0} #room-press figcaption{font-size:11px} }
+#room-press::backdrop{background:#321524af;backdrop-filter:blur(2px)}
+html:has(#room-press[open]){overflow:hidden}
+#room-press article{padding:0 2.45cqw 2.55cqw}
+#room-press .press-date{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;height:max(42px,9.5cqw);background:var(--paper);border-bottom:3px double;font:bold max(11px,3.08cqw)/1 var(--type)}
+#room-press .press-date strong{color:white;background:var(--pink);padding:1.1cqw 1.6cqw;font:bold 4.1cqw/1 var(--type);letter-spacing:.08em}
+#press-close{color:var(--ink);border:none;background:none;cursor:pointer;display:grid;place-items:center;width:42px;height:42px;margin-right:-6px;font:400 24px/1 sans-serif}
+#press-close span{display:grid;place-items:center;border:1px solid;width:27px;height:27px;border-radius:50%}
+#room-press .press-page{display:grid;grid-template-columns:minmax(0,1fr) 15.2cqw;gap:1.9cqw;margin:2cqw 0}
+#room-press .press-mast{border-left:1px solid;padding-left:1.6cqw;display:flex;flex-direction:column;gap:1.6cqw;align-items:stretch}
+#room-press .press-plate{display:flex;flex:1;flex-direction:column;justify-content:space-evenly;align-items:center;border:3px double;background:radial-gradient(#df919d66 .5px,transparent .9px) 0 0/4px 4px,var(--pale)}
+#room-press .press-plate b{writing-mode:vertical-rl;font:900 8.95cqw/1.05 var(--type);letter-spacing:.04em;white-space:nowrap;-webkit-text-stroke:.12cqw}
+#room-press .press-plate svg{width:8cqw;color:var(--pink);transform:rotate(-13deg)}
+#room-press .press-plate i{font:700 4cqw/1 sans-serif;color:var(--pink)}
+#room-press h2{background:var(--ink);color:var(--paper);font:900 7.65cqw/1.39 var(--gothic);text-align:center;letter-spacing:.012em;white-space:nowrap;margin:0 0 2cqw;-webkit-text-stroke:.18cqw}
+#room-press .press-body{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:1.2cqw;height:66cqw;border-top:1px solid;padding-top:1.6cqw}
+#room-press .press-hed{writing-mode:vertical-rl;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-left:1px solid;padding-left:1.2cqw;white-space:nowrap}
+#room-press .press-hed b{font:900 8cqw/1.07 var(--gothic);letter-spacing:.1em;-webkit-text-stroke:.24cqw}
+#room-press .press-hed strong{font:900 6cqw/1.25 var(--type);letter-spacing:.31em;-webkit-text-stroke:.12cqw}
+#room-press .press-lead{writing-mode:vertical-rl;flex:none;font:500 4.04cqw/1.32 var(--type);line-break:strict;text-align:justify;letter-spacing:normal;color:inherit;text-indent:1em;margin:0}
+#room-press figure{display:flex;flex:1;flex-direction:column;gap:1cqw;min-width:0;margin:0}
+#room-press .press-art{flex:1;position:relative;border:1px solid #8a625e;background:repeating-linear-gradient(45deg,#ed839426 0 2cqw,transparent 2cqw 4cqw),repeating-linear-gradient(-45deg,#ed839426 0 2cqw,transparent 2cqw 4cqw),#fff5ee}
+#room-press .press-art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+#room-press figcaption{font:600 3.25cqw/1.4 var(--type);text-align:center}
+#room-press .press-mini{border-top:3px double;margin:2cqw 0;padding-top:1.6cqw}
+#room-press .press-mini b{background:var(--pink);color:white;font:700 3.8cqw/1.65 var(--type);letter-spacing:.1em;display:block;text-align:center}
+#room-press .press-mini p{color:inherit;font:600 4.08cqw/1.5 var(--type);margin-top:1cqw;display:flex;align-items:baseline;gap:1.1cqw}
+#room-press .press-mini strong{color:var(--pink);font:700 4.7cqw/1.25 Georgia,serif}
+#room-press .press-sweets{border-top:3px double;border-bottom:1px solid;display:flex;align-items:center;gap:2cqw;padding:2cqw 0}
+#room-press .press-sweets b{font:900 4.6cqw/1.23 var(--gothic);white-space:nowrap;text-align:center;letter-spacing:.03em}
+#room-press .press-sweets p{border-left:1px solid;padding-left:2cqw;font:500 3.8cqw/1.46 var(--type);margin:0;color:inherit}
+#room-press .press-go{display:block;margin-top:2cqw;padding:2.4cqw 0;text-align:center;font:700 4.7cqw/1.5 var(--gothic);background:var(--pink);color:white;outline:1px solid #fff8ee;outline-offset:-5px;text-decoration:none}
+#room-press .press-go:hover{background:#93203e}
+#room-press :focus-visible{outline:2px solid #17599c;outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -4098,16 +4113,27 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </script>
 <dialog id="room-press" aria-labelledby="press-title" data-issue="20261230-talk">
   <article>
-    <div class="press-head"><strong>号外</strong><b>しぃの部屋新聞</b><button id="press-close" aria-label="新聞を閉じる" type="button" autofocus><span aria-hidden="true">×</span></button></div>
-    <div class="press-date"><time datetime="2026-12-30">2026年12月30日</time><span>第1号　｜　しぃの部屋 編集部</span></div>
-    <h2 id="press-title">2号トーク、始まる</h2>
-    <div class="press-deck">雲でできたケーキ、何て呼ぶ？</div>
-    <div class="press-body">
-      <div><p>「雲でできたケーキに名前をつけてみて」。しぃちゃん２号に聞いてみると、答えは<strong>「くもふわケーキ」</strong>だった。</p>
-      <p>しぃの部屋で、AIの２号とお話しできるようになった。お菓子をあげた日は、ふたりの日記もお楽しみに。</p></div>
-      <figure><div class="press-art"><img src="img/chibi-a.webp" alt="ピンクの髪にメイド服姿のしぃちゃん2号" width="320" height="569"></div><figcaption>▲ しぃちゃん2号</figcaption></figure>
+    <div class="press-date"><strong>号 外</strong><time datetime="2026-12-30">2026年12月30日（水）</time><span>第１号</span><button id="press-close" aria-label="新聞を閉じる" type="button" autofocus><span aria-hidden="true">×</span></button></div>
+    <div class="press-page">
+      <div>
+        <h2 id="press-title">しぃちゃん２号 登場</h2>
+        <div class="press-body">
+          <div class="press-hed"><b>みんなで育てる</b><strong>おしゃべり相手</strong></div>
+          <p class="press-lead">しぃの部屋に、ＡＩの「しぃちゃん２号」が仲間入り。配信のない日も、スマホで話せる。お菓子をあげたら、ふたりの日記に何が残るか、お楽しみに。</p>
+          <figure><div class="press-art"><img src="img/chibi-a.webp" alt="ピンクの髪にメイド服姿のしぃちゃん2号" width="320" height="569"></div><figcaption>▲ しぃちゃん２号</figcaption></figure>
+        </div>
+
+      </div>
+      <div class="press-mast">
+        <div class="press-plate"><svg aria-hidden="true" viewBox="0 0 80 44" fill="currentColor"><path d="M23 22 3 6l2 10-4 6 4 6-2 10zm34 0L77 6l-2 10 4 6-4 6 2 10z"/><circle cx="40" cy="22" r="18"/><path stroke="#fffdf7" stroke-width="5" d="M41 4 28 35M52 9 39 40"/></svg><b>しぃの部屋新聞</b><i aria-hidden="true">♥</i></div>
+      </div>
     </div>
-    <footer><a class="press-go" href="/talk/">2号とおしゃべりする</a></footer>
+        <div class="press-mini"><b>２号に聞いてみた</b>
+          <p><strong>Ｑ</strong>雲でできたケーキに名前をつけてみて</p>
+          <p><strong>Ａ</strong>ふわふわの「くもふわケーキ」はどうかな？</p>
+        </div>
+    <div class="press-sweets"><b>お菓子は<br>１日３こ</b><p>ケーキにマカロン、今日はどれにする？　みんなで贈ったお菓子が増えると、新しいセリフが聞ける。</p></div>
+    <a class="press-go" href="/talk/">２号とおしゃべりする　›</a>
   </article>
 </dialog>
 <script>
