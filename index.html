@@ -752,6 +752,16 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   .mv__b button { flex: 1 1 0; padding: 10px 4px; border: 0; border-radius: 999px; background: var(--rose); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
   .mv__b button:last-child { background: #fff; color: var(--rose-deep); border: 2px solid var(--rose); }
   .mv__m { margin: 8px 0 0; min-height: 1.4em; font-size: 12.5px; font-weight: 700; color: var(--rose-deep); }
+  #mv [hidden]{display:none!important}
+  #mv .mv__tabs{margin:0 0 14px;gap:4px;background:#f9e7ee;border-radius:16px;padding:4px}
+  #mv .mv__tabs button{background:transparent;color:var(--rose-deep);border:0;border-radius:13px}
+  #mv .mv__tabs button[aria-pressed=true],#mv-actions button{background:#ae3c67;color:#fff;border:none}
+  #mv details,#mv label{display:block;font-size:13px;line-height:1.65;color:var(--ink);margin:8px 0}
+  #mv summary{color:var(--rose-deep);cursor:pointer;font-weight:700}
+  #mv input[type=password]{width:100%;border:2px solid #f2b8cb;border-radius:12px;font-family:inherit;font-size:16px;padding:10px;background:#fff;color:var(--ink);box-sizing:border-box;display:block}
+  #mv .mv__b button,#mv-file{min-height:44px;cursor:pointer}
+  #mv button:disabled{opacity:.55;cursor:wait}
+  #mv .mv__m{white-space:pre-wrap;overflow-wrap:anywhere}
   .menu__upd { display: block; margin: 18px auto 4px; padding: 10px 22px; border-radius: 999px; border: 1.5px solid #fff; background: rgba(255,255,255,.75); box-shadow: 0 3px 0 #E6A6BE; font-family: var(--maru); font-weight: 700; font-size: 13px; letter-spacing: .06em; color: var(--ink-sub); cursor: pointer; }
   .menu__upd:active { transform: translateY(2px); box-shadow: 0 1px 0 #E6A6BE; }
   .menu__mv { margin-left: 18px; padding: 0; border: 0; border-bottom: 1.5px solid var(--rose); background: none; cursor: pointer; }
@@ -3952,47 +3962,292 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   <div class="zk__box">
     <p class="zk__ttl">📲 引き継ぎ（機種変更）</p>
     <div class="zk__sc">
-      <p class="mv__p">スマホを買いかえたり、ブラウザのデータを消したりしても、<b>いままでの記録をコードで引き継げる</b>よ。<br>①いまのスマホで「コードを作ってコピー」 → ②新しいスマホで、このページにコードを貼って「復元する」。</p>
-      <ul class="mv__ul"><li>レベル・EXP・もらった記録</li><li>スタンプカード（これまで来た回数）</li><li>拍手（あなたのぱちぱち）・豪華スイーツの交換数</li><li>スイーツ図鑑</li></ul>
-      <textarea id="mv-code" rows="4" placeholder="ここにコードが出るよ／引き継ぐときはここに貼りつけてね" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
-      <div class="mv__b"><button type="button" id="mv-mk">コードを作ってコピー</button><button type="button" id="mv-rs">復元する</button></div>
+      <div class="mv__tabs mv__b">
+        <button type="button" aria-pressed="true" id="mv-from">今のスマホで作る</button>
+        <button type="button" aria-pressed="false" id="mv-to">新しいスマホに戻す</button>
+      </div>
+      <div id="mv-info">
+        <p class="mv__p"><b>機種変更の直前に、最新の記録をまとめて保存しよう。</b><br>ほかのゲームや２号のタブを閉じてね。発行後の変更は自動で反映されないよ。</p>
+        <details><summary>引き継げるもの・注意点</summary>
+          <ul class="mv__ul"><li>レベル・EXP、スタンプ、今月と累計の拍手、交換数、おみくじ、図鑑、ガチャ券・交換券</li>
+          <li>全８ゲームの保存記録、スロットのメダル、スイーツマジックの続き・楽曲解禁、音量設定、ランキングの名前・参加情報</li>
+          <li>２号のなかよし度、訪問記録、お菓子、ことば帳、呼び名、誕生日、保存済みの会話・記憶・日記とバックアップ設定</li></ul>
+          <p class="mv__p">このブラウザに保存されている分が対象だよ。プレイ中の未保存の内容や別のブラウザの記録は含まれないよ。２号の日記の自動保存は復元先で再開してね。</p>
+        </details>
+      </div>
+      <p id="mv-read" class="mv__p" hidden>ファイルを開くか、コードを貼ってね。以前の SHII2 コードは合言葉なしで使えるよ。２号の日記だけの復元コードは２号の画面で入力してね。</p>
+      <div id="mv-in" hidden>
+        <button type="button" class="zk__mvo" id="mv-file">ファイルから読み込む</button>
+        <input type="file" id="mv-picker" hidden>
+      </div>
+      <label id="mv-code-label" hidden>引き継ぎコード
+        <textarea id="mv-code" rows="3" placeholder="ここにコードを貼ってね" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      </label>
+      <div id="mv-lock">
+        <label><span id="mv-hint">新しく決める合言葉（８文字以上）</span>
+          <input id="mv-pass" type="password" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label id="mv-check">合言葉をもう一度<input id="mv-again" type="password" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      </div>
+      <p id="mv-note" class="mv__p">会話やランキングの本人情報も暗号化して含めるよ。合言葉は別に控えてね。忘れると復元できないよ。</p>
+      <div class="mv__b" id="mv-actions">
+        <button type="button" id="mv-mk">引き継ぎコードを作る</button>
+        <button type="button" id="mv-rs" hidden>復元内容を確認する</button>
+      </div>
+      <div class="mv__b" id="mv-out" hidden>
+        <button type="button" id="mv-download">ファイル保存</button><button type="button" id="mv-copy">全文をコピー</button>
+      </div>
       <p class="mv__m" id="mv-mm" role="status" aria-live="polite"></p>
-      <p class="mv__p" style="font-size:11.5px">※復元は「足し合わせ」だよ。新しいスマホにある記録は消えず、数は大きいほうが残るよ。コードは他の人に見せないでね。</p>
+      <p class="mv__p" style="font-size:12px">自分で作ったコードだけを使ってね。コード・ファイルと合言葉は人に渡さず、復元を確認するまで元の端末を残しておこう。</p>
     </div>
     <button class="zk__x" id="mv-x" type="button">とじる</button>
   </div>
 </div>
 <script>
-// 引き継ぎコード：サイト全体の記録（localStorage）をコードにして、別の端末へ。復元は足し合わせ（減らない・消えない）
+// 引き継ぎコード SHII3. Only the named fan records can leave or enter this browser.
 (function(){
-  var LS=window.localStorage, $=function(id){ return document.getElementById(id); };
+ 'use strict';
+ const $=id=>document.getElementById(id), LS=window.localStorage;
+ const meta='shii_move_v3', talk='shii2', mem='shii2.memory.v1', vault='shii2.diary.cloud.v1', snack='shii2.snackKey';
+ const magic='sweets.magic.records.live.1',resume='sweets-magic.resume.v1',best='sweetsMagic.bestRun',music='sweets-magic.music.v1',auto='sweets-magic.stage-music.v1',unlocked='sweets-magic.unlocked.shii.v1';
+ const gameKeys='xp stamp zukan clap_sent clap_mym clap_lux gacha gauge game_best tower_best memory_best reflex2_best nine_best gattai_best slot_medals slot_best rank_uid rank_name vol2 bgmvol2 vvol mashi sound omikuji seed req_last msg_last launch_tk'.split(' ').map(x=>'shii_'+x);
+ const keys=[...gameKeys,talk,mem,vault,snack,magic,resume,best,music,auto,unlocked];
+ const rawKeys=new Set(['shii_rank_name','shii_rank_uid',snack]);
+ const validKey=k=>keys.includes(k)||/^shii_lb_\d{4}-\d{2}-\d{2}$/.test(k);
+ const limit=18*1024*1024, text=new TextEncoder(), decoder=new TextDecoder('utf-8',{fatal:true});
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const check=(b,msg='記録の形式を確認できないよ。もう一度作り直してね。')=>{if(!b)throw Error(msg)};
+ const safe=(k,v)=>{check(!['__proto__','prototype','constructor'].includes(k));return v};
+ const parse=s=>JSON.parse(s,safe);
+ const random=n=>crypto.getRandomValues(new Uint8Array(n));
+ function enc(a){
+   let s='';for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));
+   return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+ }
+ function dec(s){
+   check(s.length<=limit*1.4&&/^[A-Za-z0-9_-]+$/.test(s));
+   const a=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+   check(enc(a)===s);return a
+ }
+ async function derive(pass,salt){
+   const s=crypto.subtle,raw=await s.importKey('raw',text.encode(pass.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+   return s.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ }
+ async function convert(data,stream){
+   const reader=new Blob([data]).stream().pipeThrough(stream).getReader(),parts=[];
+   let size=0;
+   while(true){
+     const {done,value}=await reader.read();if(done)break;
+     size+=value.length;if(size>limit){await reader.cancel();throw Error('記録が大きすぎるよ。')}
+     parts.push(value)
+   }
+   return new Uint8Array(await new Blob(parts).arrayBuffer())
+ }
+ function read(store,k){
+   const v=store.getItem(k);if(v===null)return null;
+   if(rawKeys.has(k))return v;
+   try{return parse(v)}catch{throw Error('保存済みの記録を読み込めなかったよ。元のデータを残してね。')}
+ }
+ const readMeta=()=>read(LS,meta)||{id:enc(random(16)),seq:0,seen:{}};
+ function collect(){
+   const data={};
+   for(let i=0;i<LS.length;i++){
+     const k=LS.key(i);if(validKey(k))data[k]=read(LS,k)
+   }
+   check(!Number(LS.getItem('shii_clap_pend')),'拍手の送信待ちだよ。通信を確認して、送信後にもう一度作ってね。');
+   check(!data[talk]?.pending?.length,'２号のお菓子が送信待ちだよ。２号で反映を確認してから作ってね。');
+   check(!data[vault]?.pending,'日記の保存が終わっていないよ。２号で保存状況を確認してね。');
+   validate(data);return data
+ }
+ async function issue(pass){
+   check(crypto.subtle,'このブラウザでは暗号化できないよ。最新版で試してね。');
+   check(pass.trim().length>=8,'合言葉を８文字以上で決めてね。');
+   const m=readMeta(),d=collect(),at=Date.now(),seq=m.seq+1;
+   let bytes=text.encode(JSON.stringify({v:3,at,id:m.id,seq,seen:m.seen,d}));
+   check(bytes.length<=limit,'データが大きすぎて作れなかったよ。');
+   let head='SHII3.N';
+   if(typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){
+     try{const zip=await convert(bytes,new CompressionStream('gzip'));if(zip.length<bytes.length){bytes=zip;head='SHII3.G'}}catch{}
+   }
+   const salt=random(16),iv=random(12),key=await derive(pass,salt);
+   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:text.encode(head)},key,bytes);
+   const now=read(LS,meta);
+   check(!now||(now.id===m.id&&now.seq===m.seq),'別の画面で記録が変わったよ。作り直してね。');
+   LS.setItem(meta,JSON.stringify({...m,seq}));
+   return [head,enc(salt),enc(iv),enc(new Uint8Array(cipher))].join('.')
+ }
+ async function unpack(input,pass){
+   const code=input.replace(/\s+/gu,'');
+   check(code,'ファイルを選ぶかコードを貼ってね。');
+   check(code.length<limit*1.5,'ファイルが大きすぎるよ。');
+   if(code.startsWith('SHII2.')){
+     const bytes=dec(code.slice(6)),o=parse(decoder.decode(bytes));
+     check(o?.v===2&&['x','s','z','g','b','gg','c','cl'].some(k=>o[k]));
+     const id='old_'+enc(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
+     return {v:2,id,seq:1,o}
+   }
+   const [tag,kind,salt,iv,body,...extra]=code.split('.');
+   check(tag==='SHII3'&&['G','N'].includes(kind)&&salt?.length===22&&iv?.length===16&&body&&!extra.length,'コードの形式が違うよ。先頭から最後までコピーしてね。');
+   check(pass,'作ったときの合言葉を入力してね。');
+   let bytes;
+   try{
+     const key=await derive(pass,dec(salt));
+     bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:dec(iv),additionalData:text.encode(tag+'.'+kind)},key,dec(body)))
+   }catch{throw Error('合言葉が違うか、コードが途中で切れているよ。')}
+   if(kind==='G'){
+     check(typeof DecompressionStream==='function','解凍に対応した新しいブラウザを使ってね。');
+     bytes=await convert(bytes,new DecompressionStream('gzip'))
+   }
+   const packet=parse(decoder.decode(bytes));
+   check(packet?.v===3&&typeof packet.id==='string'&&/^[\w-]{22}$/.test(packet.id)&&Number.isSafeInteger(packet.seq)&&packet.seq>0&&Number.isSafeInteger(packet.at)&&packet.at>0);
+   validate(packet.d);return packet
+ }
+ const date=/^\d{4}-\d{2}-\d{2}$/,num=x=>Number.isSafeInteger(x)&&x>=0;
+ const uuid=x=>typeof x==='string'&&/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(x);
+ function validate(data){
+   check(obj(data)&&Object.keys(data).length>0,'まだ保存できる記録がないよ。');
+   for(const [k,v] of Object.entries(data)){
+     check(validKey(k)&&v!=null);
+     if(rawKeys.has(k)){check(typeof v==='string'&&v.length<=128);continue}
+     if(k==='shii_slot_best'&&num(v))continue;
+     if(['shii_game_best','shii_tower_best','shii_gattai_best','shii_clap_sent','shii_seed','shii_req_last','shii_msg_last','shii_launch_tk','shii_sound','shii_mashi',auto,unlocked,best].includes(k)||k.startsWith('shii_lb_')){check(num(v));continue}
+     if(['shii_vol2','shii_bgmvol2','shii_vvol'].includes(k)){check(Number.isFinite(v)&&v>=0&&v<=100);continue}
+     check(obj(v));
+     if(k==='shii_xp')check(num(v.xp)&&obj(v.got||{}));
+     if(k==='shii_stamp')check(Array.isArray(v.d)&&v.d.every(x=>date.test(x))&&num(v.total||0));
+     if(k==='shii_zukan')for(const [key,items] of Object.entries(v)){
+       if(key==='d'){check(obj(items)&&Object.values(items).every(t=>date.test(t)));continue}
+       check(/^(n|l|e|[tx]\d{4}-\d{2})$/.test(key)&&Array.isArray(items)&&items.every(i=>num(i)&&i>0&&i<=999))
+     }
+     if(k==='shii_gacha')check(num(v.t)&&num(v.lx??0)&&num(v.spent??0)&&num(v.spentLux??0)&&obj(v.r||{}));
+     if(k==='shii_gauge')check(['g','c','u'].every(x=>num(v[x]??0))&&v.g<30);
+     if(k==='shii_clap_mym'||k==='shii_clap_lux')check(/^\d{4}-\d{2}$/.test(v.ym)&&num(v.n));
+     if(k==='shii_omikuji')check(date.test(v.d)&&['i','m','s','c'].every(x=>num(v[x]))&&v.i<16);
+     if(k==='shii_reflex2_best')check(num(v.ms));
+     if(k==='shii_nine_best'||k==='shii_memory_best')for(const r of Object.values(v))if(r)check(num(r.m)&&num(r.s)&&num(r.t??0));
+     if(k==='shii_slot_medals'){
+       check(['m','p','sub','sn','b'].every(x=>num(v[x]??0))&&Array.isArray(v.cd||[]));
+       if(v.kk)check(num(v.kk.left)&&Number.isFinite(v.kk.mult)&&num(v.kk.chain??0)&&num(v.kk.gain??0)&&typeof (v.kk.nm||'')==='string'&&!/[<>]/.test(v.kk.nm))
+     }
+     if(k===magic)check(uuid(v.token)&&Array.isArray(v.pending)&&typeof v.name==='string');
+     if(k===resume)check(v.version===1&&Array.isArray(v.rows)&&v.rows.length>0&&v.rows.length<=4000&&v.rows.every(x=>Array.isArray(x.data)));
+     if(k===talk){
+       check(num(v.pt??0)&&num(v.sweet??0)&&obj(v.dict||{})&&obj(v.album||{})&&Array.isArray(v.pending||[])&&!v.pending?.length);
+       if(v.bond)check(num(v.bond.level)&&num(v.bond.stars)&&num(v.bond.streak)&&Array.isArray(v.bond.titles||[])&&Array.isArray(v.bond.today?.receipts||[]))
+     }
+     if(k===mem)for(const field of ['days','turns','facts','plans','notes'])check(Array.isArray(v[field]||[])&&(v[field]||[]).every(obj));
+     if(k===vault)check(typeof v.code==='string'&&/^(?:[2-9A-HJ-NP-Z]{4}-){7}[2-9A-HJ-NP-Z]{4}$/.test(v.code)&&!v.pending);
+   }
+   if(data[snack])check(uuid(data[snack]));
+   if(data.shii_rank_uid)check(/^[a-z0-9]{8,100}$/i.test(data.shii_rank_uid))
+ }
+ const unique=(a=[],b=[])=>[...new Set([...a,...b])];
+ const latest=(a,b)=>(a||'')>(b||'')?a:b;
+ function mergeMemory(local,src){
+   const out={...local,...src,nick:src.nick||local.nick||'',birthday:src.birthday||local.birthday||'',on:src.on!==false&&local.on!==false};
+   const days=new Map((local.days||[]).map(r=>[r.day,r]));
+   for(const r of src.days||[]){
+     const a=days.get(r.day);
+     if(!a){days.set(r.day,r);continue}
+     const v={...r,points:Math.max(a.points||0,r.points||0),topic:r.topic>=0?r.topic:a.topic};
+     for(const f of ['talked','taught','quiz','hand'])v[f]=!!(a[f]||r[f]);
+     v.gifts=[...(r.gifts||[])];
+     for(const [i,g] of (a.gifts||[]).entries())if(v.gifts.length<3&&v.gifts.filter(x=>x===g).length<a.gifts.slice(0,i+1).filter(x=>x===g).length)v.gifts.push(g);
+     days.set(v.day,v)
+   }
+   out.days=[...days.values()].sort((a,b)=>a.day-b.day);
+   for(const [k,max] of Object.entries({turns:20,notes:3000,facts:100,plans:60})){
+     const rows=new Map([...(local[k]||[]),...(src[k]||[])].map(r=>[r.id,r]));
+     out[k]=[...rows.values()].sort((a,b)=>a.at-b.at).slice(-max)
+   }
+   return out
+ }
+ function mergeTalk(a,b){
+   const v={...a,...b,pt:Math.max(a.pt||0,b.pt||0),sweet:Math.max(a.sweet||0,b.sweet||0),album:{...a.album,...b.album},dict:{...a.dict,...b.dict}};
+   for(const [k,t] of Object.entries(a.album||{}))if(t<v.album[k])v.album[k]=t;
+   const x=a.bond,y=b.bond;
+   if(!x||!y){v.bond=x||y;return v}
+   const top=x.level>y.level||x.level===y.level&&x.progress>y.progress?x:y;
+   const bond=v.bond={...top,titles:unique(x.titles,y.titles),stars:Math.max(x.stars,y.stars)};
+   if(x.today&&y.today){
+     const newer=x.today.day>y.today.day?x:y;
+     bond.today={...newer.today};bond.streak=newer.streak;
+     if(x.today.day===y.today.day){
+       bond.streak=Math.max(x.streak,y.streak);
+       for(const f of ['talk','play','win','teach','combo','bonus'])bond.today[f]=Math.max(x.today[f]||0,y.today[f]||0);
+       bond.today.receipts=unique(y.today.receipts,x.today.receipts).slice(0,3)
+     }
+   }
+   return v
+ }
+ function merge(k,a,b){
+   if(k===vault)return {...b,active:false};
+   if(a==null)return b;
+   if(k===talk)return mergeTalk(a,b);
+   if(k===mem)return mergeMemory(a,b);
+   if(k==='shii_xp'){
+     const got={...a.got};
+     for(const [key,val] of Object.entries(b.got||{})){
+       if(key==='bonus'&&typeof val==='string'&&val.slice(0,7)===String(got[key]).slice(0,7)){
+         if(+val.slice(8)>+got[key].slice(8))got[key]=val
+       }else got[key]=latest(got[key],val)
+     }
+     return {xp:Math.max(a.xp,b.xp),got}
+   }
+   if(k==='shii_stamp'){
+     const m=latest(a.m,b.m),d=unique(a.d,b.d).filter(x=>x.startsWith(m+'-')).sort().slice(0,20);
+     return {m,d,last:latest(a.last,b.last)||'',reward:d.length>=20,total:Math.max(a.total||0,b.total||0,d.length)}
+   }
+   if(k==='shii_zukan'){
+     const z={...a,d:{...a.d}};
+     for(const [g,ar] of Object.entries(b))if(g!=='d')z[g]=unique(a[g],ar);
+     for(const [i,t] of Object.entries(b.d||{}))if(!z.d[i]||t<z.d[i])z.d[i]=t;
+     return z
+   }
+   if(k==='shii_gacha'){
+     const r={...a.r};for(const [key,t] of Object.entries(b.r||{}))r[key]=latest(r[key],t);
+     const v={...a,...b,r,free:latest(a.free,b.free)||'',gd:latest(a.gd,b.gd)||'',gn:a.gd===b.gd?Math.max(a.gn||0,b.gn||0):(a.gd||'')>(b.gd||'')?a.gn:b.gn};
+     for(const [n,u] of [['t','spent'],['lx','spentLux']]){
+       const used=Math.max(a[u]||0,b[u]||0);
+       if(used)v[u]=used;
+       v[n]=Math.max((a[n]||0)+(a[u]||0),(b[n]||0)+(b[u]||0))-used
+     }
+     return v
+   }
+   if(k==='shii_gauge'){
+     const sum=x=>((x.c||0)+(x.u||0))*30+x.g,u=Math.max(a.u||0,b.u||0),rem=Math.max(sum(a),sum(b))-30*u;
+     return {u,g:rem%30,c:Math.floor(rem/30)}
+   }
+   if(k==='shii_clap_mym'||k==='shii_clap_lux')return a.ym>b.ym||a.ym===b.ym&&a.n>b.n?a:b;
+   if(k==='shii_reflex2_best')return a.ms&&a.ms<b.ms?a:b;
+   if(k==='shii_omikuji')return a.d>b.d?a:b;
+   if(k==='shii_memory_best'||k==='shii_nine_best'){
+     const v={...a},time=r=>r.t||10*r.s;
+     for(const [lv,r] of Object.entries(b)){
+       const old=v[lv];if(r&&(!old||(k==='shii_nine_best'?time(r)<time(old):r.m<old.m||r.m===old.m&&r.s<old.s)))v[lv]=r
+     }
+     return v
+   }
+   if(k==='shii_slot_medals'){
+     const v={...((a.kk||a.m>b.m)&&!b.kk?a:b),p:Math.max(a.p||0,b.p||0),cd:unique(a.cd,b.cd),xd:latest(a.xd,b.xd)||''};
+     v.sd=latest(a.sd,b.sd)||'';v.sn=a.sd===b.sd?Math.max(a.sn||0,b.sn||0):(a.sd||'')>(b.sd||'')?a.sn:b.sn;
+     return v
+   }
+   if([best,unlocked,'shii_game_best','shii_tower_best','shii_gattai_best','shii_clap_sent','shii_req_last','shii_msg_last'].includes(k))return Math.max(a,b);
+   if(k==='shii_slot_best'&&num(a)&&num(b))return Math.max(a,b);
+   if(k===magic&&a.token===b.token){
+     const pending=[...new Map([...a.pending,...b.pending].map(r=>[r.id,r])).values()];
+     return {...b,pending,last:(a.last?.ended||'')>(b.last?.ended||'')?a.last:b.last}
+   }
+   return b
+ }
+ function legacy(o){
+  const out={},LS={getItem:k=>out[k]??null,setItem:(k,v)=>out[k]=v};
   function rd(k){ try{ return JSON.parse(LS.getItem(k)||'null'); }catch(e){ return null; } }
   function wr(k,v){ LS.setItem(k,typeof v==='string'?v:JSON.stringify(v)); }
   var DATE=/^\d{4}-\d{2}-\d{2}$/, YM=/^\d{4}-\d{2}$/, ZKEY=/^(n|l|e|[tx]\d{4}-\d{2})$/, ZDK=/^(n|l|e|[tx]\d{4}-\d{2}):\d{1,3}$/;
   var c6=function(d){ return String(d).replace(/-/g,'').slice(2); }, u6=function(s){ return '20'+s.slice(0,2)+'-'+s.slice(2,4)+'-'+s.slice(4,6); };
   var int=function(v,max){ v=Math.floor(+v); return (isFinite(v)&&v>0)?Math.min(v,max):0; };
-  function make(){
-    var o={v:2}, xp=rd('shii_xp'), st=rd('shii_stamp'), zk=rd('shii_zukan'), cl=rd('shii_clap_lux'), cs=int(LS.getItem('shii_clap_sent'),1e9), k;
-    if(xp&&typeof xp.xp==='number'){ o.x={p:int(xp.xp,1e7),g:xp.got&&typeof xp.got==='object'?xp.got:{}}; }
-    if(st&&Array.isArray(st.d)){ o.s={m:st.m||'',d:st.d.filter(function(d){return DATE.test(d);}).map(c6),t:int(st.total,1e6),l:st.last||'',r:!!st.reward}; }
-    if(zk&&typeof zk==='object'){ var z={}, d={}; for(k in zk) if(Array.isArray(zk[k])) z[k]=zk[k]; if(zk.d) for(k in zk.d) d[k]=c6(zk.d[k]); o.z=z; o.zd=d; }
-    // ガチャチケットとミニゲームのベスト
-    var gc=rd('shii_gacha'); if(gc&&typeof gc.t==='number'){ var gr={}, rk; if(gc.r&&typeof gc.r==='object') for(rk in gc.r) if(/^[a-z0-9_]{1,12}$/.test(rk)&&DATE.test(String(gc.r[rk]))) gr[rk]=c6(gc.r[rk]);
-      o.g={l:int(gc.lx,99),t:int(gc.t,9999),f:DATE.test(String(gc.free))?c6(gc.free):'',d:DATE.test(String(gc.gd))?c6(gc.gd):'',n:int(gc.gn,99),r:gr}; }
-    var bg=int(LS.getItem('shii_game_best'),1e6), bt=int(LS.getItem('shii_tower_best'),9999), bm=rd('shii_memory_best'), bmo={}, brf=rd('shii_reflex2_best'), br=(brf&&int(brf.ms,99999))||0;
-    ['easy','mid','hard'].forEach(function(q){ if(bm&&bm[q]&&int(bm[q].m,999)) bmo[q]={m:int(bm[q].m,999),s:int(bm[q].s,99999)}; });
-    if(bg||bt||br||Object.keys(bmo).length) o.b={g:bg,t:bt,m:bmo,r:br};
-    var gge=rd('shii_gauge'); if(gge&&typeof gge==='object'){ var ggt=(int(gge.c,999)+int(gge.u,9999))*30+int(gge.g,29); if(ggt){ o.gg=ggt; o.gu=int(gge.u,9999); } }
-    if(cs) o.c=cs;
-    if(cl&&YM.test(String(cl.ym))) o.cl={y:cl.ym,n:int(cl.n,999)};
-    var b=btoa(JSON.stringify(o)); return 'SHII2.'+b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  }
-  function restore(code){
-    var m=/^SHII2\.([A-Za-z0-9_-]+)$/.exec(String(code||'').replace(/\s+/g,'')); if(!m) return 'コードの形がちがうみたい…もう一度コピーしてみてね';
-    var o; try{ var b=m[1].replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4) b+='='; o=JSON.parse(atob(b)); }catch(e){ return 'コードを読み取れなかったよ…'; }
-    if(!o||typeof o!=='object'||o.v!==2) return 'コードを読み取れなかったよ…';
     var k, i, v;
-    try{
       if(o.x&&typeof o.x==='object'){ var X=rd('shii_xp')||{xp:0,got:{}}; if(typeof X.xp!=='number') X.xp=0; if(!X.got||typeof X.got!=='object') X.got={};
         X.xp=Math.max(X.xp,int(o.x.p,1e7)); var g=o.x.g&&typeof o.x.g==='object'?o.x.g:{};
         for(k in g){ if(!/^[a-z0-9_]{1,16}$/.test(k)) continue; v=g[k]; if(v===true){ if(!X.got[k]) X.got[k]=true; } else if(typeof v==='string'&&v.length<=20){ if(typeof X.got[k]!=='string'||v>X.got[k]) X.got[k]=v; } }
@@ -4025,28 +4280,169 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       if(o.c) wr('shii_clap_sent',String(Math.max(int(LS.getItem('shii_clap_sent'),1e9),int(o.c,1e9))));
       if(o.cl&&YM.test(String(o.cl.y))){ var cur=rd('shii_clap_lux')||{ym:'',n:0}, n2=int(o.cl.n,999);
         if(String(o.cl.y)>String(cur.ym)||(o.cl.y===cur.ym&&n2>(+cur.n||0))) wr('shii_clap_lux',{ym:o.cl.y,n:n2}); }
-      sessionStorage.setItem('shii_mvok','1');
-    }catch(e){ return 'この端末では保存できなかったよ…'; }
-    setTimeout(function(){ location.reload(); },50);
-    return 'OK';
-  }
-  var box=$('mv'), ta=$('mv-code'), mm=$('mv-mm'), locked=false;
-  function lock(on){ var b=document.body, h=document.documentElement; if(on&&!locked){ h.style.overflow='hidden'; b.style.overflow='hidden'; locked=true; } else if(!on&&locked){ h.style.overflow=''; b.style.overflow=''; locked=false; } }
-  function open(on){ if(on){ mm.textContent=''; box.hidden=false; box.classList.add('is-on'); lock(true); } else { box.classList.remove('is-on'); box.hidden=true; lock(false); } }
-  box.addEventListener('touchmove',function(e){ if(!(e.target.closest&&e.target.closest('.zk__sc'))) e.preventDefault(); },{passive:false});
-  box.addEventListener('click',function(e){ if(e.target===box) open(false); });
-  $('mv-x').addEventListener('click',function(){ open(false); });
-  $('menu-mv').addEventListener('click',function(){ open(true); });
-  var zo=$('zk-mvo'); if(zo) zo.addEventListener('click',function(){ open(true); });
-  $('mv-mk').addEventListener('click',function(){
-    var c=make(); ta.value=c; ta.focus(); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
-    if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(c).then(function(){ mm.textContent='コピーしたよ📋 新しいスマホで貼りつけてね'; },function(){}); }
-    mm.textContent=ok?'コピーしたよ📋 新しいスマホで貼りつけてね':'コードができたよ。長押しでコピーしてね';
-  });
-  $('mv-rs').addEventListener('click',function(){
-    if(!ta.value.trim()){ mm.textContent='コードを貼りつけてね'; return; }
-    var r=restore(ta.value); mm.textContent=r==='OK'?'引き継ぎ中…ページを読み込み直すよ':r;
-  });
+  const d=Object.fromEntries(Object.entries(out).map(([k,v])=>[k,parse(v)]));validate(d);return d
+ }
+ function plan(p){
+   const d=p.v===2?legacy(p.o):p.d, m=readMeta();
+   validate(d);
+   check(p.id!==m.id,'この端末で作ったコードだよ。新しい端末で使ってね。');
+   check((m.seen[p.id]||0)<p.seq,'このコードか、もっと新しいコードを復元済みだよ。記録は変更していないよ。');
+   const changes=new Map(),risks=[],old=new Map();
+   function stage(k,value){
+     const before=LS.getItem(k);
+     const after=value===null?null:rawKeys.has(k)?String(value):JSON.stringify(value);
+     if(before!==after){old.set(k,before);changes.set(k,after)}
+   }
+   const local=k=>read(LS,k);
+   check(!Number(LS.getItem('shii_clap_pend')),'拍手を送信中だよ。終わってからもう一度試してね。');
+   if(d[talk]||d[snack])check(!local(talk)?.pending?.length,'この端末の２号でお菓子の反映を確認してね。');
+   if(d[mem]||d[vault])check(!local(vault)?.pending,'この端末の２号で日記の保存を完了してね。');
+   if(d.shii_rank_uid&&local('shii_rank_uid')&&local('shii_rank_uid')!==d.shii_rank_uid)risks.push('ゲームのランキングIDと名前');
+   if(d[magic]&&local(magic)&&local(magic).token!==d[magic].token)risks.push('スイーツマジックのランキング参加情報');
+   if(d[resume]&&local(resume))risks.push('スイーツマジックの途中セーブ');
+   if(d.shii_slot_medals?.kk&&local('shii_slot_medals')?.kk)risks.push('スロットの途中セーブ');
+   if(d[mem]&&local(mem))risks.push('２号の呼び名・誕生日・重なる記憶（会話は最新20往復）');
+   if(d[snack]&&local(snack)&&local(snack)!==d[snack])risks.push('２号のお菓子の参加ID');
+   if(d[vault]&&local(vault)&&local(vault).code!==d[vault].code)risks.push('日記の自動保存先と復元コード');
+   if(d[mem]&&!d[vault]&&local(vault)?.active)stage(vault,{...local(vault),active:false});
+   if(d.shii_rank_uid&&!('shii_rank_name' in d)&&local('shii_rank_uid')!==d.shii_rank_uid)stage('shii_rank_name',null);
+   for(const [k,b] of Object.entries(d)){
+     const a=local(k);
+     let next=merge(k,a,b);
+     if(k==='shii_gacha'&&a&&p.v===3&&!m.seen[p.id]&&!p.seen?.[m.id]){
+       next.t=Math.max(a.t,b.t);next.lx=Math.max(a.lx||0,b.lx||0)
+     }
+     if(k==='shii_gacha'&&a&&p.v===2){
+       // Older snapshots have no spending history.
+       next.t=a.t;next.lx=a.lx||0
+     }
+     stage(k,next)
+   }
+   m.seen[p.id]=p.seq;
+   for(const [id,n] of Object.entries(p.seen||{})){
+     check(/^(?:[\w-]{22}|old_[\w-]{43})$/.test(id)&&num(n));if(id!==m.id)m.seen[id]=Math.max(m.seen[id]||0,n)
+   }
+   stage(meta,m);
+   const details=[p.v===2?'旧コード（発行時に入っていた項目のみ）':new Date(p.at).toLocaleString('ja-JP')+' 作成'];
+   if(d.shii_xp)details.push(d.shii_xp.xp+' EXP');
+   if(d.shii_stamp)details.push('来訪 '+d.shii_stamp.total+' 回');
+   if(d.shii_gacha)details.push('ガチャ券 '+d.shii_gacha.t+' 枚・★3券 '+(d.shii_gacha.lx||0)+' 枚');
+   if(d.shii_rank_uid||d[magic])details.push('ランキング参加情報');
+   if(d[resume])details.push('スイーツマジックの続き');
+   if(d[talk])details.push('２号のなかよし度・お菓子・ことば帳');
+   if(d[mem])details.push('記憶と日記 '+(d[mem].days||[]).length+' 日分');
+   const summary=details.join('\n')+'\n\n図鑑とスタンプはまとめ、ベスト記録は良い方を残します。'+
+     (p.v===2&&local('shii_gacha')?'旧コードではこの端末のチケット残高を優先します。':'')+
+     (risks.length?'\n\n次の情報は引き継ぎ元を優先します。今の記録も必要なら、キャンセルして先に保存してください。\n・'+risks.join('\n・'):'')+
+     (changes.has(vault)?'\n日記の自動保存は２号で再開してください。':'')+
+     '\n\nほかのタブを閉じ、自分のコードであることを確認しましたか？ この端末に復元しますか？';
+   return {changes,old,summary}
+ }
+ function commit({changes,old}){
+   for(const [k,v] of old)check(LS.getItem(k)===v,'別の画面で記録が変わったよ。やり直してね。');
+   const done=[],set=(k,v)=>v===null?LS.removeItem(k):LS.setItem(k,v);
+   try{
+     // Apply shrinking records first. Reverse the exact writes if the quota is hit.
+     const cost=([k,v])=>(v||'').length-(old.get(k)||'').length;
+     for(const [k,v] of [...changes].sort((a,b)=>cost(a)-cost(b))){
+       set(k,v);done.push(k);check(LS.getItem(k)===v)
+     }
+   }catch(e){
+     let failed=false;
+     for(const k of done.reverse())try{set(k,old.get(k))}catch{failed=true}
+     throw Error(failed?'保存が中断されたよ。元の端末とファイルを消さずに残してね。':'保存できなかったよ。変更を取り消したので、ブラウザの空き容量を確認してね。')
+   }
+   try{sessionStorage.removeItem('shii_rank_sync');sessionStorage.setItem('shii_mvok','1')}catch{}
+ }
+ const box=$('mv'),ta=$('mv-code'),mm=$('mv-mm'),pass=$('mv-pass'),again=$('mv-again'),picker=$('mv-picker'),sc=box.querySelector('.zk__sc');
+ let busy=false,prevFocus=null,overflow,mode;
+ function message(s){mm.textContent=s;mm.scrollIntoView({block:'nearest'})}
+ function show(tab){
+   mode=tab;const incoming=tab==='to',ready=tab==='done';
+   for(const id of ['info','check','note','mk'])$('mv-'+id).hidden=incoming||ready;
+   for(const id of ['read','in','rs'])$('mv-'+id).hidden=!incoming;
+   $('mv-code-label').hidden=!(incoming||ready);
+   $('mv-lock').hidden=$('mv-actions').hidden=ready;
+   $('mv-out').hidden=!ready;
+   $('mv-from').setAttribute('aria-pressed',String(!incoming));$('mv-to').setAttribute('aria-pressed',String(incoming));
+   $('mv-hint').textContent=incoming?'作ったときの合言葉（旧コードは不要）':'新しく決める合言葉（８文字以上）';
+   pass.value=again.value=picker.value=ta.value=mm.textContent='';
+   ta.readOnly=ready;sc.scrollTop=0
+ }
+ function open(on){
+   if(busy)return;
+   if(on){
+     prevFocus=document.activeElement;overflow=[document.body.style.overflow,document.documentElement.style.overflow];
+     document.body.style.overflow=document.documentElement.style.overflow='hidden';
+     box.hidden=false;box.classList.add('is-on');show('from');$('mv-from').focus({preventScroll:true});
+   }else if(!box.hidden){
+     show('from');box.classList.remove('is-on');box.hidden=true;
+     [document.body.style.overflow,document.documentElement.style.overflow]=overflow;
+     prevFocus?.focus({preventScroll:true})
+   }
+ }
+ box.addEventListener('touchmove',e=>{if(!e.target.closest('.zk__sc'))e.preventDefault()},{passive:false});
+ box.addEventListener('click',e=>{if(e.target===box)open(false)});
+ box.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){e.stopPropagation();open(false)}
+   if(e.key==='Tab'){
+     const list=[...box.querySelectorAll('button,input,textarea,summary')].filter(b=>b.getClientRects().length&&!b.disabled);
+     if(!list.length)return;
+     if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1).focus()}
+     else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus()}
+   }
+ });
+ $('mv-x').onclick=()=>open(false);
+ $('menu-mv').addEventListener('click',()=>open(true));
+ $('zk-mvo')?.addEventListener('click',()=>open(true));
+ $('mv-from').onclick=()=>show('from');$('mv-to').onclick=()=>show('to');
+ function run(fn){
+   return async()=>{
+     if(busy)return;busy=true;
+     const fields=box.querySelectorAll('button,input,textarea');
+     fields.forEach(b=>b.disabled=true);
+     try{await fn()}catch(e){message(e.name==='Error'?e.message:'処理できなかったよ。コードの内容と保存容量を確認してね。')}
+     finally{fields.forEach(b=>b.disabled=false);busy=false}
+   }
+ }
+ if(new URLSearchParams(location.search).get("transfer")==="1"){open(true);try{history.replaceState(null,"",location.pathname+location.hash)}catch{}}
+ $('mv-mk').onclick=run(async()=>{
+   check(pass.value===again.value,'２つの合言葉が一致しないよ。');
+   message('暗号化しています…');
+   const code=await issue(pass.value);
+   show('done');ta.value=code;
+   message('できたよ！ ファイルを保存するか、全文をコピーして新しい端末へ移してね。長い場合はファイルがおすすめ。合言葉は別に控えてね。')
+ });
+ $('mv-copy').onclick=async()=>{
+   const value=ta.value;
+   try{
+     await navigator.clipboard.writeText(value);
+     if(mode==='done')message('コピーしました。貼り付け先で全文が入っているか確かめてね。')
+   }catch{
+     if(mode!=='done')return;
+     ta.focus();ta.select();ta.setSelectionRange(0,value.length);
+     message('自動コピーが使えないよ。選択した全文を手動でコピーするか、ファイルで保存してね。')
+   }
+ };
+ $('mv-download').onclick=()=>{
+   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([ta.value],{type:'text/plain;charset=utf-8'}));
+   a.href=url;a.download='Shii-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.txt';
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   message('保存先にファイルがあるか確認してね。新しい端末の「ファイルから読み込む」で開けるよ。')
+ };
+ $('mv-file').onclick=()=>{picker.value='';picker.click()};
+ picker.onchange=run(async()=>{
+   const file=picker.files[0];if(!file)return;
+   ta.value='';check(file.size<limit*1.5,'ファイルが大きすぎるよ。');
+   const s=(await file.text()).trim();check(/^SHII[23]\./.test(s),'引き継ぎファイルを選んでね。');
+   ta.value=s;message('ファイルを読み込んだよ。まだ記録は変更していないよ。')
+ });
+ $('mv-rs').onclick=run(async()=>{
+   message('記録を確認しています…');
+   const p=await unpack(ta.value,pass.value),step=plan(p);
+   if(!confirm(step.summary)){message('復元を取り消したよ。記録は変わっていないよ。');return}
+   commit(step);ta.value=pass.value='';message('復元しました。ページを読み込み直します。');location.reload()
+ });
 })();
 </script>
 <script>

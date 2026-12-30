@@ -81,11 +81,11 @@
     var g = gs(), t = today(), r = g.r || {};
     return { game: g.gd === t ? Math.min(5, g.gn || 0) : 0, memory: r.memory === t ? 1 : 0, tower: (r.tower === t ? 1 : 0) + (r.tower2 === t ? 1 : 0), reflex: (r.reflex === t ? 1 : 0) + (r.reflex2 === t ? 1 : 0), nine: (r.nine === t ? 1 : 0) + (r.nine2 === t ? 1 : 0), gattai: (r.gattai === t ? 1 : 0) + (r.gattai2 === t ? 1 : 0), slot: (r.slot === t ? 1 : 0) + (r.slot2 === t ? 1 : 0), daily: g.free === t ? 1 : 0 };
   }
-  function use(){ var g = gs(); if (g.t < 1) return false; g.t -= 1; wr('shii_gacha', g); return true; }
+  function use(){ var g = gs(); if (g.t < 1) return false; g.t -= 1; g.spent = (Math.max(0, Math.floor(+g.spent) || 0)) + 1; wr('shii_gacha', g); return true; }
   // ★3確定チケット（スタンプのごほうび）。shii_gacha.lx に枚数だけ足す（既存の形は変えない）
   function luxTk(){ return Math.max(0, Math.floor(+gs().lx) || 0); }
   function addLux(n){ var g = gs(); g.lx = luxTk() + Math.max(0, n | 0); wr('shii_gacha', g); return g.lx; }
-  function useLux(){ var g = gs(); if (luxTk() < 1) return false; g.lx = luxTk() - 1; wr('shii_gacha', g); return true; }
+  function useLux(){ var g = gs(); if (luxTk() < 1) return false; g.lx = luxTk() - 1; g.spentLux = (Math.max(0, Math.floor(+g.spentLux) || 0)) + 1; wr('shii_gacha', g); return true; }
 
   function best(key){ var v = rd(key); return v; }
   function setBest(key, v){ wr(key, v); }
