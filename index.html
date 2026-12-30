@@ -500,6 +500,17 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
   .quick a:hover, .quick a:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(224,116,150,.45); background: var(--white); }
   .quick a::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(255,255,255,.9); border-radius: 12px; pointer-events: none; }
   .quick a::after { content: "♡"; position: absolute; top: 7px; right: 10px; font-size: 12px; line-height: 1; color: var(--rose); opacity: .5; pointer-events: none; }
+  .quick a.quick__talk {
+    grid-column: 1 / -1; flex-direction: row; min-height: 64px; gap: 12px; padding: 10px 16px;
+    background: linear-gradient(115deg,#FFF4F8,#FFE2EE 58%,#F6EAFF); color: #793851;
+    border: 2px solid #F1A7C4; box-shadow: 0 4px 0 #D981A6, 0 7px 12px rgba(174,92,120,.1);
+  }
+  .quick a.quick__talk:hover, .quick a.quick__talk:active { background: #FFF5FA; box-shadow: 0 1px 0 #D981A6; }
+  .quick__talk .quick__i { flex: none; background: #FFF; color: #CD507F; }
+  .quick__talk .quick__i svg { width: 26px; height: 26px; }
+  .quick__talk-copy { text-align: left; line-height: 1.45; font-size: 16px; }
+  .quick__talk-copy small { display: block; font-size: 12px; color: #824461; letter-spacing: 0; }
+  .quick a.quick__talk::after { content: "›"; position: static; color: #B94275; font-size: 23px; opacity: 1; }
   .quick a.quick__play { background: linear-gradient(145deg, #FFF8E1, #FFE6A8); border: 2.5px solid #F2A93B; box-shadow: 0 4px 0 #D98A1F, 0 7px 12px rgba(217,138,31,.2); color: #7A4310; }
   .quick a.quick__play::before { border-color: rgba(255,255,255,.85); }
   .quick a.quick__play::after { content: "★"; color: #F2A93B; opacity: .9; }
@@ -1826,6 +1837,10 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
       <a href="#request"><span class="quick__i"><svg><use href="#note1"/></svg></span>歌リクエスト</a>
       <a href="#message"><span class="quick__i"><svg><use href="#mail"/></svg></span>メッセージ</a>
       <a href="songs.html"><span class="quick__i"><svg><use href="#note2"/></svg></span>歌えるリスト</a>
+      <a class="quick__talk" href="https://shii2-chat-preview.baystars1899.chatgpt.site/" referrerpolicy="no-referrer">
+        <span class="quick__i" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none"><path d="M4 17.8a9 9 0 0 1-2-5.6C2 6.9 6.8 3 13 3s11 3.9 11 9.2-4.8 9.2-11 9.2a13 13 0 0 1-4.5-.8L3 23z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 17C11.6 16 8 13.6 8 11a2.7 2.7 0 0 1 5-1.4 2.7 2.7 0 0 1 5 1.4c0 2.6-3.6 5-5 6Z" fill="currentColor"/></svg></span>
+        <span class="quick__talk-copy">2号トーク<small>AIのしぃちゃん2号とおしゃべり</small></span>
+      </a>
       <a class="quick__play" href="games.html"><span class="quick__i"><svg><use href="#cake"/></svg></span>しぃゲームズ</a>
       <a class="quick__play" href="gacha.html"><span class="quick__i"><svg><use href="#lolli"/></svg></span>ガチャ</a>
       <a class="quick__play js-zk" href="#"><span class="quick__i"><svg><use href="#book"/></svg></span>図鑑</a>
@@ -1887,6 +1902,10 @@ try{ if(!sessionStorage.getItem('shii_op') && !matchMedia('(prefers-reduced-moti
           <a href="#request"><span class="quick__i"><svg><use href="#note1"/></svg></span>歌リクエスト</a>
           <a href="#message"><span class="quick__i"><svg><use href="#mail"/></svg></span>メッセージ</a>
           <a href="songs.html"><span class="quick__i"><svg><use href="#note2"/></svg></span>歌えるリスト</a>
+          <a class="quick__talk" href="https://shii2-chat-preview.baystars1899.chatgpt.site/" referrerpolicy="no-referrer">
+            <span class="quick__i" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none"><path d="M4 17.8a9 9 0 0 1-2-5.6C2 6.9 6.8 3 13 3s11 3.9 11 9.2-4.8 9.2-11 9.2a13 13 0 0 1-4.5-.8L3 23z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 17C11.6 16 8 13.6 8 11a2.7 2.7 0 0 1 5-1.4 2.7 2.7 0 0 1 5 1.4c0 2.6-3.6 5-5 6Z" fill="currentColor"/></svg></span>
+            <span class="quick__talk-copy">2号トーク<small>AIのしぃちゃん2号とおしゃべり</small></span>
+          </a>
           <a class="quick__play" href="games.html"><span class="quick__i"><svg><use href="#cake"/></svg></span>しぃゲームズ</a>
           <a class="quick__play" href="gacha.html"><span class="quick__i"><svg><use href="#lolli"/></svg></span>ガチャ</a>
           <a class="quick__play js-zk" href="#"><span class="quick__i"><svg><use href="#book"/></svg></span>図鑑</a>
