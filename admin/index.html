@@ -1609,64 +1609,240 @@
   };
 
   initFontSegs();
-  // 件数だけを連携する。承認の操作と本文は登録ブラウザの専用画面に限定。
+  // ２号の承認はこの画面の中で完結。HPの合言葉は２号に送らない。
   const wordBadge=(function(){
-    const site='https://shii2-chat-preview.baystars1899.chatgpt.site';
-    const keyName='shii_panel_device_v1', proofName='shii_panel_badge_v1';
-    const button=$('wordsReview'), badge=$('wordsPending'), hint=$('wordsHint');
-    const incoming=/^#shii-pending=([a-f0-9]{64})$/.exec(location.hash);
-    if(incoming)history.replaceState(history.state,'',location.pathname+location.search);
-    let active=false, inFlight=false, revision=0, returned=incoming&&incoming[1];
-    function read(key){try{return localStorage.getItem(key)||''}catch{return ''}}
-    function save(key,v){try{if(v)localStorage.setItem(key,v);else localStorage.removeItem(key);return true}catch{return false}}
-    function valid(v){return /^[a-f0-9]{64}$/.test(v)}
-    function hex(data){return Array.from(new Uint8Array(data),n=>n.toString(16).padStart(2,'0')).join('')}
+    const entry=$('wordsReview'), badge=$('wordsPending'), hint=$('wordsHint');
+    const panel=document.createElement('dialog');
+    panel.id='shiiWordPanel';panel.setAttribute('aria-label','２号のことばの承認');
+    panel.style.cssText='width:min(96vw,560px);max-width:96vw;height:min(91dvh,840px);max-height:94vh;padding:0;border:1px solid #da88a4;border-radius:20px;background:#fff4f7;overscroll-behavior:contain;overflow:auto;margin:auto;';
+    document.body.append(panel);
+    const root=document.createElement('div');
+    panel.append(root);
+    const ui=root.attachShadow({mode:'open'});
+    ui.innerHTML=`<style>
+*{box-sizing:border-box}:host{display:block;margin:0;background:linear-gradient(160deg,#f8dce4,#faf2fa 56%,#f4eafc) fixed;color:#502b45;font:16px/1.7 -apple-system,"Hiragino Sans",sans-serif}main{max-width:560px;margin:auto;padding:0 14px 28px}h1{font:700 26px/1.6 "Yu Mincho",serif;margin:0 0 20px}header{font-weight:bold;color:#a83a65;font-size:14px;letter-spacing:.1em}article{background:#fff;border:1px solid #e9c9d6;border-radius:19px;padding:18px;box-shadow:0 4px 15px #6c2b5010;margin-bottom:13px}p{margin:0 0 15px;overflow-wrap:anywhere;white-space:pre-wrap}small,summary{font-size:13px;color:#89516a}button,a{font:inherit;cursor:pointer;color:#97305c}button,.btn{background:#fff6fa;border:1px solid #d983a6;border-radius:14px;padding:9px 12px;text-decoration:none;font-weight:bold;font-size:14px}button:disabled{opacity:.5}.btn,.main{display:block;text-align:center;background:#a93363;color:#fff;border-color:#a93363}nav{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}nav button{flex:auto}#msg{position:sticky;top:64px;z-index:2;border-radius:14px;background:#532942;color:#fff;padding:10px 14px}#msg:empty{display:none}textarea{resize:none;width:100%;font-size:16px;min-height:95px;margin:0 0 8px;color:#552040;background:#fff7fa;border:1px solid #edcbdb;border-radius:10px}footer{text-align:center;padding-top:16px;font-size:14px}section>.main{width:100%}hr{border:0;border-top:1px solid #f3d5df;margin:20px 0}time{float:right;font-size:12px;color:#825364}
+
+nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:18px}
+nav.tabs button{padding:10px 3px;white-space:nowrap}
+nav.tabs button:last-child{grid-column:1/-1}
+.terms{padding:6px 16px}.term{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0}
+.term+.term{border-top:1px solid #f1dce6}.term span{overflow-wrap:anywhere}.term button{flex-shrink:0;min-height:44px}
+.termForm{display:flex;gap:8px;margin:8px 0 12px}
+.termForm input{flex:1;min-width:0;font:inherit;color:inherit;border-radius:12px;padding:10px;border:1px solid #d790a9;background:#fff8fa}
+.termForm button{min-width:68px}
+small{display:block;font-size:14px;line-height:1.6;color:#81445e}
+h2{font-size:18px;margin:22px 0 10px}.paused{color:#96304c;font-weight:700}
+:focus-visible{outline:3px solid #754484;outline-offset:3px}
+[hidden]{display:none!important}
+    :host{min-height:100%;letter-spacing:normal;text-align:left}
+    header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;background:#fbeaf1}
+    header button{min-height:44px}article{padding:14px}nav.tabs button{font-size:clamp(12px,3.55vw,15px)}
+    input[type=password]{width:100%;border-radius:12px;border:1px solid #d983a6;padding:12px;color:#56263d;font:inherit;min-width:0}
+    #register{width:100%;margin:14px 0}#incoming{width:100%;margin:8px 0}
+    #msg{overflow-wrap:anywhere}button{min-height:42px}h1{font-size:23px;margin:12px 0}
+    </style><main><header><span>しぃちゃん２号</span><button type="button" id="back">しぃ管理に戻る</button></header>
+    <h1>ことばの承認</h1><p role="status" id="msg"></p><button id="incoming" class="main" hidden></button><section></section></main>`;
+    const title=ui.querySelector('h1'),area=ui.querySelector('section'),note=ui.querySelector('#msg'),banner=ui.querySelector('#incoming');
+    let selected='pending',all=[],terms=[],nonce='',active=false,revision=0,latest=0,polling=false;
+    const flag='shii_words_linked';
+    function linked(){try{return localStorage.getItem(flag)==='yes'}catch{return false}}
+    function mark(v){try{if(v)localStorage.setItem(flag,'yes');else localStorage.removeItem(flag)}catch{}}
     function show(message,n){
       hint.textContent=message;
       badge.hidden=!(n>0);badge.textContent=n>0?String(n):'';
     }
-    function visible(){return active&&!document.hidden&&!$('mainView').hidden&&!$('panel').hidden}
-    async function refresh(){
-      if(!visible()||inFlight)return;
-      const device=read(keyName), proof=read(proofName), seq=revision;
-      if(!valid(device)||!valid(proof)){show('ことばの提案を確認');return}
-      inFlight=true;
-      const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),9000);
+    function count(n){show(n?'ことばの提案 '+n+'件':'承認待ちなし',n)}
+    const apiURL='https://shii2-chat-preview.baystars1899.chatgpt.site/api/panel-words';
+    const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+    async function deviceKey(){
+      const db=await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('shii_words_approval',1);
+        req.onupgradeneeded=()=>req.result.createObjectStore('device');
+        req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+      });
       try{
-        const r=await fetch(site+'/api/panel-count',{headers:{'X-Panel-Badge':device+'.'+proof},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
-        if(seq!==revision||proof!==read(proofName))return;
-        if(r.status===403){save(proofName,'');show('開いて再連携');return}
-        if(!r.ok)throw Error();
-        const {total}=await r.json();
-        if(!Number.isSafeInteger(total)||total<0)throw Error();
-        if(seq===revision)show(total?'ことばの提案 '+total+'件':'承認待ちなし',total)
-      }catch{if(seq===revision)show('件数を取得できません')}
-      finally{clearTimeout(timer);inFlight=false}
+        const cached=await new Promise((resolve,reject)=>{
+          const req=db.transaction('device').objectStore('device').get('key');
+          req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+        });
+        if(cached)return cached;
+        const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+        const device={pub:b64(await crypto.subtle.exportKey('raw',pair.publicKey)),key:pair.privateKey};
+        return await new Promise((resolve,reject)=>{
+          const t=db.transaction('device','readwrite');
+          const store=t.objectStore('device'),check=store.get('key');
+          check.onsuccess=()=>{if(!check.result)store.add(device,'key')};
+          t.oncomplete=()=>resolve(check.result||device);t.onabort=()=>reject(t.error);
+        });
+      }finally{db.close()}
     }
-    button.onclick=async function(){
-      if(!active)return;
-      let panel='open';
+    async function send(op,payload){
+      let device;
+      try{device=await deviceKey()}catch{throw Error('このブラウザでは端末登録を保存できません。通常のSafariかChromeで開いてください。')}
+      const message=JSON.stringify({aud:'shii-admin/words/v1',at:Date.now(),op,pub:device.pub,nonce:op==='edit'?nonce:'',payload});
+      const signature=b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},device.key,new TextEncoder().encode(message)));
+      const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);
       try{
-        let device=read(keyName);
-        if(!valid(device)){save(proofName,'');device=hex(crypto.getRandomValues(new Uint8Array(32)));if(!save(keyName,device))throw Error()}
-        if(!valid(read(proofName)))panel=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(device)));
-      }catch{}
-      if(active)location.assign(site+'/review?panel='+panel);
+        const res=await fetch(apiURL,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+          signal:abort.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({message,signature})});
+        const data=await res.json();
+        if(!res.ok)throw Object.assign(Error(data.error||'もう一度お試しください。'),{status:res.status});
+        return data;
+      }catch(e){if(e.status)throw e;throw Error('通信できませんでした。少し待ってから再読込してください。')}
+      finally{clearTimeout(timer)}
+    }
+
+function el(root,tag,str,cls=''){const n=document.createElement(tag);n.textContent=str;n.className=cls;root.append(n);return n}
+const card=()=>el(area,'article','');
+function button(root,t,fn,primary=false){
+ const n=el(root,'button',t,primary?'main':'');
+ n.onclick=async()=>{n.disabled=true;note.textContent='';try{await fn()}catch(e){note.textContent=e.message}finally{n.disabled=false}};
+ return n
+}
+
+    function enroll(){
+      mark(false);show('招待コードを登録');nonce='';terms=[];all=[];banner.hidden=true;
+      area.replaceChildren();title.textContent='承認する端末の登録';
+      const c=card();
+      el(c,'p','ヒロさんから届いた招待コードを貼り付けてください。案内文ごと貼り付けても登録できます。');
+      const input=el(c,'input','');input.type='password';input.autocomplete='off';input.spellcheck=false;
+      input.placeholder='招待コード';input.setAttribute('aria-label','招待コード');
+      button(c,'この端末で承認する',async()=>{
+        const found=input.value.match(/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/i);
+        if(!found)throw Error('招待コードを貼り付けてください。');
+        if(!confirm('このブラウザを登録しますか？ 以前の端末では承認できなくなります。'))return;
+        const current=revision;await send('register',{invite:found[0].toLowerCase()});
+        input.value='';mark(true);if(current===revision&&panel.open)await review()
+      },true).id='register';
+      el(c,'small','招待コードは発行から24時間以内に１回だけ使えます。登録は90日間有効です。以前の承認画面で登録済みの方も、こちらでは新しいコードが必要です。');
+      button(area,'登録状態を再確認',review)
+    }
+    async function refresh(){
+      if(!active||document.hidden||$('mainView').hidden||$('panel').hidden||!linked()||polling)return;
+      const current=revision;polling=true;
+      try{
+        const data=await send('count');
+        if(current!==revision)return;
+        count(data.total);
+        if(panel.open&&data.latest>latest){banner.hidden=false;banner.textContent='新しい提案　承認待ち '+data.total+'件を見る'}
+      }catch(e){
+        if(current!==revision)return;
+        if(e.status===403){mark(false);show('招待コードを再登録');if(panel.open)enroll()}
+        else show('件数を取得できません')
+      }finally{polling=false}
+    }
+    async function review(){
+      const current=++revision;
+      note.textContent='';banner.hidden=true;
+      try{
+        const data=await send('list');
+        if(current!==revision||!panel.open||!active)return;
+        all=data.rows;terms=data.terms;nonce=data.nonce;mark(true);
+        const pending=all.filter(r=>r.status==='pending');
+        latest=pending.reduce((n,r)=>Math.max(n,r.id),0);
+        count(pending.length);render();panel.scrollTop=0;
+      }catch(e){
+        if(current!==revision||!panel.open)return;
+        if(e.status===403){enroll();return}
+        note.textContent=e.message;area.replaceChildren();button(area,'再読込',review,true)
+      }
+    }
+    async function api(route,body){
+      if(route!=='review'||!panel.open||!active||!nonce)throw Error('再読込してください。');
+      try{return await send('edit',body)}
+      catch(e){if(panel.open&&active)await review();throw e}
+    }
+function manageTerms(){
+ const box=card();
+ const label=el(box,'label','追加したいNGワード');label.htmlFor='newTerm';
+ const form=el(box,'form','','termForm');
+ const input=el(form,'input','');input.id='newTerm';input.maxLength=32;
+ input.placeholder='2〜32文字';input.autocomplete='off';input.required=true;
+ const add=el(form,'button','追加','main');add.type='submit';
+ const error=el(box,'small','','paused');error.setAttribute('role','alert');
+ el(box,'small','言葉の一部に含まれる場合も止まります。ひらがなとカタカナ、英字の大小、間に入れた空白や記号は区別しません。');
+ el(box,'hr','');el(box,'small','登録すると、会話・返事・提案・調べものに適用します。公開中の返事も一時停止し、解除すると再び使えます。トークを開き直すとすぐに反映されます。開いたままのときは、前回の確認から30秒以上たつと、次の送信時に設定を読み直します。');
+ el(box,'small','端末で判定するため照合用データを配信します。個人情報や秘密の言葉は登録しないでください。');
+ form.onsubmit=async e=>{
+  e.preventDefault();if(add.disabled)return;
+  const term=input.value.trim();error.textContent=note.textContent='';
+  add.disabled=input.disabled=true;
+  try{
+   await api('review',{action:'block',term});await review();note.textContent='NGワードを追加しました。'
+  }catch(err){note.textContent=err.message}
+  finally{add.disabled=input.disabled=false}
+ };
+ el(area,'h2','追加したNGワード　'+terms.length+' / 100');
+ const list=el(area,'article','','terms');
+ if(!terms.length)el(list,'div','追加した言葉はまだありません。','term');
+ for(const row of terms){
+  const line=el(list,'div','','term');el(line,'span',row.term);
+  const b=button(line,'解除',async()=>{
+   if(!confirm('「'+row.term+'」をNGワードから外しますか？'))return;
+   await api('review',{action:'unblock',id:row.id});await review();note.textContent='NGワードを解除しました。'
+  });
+  b.setAttribute('aria-label',row.term+' を解除')
+ }
+ el(area,'small','暴言や性的な表現などの基本チェックは常に有効です。');
+}
+function render(){
+ area.replaceChildren();panel.scrollTop=0;
+ title.textContent=selected==='terms'?'NGワードの設定':'ことばの承認';
+ const nav=el(area,'nav','','tabs');nav.setAttribute('aria-label','管理する項目');
+ for(const [state,label] of [['pending','承認待ち'],['approved','公開中'],['hidden','非公開']]){
+  button(nav,label+' '+all.filter(x=>x.status===state).length,()=>{selected=state;render()},selected===state).setAttribute('aria-pressed',String(selected===state))
+ }
+ button(nav,'NGワードの設定　'+terms.length+'件',()=>{selected='terms';render()},selected==='terms').setAttribute('aria-pressed',String(selected==='terms'));
+ if(selected==='terms')return manageTerms();
+ el(area,'p','承認した組み合わせは、ほかの人が同じ言葉を送ったときにも使われます。個人情報や、本人の発言と紛らわしい提案は見送ってください。');
+ const rows=all.filter(x=>x.status===selected);
+ if(!rows.length)el(card(),'div','ここに表示する言葉はまだありません。');
+ for(const row of rows){
+  const box=card();el(box,'time',new Date(row.updated).toLocaleDateString('ja-JP'));el(box,'small','リスナーの言葉');el(box,'p',row.phrase);el(box,'small','2号の返事');el(box,'p',row.reply);
+  if(row.blocked)el(box,'small','NGワードを含むため、公開を停止しています。','paused');
+  const bar=el(box,'nav','');
+  const action=(name,label,question,ok,primary)=>button(bar,label,async()=>{
+   if(!confirm(question))return;
+   await api('review',{id:row.id,version:row.updated,action:name});await review();note.textContent=ok;
+  },primary);
+  if(row.status==='approved')action('hide','非公開に戻す','みんなの会話での使用を止めますか？','非公開にしました。');
+  else{
+   action('reject',row.status==='pending'?'見送る':'削除','この提案を削除しますか？','提案を削除しました。');
+   if(!row.blocked)action('approve',row.status==='pending'?'承認して公開':'再公開','この返事をみんなの会話で使えるようにしますか？','公開しました。',true);
+  }
+ }
+ button(area,'再読込',review,true);
+ el(area,'small','この画面を開いている間、約1分ごとに新しい提案をお知らせします。承認権限は登録から90日間有効です。');
+}
+
+    function clear(){
+      revision++;nonce='';latest=0;selected='pending';all=[];terms=[];
+      area.replaceChildren();banner.hidden=true;note.textContent='';
+    }
+    ui.querySelector('#back').onclick=()=>panel.close();
+    panel.addEventListener('close',()=>{clear();refresh()});
+    entry.onclick=()=>{
+      if(!active||panel.open)return;
+      clear();title.textContent='ことばの承認';area.textContent='確認しています…';panel.showModal();review();
     };
+    banner.onclick=()=>{
+      if(ui.querySelector('#newTerm')?.value&&!confirm('入力中の言葉を閉じて、提案を見ますか？'))return;
+      selected='pending';review();
+    };
+    window.addEventListener('pagehide',()=>{if(panel.open)panel.close();clear()});
     document.addEventListener('visibilitychange',refresh);
     window.addEventListener('pageshow',refresh);
-    window.addEventListener('storage',e=>{if(e.key===proofName||e.key===keyName)refresh()});
     new MutationObserver(refresh).observe($('panel'),{attributes:true,attributeFilter:['hidden']});
     setInterval(refresh,60000);
     return {
       ready:function(){
         if($('mainView').hidden)return;
-        if(returned&&valid(read(keyName)))save(proofName,returned);
-        returned=null;active=true;button.hidden=false;refresh();
+        active=true;entry.hidden=false;
+        if(!linked())show('ことばの提案を確認');
+        refresh()
       },
       reset:function(){
-        active=false;revision++;returned=null;button.hidden=true;
-        save(proofName,'');save(keyName,'');show('ことばの提案を確認');
+        active=false;entry.hidden=true;if(panel.open)panel.close();clear();show('ことばの提案を確認')
       }
     };
   })();
