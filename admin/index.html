@@ -185,6 +185,8 @@
   .panel .lb{font-family:var(--maru);font-weight:700;font-size:19px;line-height:1.3}
   .panel .st{font-family:var(--sans);font-weight:500;font-size:12.5px;letter-spacing:.02em;color:var(--sub);line-height:1.4;min-height:1.4em}
   .panel .n{position:absolute;top:-10px;right:-6px;min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:var(--peri);color:#fff;font-family:var(--sans);font-size:14px;font-weight:800;line-height:26px;text-align:center;letter-spacing:0}
+  #wordsReview .lb{font-size:clamp(14px,4.52vw,19px);letter-spacing:0;white-space:nowrap}
+  #wordsReview .st{letter-spacing:0}
   .panel .wide{grid-column:1/-1;min-height:112px}
   .backbar{position:sticky;top:0;z-index:20;margin:0 -20px;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:rgba(246,228,233,.94);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:12px}
   .backbar button{flex:none;height:52px;padding:0 18px;font-size:16px;background:var(--white);color:var(--ink);box-shadow:3px 3px 0 var(--peri)}
@@ -209,6 +211,7 @@
       <button type="button" data-t="song"><span class="ic">♪</span><span class="lb">歌える曲</span><span class="st" id="tlSong">曲を足す・直す</span></button>
       <button type="button" data-t="req"><span class="ic">♡</span><span class="lb">リクエスト</span><span class="n" id="reqN" hidden>0</span><span class="st" id="tlReq">届いた歌のお願い</span></button>
       <button type="button" data-t="msg"><span class="ic">✉</span><span class="lb">メッセージ</span><span class="n" id="msgN" hidden>0</span><span class="st" id="tlMsg">匿名メッセージ</span></button>
+      <button type="button" id="wordsReview" hidden><span class="ic" aria-hidden="true">❀</span><span class="lb">２号の承認待ち</span><span class="n" id="wordsPending" hidden></span><span class="st" id="wordsHint" aria-live="polite">ことばの提案を確認</span></button>
       <button type="button" data-t="post"><span class="ic">✕</span><span class="lb">Xのポスト</span><span class="st">HPにのせる</span></button>
       <button type="button" data-t="sch"><span class="ic">◷</span><span class="lb">予定表の画像</span><span class="st">画像をつくる</span></button>
       <button type="button" data-t="wall"><span class="ic">✿</span><span class="lb">ごほうび壁紙</span><span class="st">スタンプの壁紙</span></button>
@@ -686,7 +689,7 @@
   }
   function loadReq(){
     say($('reqMsg'),'');
-    return rcall('list').then(function(d){ req.items=d.items||[]; req.open=d.open!==false; renderOpen(); renderReq(); })
+    return rcall('list').then(function(d){ wordBadge.ready(); req.items=d.items||[]; req.open=d.open!==false; renderOpen(); renderReq(); })
       .catch(function(e){ $('reqList').innerHTML='<li class="empty">読み込めませんでした</li>'; $('openText').textContent=''; fail(e,$('reqMsg')); });
   }
   $('openToggle').onclick=function(){
@@ -1606,8 +1609,69 @@
   };
 
   initFontSegs();
+  // 件数だけを連携する。承認の操作と本文は登録ブラウザの専用画面に限定。
+  const wordBadge=(function(){
+    const site='https://shii2-chat-preview.baystars1899.chatgpt.site';
+    const keyName='shii_panel_device_v1', proofName='shii_panel_badge_v1';
+    const button=$('wordsReview'), badge=$('wordsPending'), hint=$('wordsHint');
+    const incoming=/^#shii-pending=([a-f0-9]{64})$/.exec(location.hash);
+    if(incoming)history.replaceState(history.state,'',location.pathname+location.search);
+    let active=false, inFlight=false, revision=0, returned=incoming&&incoming[1];
+    function read(key){try{return localStorage.getItem(key)||''}catch{return ''}}
+    function save(key,v){try{if(v)localStorage.setItem(key,v);else localStorage.removeItem(key);return true}catch{return false}}
+    function valid(v){return /^[a-f0-9]{64}$/.test(v)}
+    function hex(data){return Array.from(new Uint8Array(data),n=>n.toString(16).padStart(2,'0')).join('')}
+    function show(message,n){
+      hint.textContent=message;
+      badge.hidden=!(n>0);badge.textContent=n>0?String(n):'';
+    }
+    function visible(){return active&&!document.hidden&&!$('mainView').hidden&&!$('panel').hidden}
+    async function refresh(){
+      if(!visible()||inFlight)return;
+      const device=read(keyName), proof=read(proofName), seq=revision;
+      if(!valid(device)||!valid(proof)){show('ことばの提案を確認');return}
+      inFlight=true;
+      const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),9000);
+      try{
+        const r=await fetch(site+'/api/panel-count',{headers:{'X-Panel-Badge':device+'.'+proof},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
+        if(seq!==revision||proof!==read(proofName))return;
+        if(r.status===403){save(proofName,'');show('開いて再連携');return}
+        if(!r.ok)throw Error();
+        const {total}=await r.json();
+        if(!Number.isSafeInteger(total)||total<0)throw Error();
+        if(seq===revision)show(total?'ことばの提案 '+total+'件':'承認待ちなし',total)
+      }catch{if(seq===revision)show('件数を取得できません')}
+      finally{clearTimeout(timer);inFlight=false}
+    }
+    button.onclick=async function(){
+      if(!active)return;
+      let panel='open';
+      try{
+        let device=read(keyName);
+        if(!valid(device)){save(proofName,'');device=hex(crypto.getRandomValues(new Uint8Array(32)));if(!save(keyName,device))throw Error()}
+        if(!valid(read(proofName)))panel=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(device)));
+      }catch{}
+      if(active)location.assign(site+'/review?panel='+panel);
+    };
+    document.addEventListener('visibilitychange',refresh);
+    window.addEventListener('pageshow',refresh);
+    window.addEventListener('storage',e=>{if(e.key===proofName||e.key===keyName)refresh()});
+    new MutationObserver(refresh).observe($('panel'),{attributes:true,attributeFilter:['hidden']});
+    setInterval(refresh,60000);
+    return {
+      ready:function(){
+        if($('mainView').hidden)return;
+        if(returned&&valid(read(keyName)))save(proofName,returned);
+        returned=null;active=true;button.hidden=false;refresh();
+      },
+      reset:function(){
+        active=false;revision++;returned=null;button.hidden=true;
+        save(proofName,'');save(keyName,'');show('ことばの提案を確認');
+      }
+    };
+  })();
   function start(){ $('keyView').hidden=true; $('mainView').hidden=false; openPanel(); loadReq(); loadM(); loadPosts(); loadSongs(); }
-  function showKey(t){ $('mainView').hidden=true; $('keyView').hidden=false; say($('keyMsg'),t||'',!!t); }
+  function showKey(t){ wordBadge.reset(); $('mainView').hidden=true; $('keyView').hidden=false; say($('keyMsg'),t||'',!!t); }
   $('saveKey').onclick=function(){ var v=$('key').value.trim(); if(!v){ say($('keyMsg'),'合言葉が空っぽです',true); return; } setPass(v); $('key').value=''; start(); };
   $('key').addEventListener('keydown',function(e){ if(e.key==='Enter') $('saveKey').click(); });
 
