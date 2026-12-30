@@ -1599,7 +1599,7 @@
     var d=txCollect(), bad=d.links.filter(function(l){ return !/^https?:\/\//.test(l.u); });
     if(bad.length){ say($('txMsg'),'リンクは https:// からはじまるものを入れてね',true); return; }
     var b=$('txSave'); b.disabled=true; say($('txMsg'),'保存しています…');
-    call('shii_texts_admin',{p_action:'save',p_data:d}).then(function(r){ txFill(r||{}); var ok=!d.danmaku.length||(r&&Array.isArray(r.danmaku)&&r.danmaku.join('\n')===d.danmaku.join('\n')); if(!ok){ say($('txMsg'),'ほかの文面は保存できましたが、弾幕だけ保存できませんでした。ヒロさんに連絡してね',true); return; } say($('txMsg'),'保存しました！HPにすぐ出ます（開いている人は読み込み直すと変わります）'); })
+    call('shii_texts_admin',{p_action:'save',p_data:d}).then(function(r){ txFill(r||{}); var ok=!d.danmaku.length||(r&&Array.isArray(r.danmaku)&&r.danmaku.join('\n')===d.danmaku.join('\n')); if(!ok){ say($('txMsg'),'ほかの文面は保存しました。弾幕だけ保存できませんでした。時間をおいてもう一度お試しください。',true); return; } say($('txMsg'),'保存しました！HPにすぐ出ます（開いている人は読み込み直すと変わります）'); })
       .catch(function(e){ fail(e,$('txMsg')); }).then(function(){ b.disabled=false; });
   };
   $('txReset').onclick=function(){
@@ -1704,7 +1704,7 @@ function button(root,t,fn,primary=false){
       mark(false);show('招待コードを登録');nonce='';terms=[];all=[];banner.hidden=true;
       area.replaceChildren();title.textContent='承認する端末の登録';
       const c=card();
-      el(c,'p','ヒロさんから届いた招待コードを貼り付けてください。案内文ごと貼り付けても登録できます。');
+      el(c,'p','招待コードを貼り付けてください。案内文ごと貼り付けても登録できます。');
       const input=el(c,'input','');input.type='password';input.autocomplete='off';input.spellcheck=false;
       input.placeholder='招待コード';input.setAttribute('aria-label','招待コード');
       button(c,'この端末で承認する',async()=>{
