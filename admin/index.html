@@ -1639,6 +1639,19 @@ h2{font-size:18px;margin:22px 0 10px}.paused{color:#96304c;font-weight:700}
     header button{min-height:44px}article{padding:14px}nav.tabs button{font-size:clamp(12px,3.55vw,15px)}
     #incoming{width:100%;margin:8px 0}
     #msg{overflow-wrap:anywhere}button{min-height:42px}h1{font-size:23px;margin:12px 0}
+    .quizTop,.quizChoice,.quizChoice label{display:flex;align-items:center;gap:8px}
+    .quizTop{justify-content:space-between}.quizTop strong,.live{color:#95315b}
+    .quizNew{width:100%;margin:12px 0;font-size:16px}
+    .quizInput{border-radius:11px;border:1px solid #d9a6ba;background:#fffafd;color:#502b45;min-width:0;width:100%;padding:10px;font:inherit;line-height:1.45;min-height:44px}
+    .quizInput.search{background:white;margin:12px 0}
+    textarea.quizInput{min-height:74px;margin:0;display:block}
+    .quizChoice{margin:8px 0}.quizChoice label{min-height:46px;cursor:pointer;gap:4px;font-weight:700}
+    .quizChoice input[type=radio]{width:22px;height:22px;accent-color:#ac3062;margin:0}
+    .quizChoice:has(:checked) .quizInput{background:#fff1f5;border-color:#b5406a}
+    .quizLabel,.quizRow strong{display:block;overflow-wrap:anywhere;font-weight:700}
+    .quizLabel{margin:14px 0 5px}.quizLabel:first-child{margin-top:0}
+    .quizRow small{overflow-wrap:anywhere}.quizRow nav,.quizActions{margin-bottom:0}
+    .quizRow nav button{padding:6px 14px}.quizActions button{padding:10px 5px}
     </style><main><header><span>しぃちゃん２号</span><button type="button" id="back">しぃ管理に戻る</button></header>
     <h1>ことばの承認</h1><p role="status" id="msg"></p><button id="incoming" class="main" hidden></button><section></section></main>`;
     const title=ui.querySelector('h1'),area=ui.querySelector('section'),note=ui.querySelector('#msg'),banner=ui.querySelector('#incoming');
@@ -1682,7 +1695,7 @@ function button(root,t,fn,primary=false){
 }
 
     async function refresh(){
-      if(!active||document.hidden||$('mainView').hidden||$('panel').hidden||polling)return;
+      if(quizMode||!active||document.hidden||$('mainView').hidden||$('panel').hidden||polling)return;
       const current=revision;polling=true;
       try{
         const data=await send('count');
@@ -1777,11 +1790,124 @@ function render(){
  el(area,'small','この画面を開いている間、約1分ごとに新しい提案をお知らせします。');
 }
 
+    const quizTile=document.createElement('button');
+    quizTile.type='button';quizTile.id='quizManage';quizTile.hidden=true;
+    quizTile.innerHTML='<span class="ic" aria-hidden="true">？</span><span class="lb" style="font-size:clamp(14px,4.5vw,19px)">２号のクイズ</span><span class="st">問題をつくる・直す</span>';
+    entry.after(quizTile);
+    let quizMode=false,bank=null,dirty=false,saving=false;
+    const mayLeave=()=>!saving&&(!dirty||confirm('入力中の変更を破棄しますか？'));
+    panel.addEventListener('cancel',e=>{if(quizMode&&!mayLeave())e.preventDefault()});
+    quizTile.onclick=()=>{
+      if(!active||panel.open)return;
+      clear();quizMode=true;panel.setAttribute('aria-label','２号のクイズ');
+      title.textContent='２号のクイズ';panel.showModal();loadQuizzes()
+    };
+    async function loadQuizzes(){
+      const current=++revision;
+      area.textContent='問題を読み込んでいます…';note.textContent='';
+      try{
+        const result=await send('quizList');
+        if(current!==revision||!quizMode||!panel.open)return;
+        bank=result;quizList()
+      }catch(e){
+        if(current!==revision||!panel.open)return;
+        area.replaceChildren();note.textContent=e.message;button(area,'再読込',loadQuizzes,true)
+      }
+    }
+    async function saveQuiz(change,message){
+      if(saving||!quizMode||!bank)return;
+      saving=true;const current=revision;
+      const controls=Array.from(area.querySelectorAll('button,input,textarea')).filter(n=>!n.disabled);
+      controls.forEach(n=>n.disabled=true);
+      note.textContent='保存しています…';
+      try{
+        const result=await send('quizEdit',{version:bank.version,...change});
+        if(current!==revision||!panel.open)return;
+        bank=result;quizList();note.textContent=message
+      }catch(e){
+        if(current!==revision||!panel.open)return;
+        note.textContent=e.message;
+        if(e.status===409)button(note,'最新の一覧を開く',()=>{if(mayLeave())return loadQuizzes()})
+      }finally{
+        if(current===revision){saving=false;controls.forEach(n=>n.disabled=false)}
+      }
+    }
+    function quizList(){
+      dirty=false;area.replaceChildren();note.textContent='';title.textContent='２号のクイズ';
+      panel.scrollTop=0;
+      const count=bank.items.filter(q=>q.live&&!q.blocked).length;
+      const top=el(area,'div','','quizTop');
+      el(top,'strong','出題中 '+count+'問');
+      el(top,'small','保存済み '+bank.items.length+' / 200問');
+      button(area,'＋ 問題をつくる',()=>quizEditor(),true).classList.add('quizNew');
+      el(area,'small','公開した問題は「遊ぶ」→「クイズ」に登場します。選択肢は毎回シャッフルされます。');
+      const find=el(area,'input','','quizInput search');find.type='search';find.placeholder='問題を検索';find.setAttribute('aria-label','問題を検索');
+      const list=el(area,'div','');
+      const renderRows=()=>{
+        list.replaceChildren();
+        const query=find.value.trim().normalize('NFKC').toLowerCase();
+        for(const q of bank.items){
+          if(!q.question.normalize('NFKC').toLowerCase().includes(query))continue;
+          const row=el(list,'article','','quizRow');
+          el(row,'small',!q.live?'下書き':q.blocked?'NGワードのため出題停止中':'公開中',q.live&&!q.blocked?'live':'paused');
+          el(row,'strong',q.question);
+          el(row,'small','正解　'+q.choices[q.correct]);
+          const nav=el(row,'nav','');
+          button(nav,'編集',()=>quizEditor(q));
+          button(nav,q.live?'非公開にする':'公開する',()=>{
+            if(!confirm('「'+q.question+'」を'+(q.live?'非公開にしますか？':'公開しますか？')))return;
+            return saveQuiz({...q,action:'save',live:!q.live},q.live?'下書きに戻しました。':'公開しました。')
+          },!q.live)
+        }
+        if(!list.childElementCount)el(list,'p',query?'該当する問題はありません。':'最初の１問をつくってみよう。')
+      };
+      find.oninput=renderRows;renderRows()
+    }
+    function quizEditor(q){
+      dirty=false;area.replaceChildren();panel.scrollTop=0;note.textContent='';
+      title.textContent=q?'問題を編集':'問題をつくる';
+      const body=el(area,'article','','quizEdit');
+      const field=(label,value,placeholder,id)=>{
+        const line=el(body,'label',label,'quizLabel');line.htmlFor=id;
+        const t=el(body,'textarea','','quizInput');t.id=id;t.maxLength=64;t.rows=2;t.value=value||'';t.placeholder=placeholder;
+        return t
+      };
+      const question=field('問題文',''+(q?.question||''),'例　しぃが配信でよく言う言葉は？','quizQuestion');
+      el(body,'strong','選択肢と正解','quizLabel');
+      el(body,'small','正解の左にある丸を１つ選んでね。各16文字まで。');
+      const radios=[];
+      const choices=['Ａ','Ｂ','Ｃ'].map((letter,i)=>{
+        const line=el(body,'div','','quizChoice');
+        const label=el(line,'label','');
+        const radio=el(label,'input','');radio.type='radio';radio.name='answer';radio.setAttribute('aria-label',letter+'を正解にする');radio.checked=q?.correct===i;radios.push(radio);
+        el(label,'span',letter);
+        const t=el(line,'input','','quizInput');t.type='text';t.maxLength=16;t.value=q?.choices[i]||'';t.placeholder='選択肢'+letter;t.setAttribute('aria-label',t.placeholder);return t
+      });
+      const extra=field('答え合わせのひとこと（任意）',q?.note,'正解したときも、間違えたときも表示されます','quizNote');
+      el(body,'small','問題文とひとことは各64文字まで。個人情報や秘密の言葉は入れないでね。');
+      body.oninput=()=>{dirty=true};
+      const saveAs=live=>{
+        const entry={action:'save',id:q?.id??null,question:question.value.trim(),choices:choices.map(t=>t.value.trim()),correct:radios.findIndex(t=>t.checked),note:extra.value.trim(),live};
+        const missing=[question,...choices].find(t=>!t.value.trim());
+        if(missing){missing.focus();note.textContent='問題文と３つの選択肢を入力してください。';return}
+        if(entry.correct===-1){radios[0].focus();note.textContent='正解を１つ選んでください。';return}
+        if(live&&!confirm('「'+entry.question+'」\n正解は「'+entry.choices[entry.correct]+'」で公開しますか？'))return;
+        if(!live&&q?.live&&!confirm('この問題を非公開にして下書きに戻しますか？'))return;
+        return saveQuiz(entry,live?'クイズを公開しました。':'下書きに保存しました。')
+      };
+      const actions=el(body,'nav','','quizActions');
+      button(actions,q?.live?'下書きに戻す':'下書き保存',()=>saveAs(false));
+      button(actions,q?.live?'更新して公開':'保存して公開',()=>saveAs(true),true);
+      const foot=el(area,'nav','');
+      button(foot,'一覧に戻る',()=>{if(mayLeave())quizList()});
+      if(q&&!q.live)button(foot,'下書きを削除',()=>{if(confirm('「'+q.question+'」を削除しますか？ 元には戻せません。'))return saveQuiz({action:'remove',id:q.id},'下書きを削除しました。')})
+    }
     function clear(){
+      quizMode=false;bank=null;dirty=false;saving=false;panel.setAttribute("aria-label","２号のことばの承認");
       revision++;latest=0;selected='pending';all=[];terms=[];
       area.replaceChildren();banner.hidden=true;note.textContent='';
     }
-    ui.querySelector('#back').onclick=()=>panel.close();
+    ui.querySelector('#back').onclick=()=>{if(!quizMode||mayLeave())panel.close()};
     panel.addEventListener('close',()=>{clear();refresh()});
     entry.onclick=()=>{
       if(!active||panel.open)return;
@@ -1799,11 +1925,11 @@ function render(){
     return {
       ready:function(){
         if($('mainView').hidden)return;
-        active=true;entry.hidden=false;
+        active=true;entry.hidden=quizTile.hidden=false;
         refresh()
       },
       reset:function(){
-        active=false;entry.hidden=true;if(panel.open)panel.close();clear();show('ことばの提案を確認')
+        active=false;entry.hidden=quizTile.hidden=true;if(panel.open)panel.close();clear();show('ことばの提案を確認')
       }
     };
   })();
