@@ -350,7 +350,7 @@
     <h2>🌈 今月のガチャ限定 <small class="ex__p" id="ex-p"></small></h2>
     <div class="ex__g" id="ex-g"></div>
     <p class="ex__n" id="ex-n"></p>
-    <p class="ex__s">毎月、その月にしか出ないスイーツが登場するよ！出る確率は合わせて <b id="ex-pr">8%</b>（この中のどれかが出るよ）。月がかわると出なくなって、来年のその月にまた会えるよ。<br>クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。</p>
+    <p class="ex__s">毎月、その月にしか出ないスイーツが登場するよ！出る確率は合わせて <b id="ex-pr">8%</b>（この中のどれかが出るよ）。月がかわると出なくなって、来年のその月にまた会えるよ。<span id="ex-xmas" hidden><br>クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。</span></p>
     <p class="ex__s">✨ 月限定スイーツを持っていると、スイーツキャッチのてんが少しふえるよ！</p>
   </div>
 
@@ -463,7 +463,7 @@
       e.className = 'ws' + (n >= mx ? ' is-done' : n > 0 ? ' is-ok' : ''); e.textContent = n >= mx ? '✅ 今日はゲット済み' : n > 0 ? '今日 ' + n + '/' + mx + '（まだもらえる）' : '今日はまだもらえるよ'; });
     var gv = SHP.gauge(); $('gg-b').style.width = (gv.g / SHP.GMAX * 100) + '%'; $('gg-g').textContent = gv.g; $('gg-m').textContent = SHP.GMAX; $('gg-c').textContent = gv.c; $('gg-ex').disabled = gv.c < 1;
     var ym = SHP.ymNow(), cur = all.filter(function(s){ return s.excl && (s.t === 'x' + ym || s.season); });
-    $('ex').hidden = !cur.length || mode !== 'pk';
+    $('ex').hidden = !cur.length || mode !== 'pk'; $('ex-xmas').hidden = +ym.slice(5, 7) !== 12;
     (function(){ var y = +ym.slice(0, 4), mo = +ym.slice(5, 7), td = SHP.today(), st = td.slice(0, 7) === ym ? 1 : (+td.slice(5, 7) + '/' + (+td.slice(8, 10))), en = mo + '/' + new Date(y, mo, 0).getDate();
       $('ex-p').textContent = '(' + (st === 1 ? mo + '/1' : st) + '～' + en + ')'; })();
     heroDraw(ym, mode === 'all' ? 0 : cur.length, $('ex-p').textContent); selDraw(ym, cur.length);
@@ -706,6 +706,7 @@
   $('ten-again').addEventListener('click', function(){ $('ten').hidden = true; busy = false; refresh(); setTimeout(ten, 120); });
   function selDraw(ym, n){
     var mo = +ym.slice(5, 7); $('sel-pk').hidden = !n; if (!n) return;
+    var th = (SW.THEMES || []).filter(function(t){ return t.ym === ym; })[0]; if (th) [1, 2, 3].forEach(function(k){ var im = $('sel-pk').querySelector('.dc' + k); if (im && th.items[k - 1]) im.src = 'img/' + th.items[k - 1][1]; });
     $('sel-pk-t').textContent = mo + '月ピックアップガチャ'; $('sel-pk-d').textContent = $('ex-p').textContent + '　ガチャ限定 ' + n + '種が登場中';
     var td = SHP.today(), left = Math.round((Date.UTC(+ym.slice(0, 4), mo, 0) - Date.UTC(+td.slice(0, 4), +td.slice(5, 7) - 1, +td.slice(8, 10))) / 86400000) + 1; $('sel-pk-s').textContent = left > 1 ? 'あと' + left + '日' : 'ラスト1日！';
   }
@@ -717,7 +718,7 @@
     h += '<p class="tkp__p">1枚で、スイーツガチャを1回まわせるよ。10枚たまったら10連ガチャもできるよ！</p>';
     h += '<p class="tkp__h">🎟 チケットのふやしかた</p><div class="tkp__w">' + (w ? w.outerHTML.replace(/ id="[^"]*"/g, '') : '') + '</div>';
     if (bn && bn.textContent) h += '<p class="tkp__p" style="margin-top:8px;font-size:12px;opacity:.85">' + bn.textContent + '</p>';
-    h += '<div class="tkp__lx"><b>🎁 ★3確定チケット：' + lx + '枚</b><br>つかうと、★3（豪華スイーツ）が必ず出るガチャがまわせるよ。12月は、見守り隊スタンプが<b>10個</b>と<b>20個</b>たまったときにもらえるよ！</div>';
+    h += '<div class="tkp__lx"><b>🎁 ★3確定チケット：' + lx + '枚</b><br>つかうと、★3（豪華スイーツ）が必ず出るガチャがまわせるよ。' + (curMo() === 12 ? '12月は、見守り隊スタンプが<b>10個</b>と<b>20個</b>たまったときにもらえるよ！' : '') + '</div>';
     $('tkp-b').innerHTML = nj(h).replace(/<[^>]*>/g, function(m){ return m.replace(/\u2060/g, ''); }); $('tkp').hidden = false; $('tkp-b').scrollTop = 0;
   }
   $('tk-info').addEventListener('click', tkpOpen);
@@ -744,7 +745,7 @@
       h += '<div class="rt__hero"><small>' + (d.getMonth() + 1) + '月のガチャ</small><b>' + (pe ? '限定スイーツ 登場中！' : 'レアが出るとキラキラ✨') + '</b></div>';
       h += '<div class="rt__bar">' + seg.map(function(x){ return '<i style="width:' + x[1] * 100 + '%;background:' + x[2] + '"></i>'; }).join('') + '</div>';
       h += '<div class="rt__cards">' + seg.map(function(x, k){ var cls = ['rt__c--ex', 'rt__c--lux', 'rt__c'][k + (pe ? 0 : 1)] ; return '<div class="rt__c ' + cls + '"><span>' + x[0] + '</span><b>' + pct(x[1]) + '<em>%</em></b><small>' + x[3].length + '種 ・ 1種あたり ' + pct(x[1] / x[3].length) + '%</small><u>持ってる ' + have(x[3]) + ' / ' + x[3].length + '</u></div>'; }).join('') + '</div>';
-      if (pe) h += '<div class="rt__ex"><b>🌈 ガチャ限定ってなに？</b>ガチャでしか手に入らない、とくべつなスイーツ。拍手でも交換券でも手に入りません。毎月、その月にしか出ないスイーツが登場します。月がかわると出なくなり、来年のその月にまた出ます。クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。出たときはお祝い演出つき！ダブってもゲージが+3たまります。</div>'; h += '<p class="rt__fn">※ 表示は基本の割合です。未所持が出やすくなる仕組みは「ルール」を見てね。</p>';
+      if (pe) h += '<div class="rt__ex"><b>🌈 ガチャ限定ってなに？</b>ガチャでしか手に入らない、とくべつなスイーツ。拍手でも交換券でも手に入りません。毎月、その月にしか出ないスイーツが登場します。月がかわると出なくなり、来年のその月にまた出ます。' + (d.getMonth() === 11 ? 'クリスマスケーキとブッシュドノエルは、拍手でもらった分もそのまま図鑑に残るよ。12月からはガチャ限定の★4になるよ。' : '') + '出たときはお祝い演出つき！ダブってもゲージが+3たまります。</div>'; h += '<p class="rt__fn">※ 表示は基本の割合です。未所持が出やすくなる仕組みは「ルール」を見てね。</p>';
     } else if (rtTab === 'list'){
       var sec = function(title, cls, list, p, mask, badge){ if (!list.length) return ''; var each = p / list.length;
         return '<div class="rt__h ' + cls + '"><span>' + title + '</span><span>1種 ' + pct(each) + '%</span></div><div class="rt__g">' + list.map(function(s){
