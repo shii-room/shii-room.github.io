@@ -8,7 +8,7 @@
 <title>しぃの部屋｜しぃ公式サイト</title>
 <meta name="description" content="ほにゃららLIVERS所属・Mirrativ配信者しぃの公式サイト。">
 <meta name="theme-color" content="#F3DDE3">
-<meta name="build" content="20270101150800">
+<meta name="build" content="20270101151700">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="しぃの部屋">
 <meta property="og:title" content="しぃの部屋｜しぃ公式サイト">
@@ -1953,10 +1953,14 @@ html:has(#room-press[open]){overflow:hidden}
           var on=!!(d&&typeof d.image==='string'&&d.image.indexOf('data:image/')===0);
           shown=on?d.updated_at:'';
           fig.classList.toggle('is-custom',on);
+          // 登場演出のライトと吹き出しの向きに使う位置（1つ目は顔。null は元の画像）
+          var pts=on&&Array.isArray(d.spots)?d.spots.filter(function(q){ return q&&q.x>=0&&q.x<=1&&q.y>=0&&q.y<=1; }).slice(0,3):[];
+          window.SHII_SPOTS=on?(pts.length?pts:[{x:.5,y:.35}]):null;
           if(on){ img.removeAttribute('width'); img.removeAttribute('height'); img.src=d.image; img.alt='しぃ'; }
           else if(img.getAttribute('src')!==orig){ img.width=900; img.height=1273; img.src=orig; img.alt='ケーキの上に座るメイド服のしぃ'; }
         }
         function rpc(fn){ return fetch(SB+fn,{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:'{}'}).then(function(r){ if(!r.ok) throw new Error('net'); return r.json(); }); }
+        img.addEventListener('load',function(){ window.dispatchEvent(new Event('resize')); });
         try{ apply(JSON.parse(localStorage.getItem(CK)||'null')); }catch(e){}
         rpc('shii_topimage_info').then(function(i){
           if(!i){ apply(null); try{ localStorage.removeItem(CK); }catch(e){} return; }
@@ -3274,12 +3278,15 @@ html:has(#room-press[open]){overflow:hidden}
   function top(){ window.scrollTo(0,0); }
   function aim(){
     var image=document.querySelector('.hero__photo img'), r=image.getBoundingClientRect();
-    op.style.setProperty('--op-face-x', (r.left+r.width*.52)+'px');
-    op.style.setProperty('--op-face-y', (r.top+r.height*.225)+'px');
+    // 照らす順：顔 → 寄り道1 → 寄り道2 → 顔。元の画像は、顔・いちご・サイン
+    var P=window.SHII_SPOTS||[{x:.52,y:.225},{x:.09,y:.62},{x:.79,y:.88}];
+    var f=P[0], a=P[1]||f, b2=P[2]||a;
+    op.style.setProperty('--op-face-x', (r.left+r.width*f.x)+'px');
+    op.style.setProperty('--op-face-y', (r.top+r.height*f.y)+'px');
     op.style.setProperty('--op-radius', Math.max(48,r.width*.22)+'px');
-    // ライトが立ち寄る場所（顔からの距離）：左のいちご → 右下のサイン
-    op.style.setProperty('--op-s1x', (r.width*(.09-.52))+'px'); op.style.setProperty('--op-s1y', (r.height*(.62-.225))+'px');
-    op.style.setProperty('--op-s2x', (r.width*(.79-.52))+'px'); op.style.setProperty('--op-s2y', (r.height*(.88-.225))+'px');
+    // ライトが立ち寄る場所（顔からの距離）
+    op.style.setProperty('--op-s1x', (r.width*(a.x-f.x))+'px'); op.style.setProperty('--op-s1y', (r.height*(a.y-f.y))+'px');
+    op.style.setProperty('--op-s2x', (r.width*(b2.x-f.x))+'px'); op.style.setProperty('--op-s2y', (r.height*(b2.y-f.y))+'px');
   }
   top(); aim(); window.addEventListener('load', aim); window.addEventListener('resize', aim);
   function finish(){
@@ -3627,7 +3634,8 @@ html:has(#room-press[open]){overflow:hidden}
   function aim(){
     var img=document.querySelector('.hero__photo img'), svg=b.querySelector('.bubble__bg'); if(!img||!svg) return;
     var ir=img.getBoundingClientRect(), br=b.getBoundingClientRect(), w=b.offsetWidth, h=b.offsetHeight; if(!w||!h||!ir.width) return;
-    var mx=ir.left+ir.width*MOUTH.x, my=ir.top+ir.height*MOUTH.y, cx=br.left+br.width/2, cy=br.top+br.height/2;
+    var c=window.SHII_SPOTS&&window.SHII_SPOTS[0], mo=c?{x:c.x,y:Math.min(1,c.y+.04)}:MOUTH;
+    var mx=ir.left+ir.width*mo.x, my=ir.top+ir.height*mo.y, cx=br.left+br.width/2, cy=br.top+br.height/2;
     var rot=-8*Math.PI/180, dx=mx-cx, dy=my-cy;                       // 吹き出しは8°傾いているので、その分もどす
     var lx=dx*Math.cos(rot)-dy*Math.sin(rot), ly=dx*Math.sin(rot)+dy*Math.cos(rot);
     var vx=lx*200/w, vy=ly*120/h, a=Math.atan2(vy/50, vx/95);          // だ円の角度に直す

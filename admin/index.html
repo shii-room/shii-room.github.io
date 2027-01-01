@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build" content="20270101150800">
+<meta name="build" content="20270101151700">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F6E4E9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -289,7 +289,9 @@
       <div class="schNow">
         <p class="schNow__lbl">いまHPのトップに出ている画像</p>
         <p class="schNow__val" id="topNowVal">確認中…</p>
-        <img id="topNowImg" alt="いまのトップ画像" style="display:block;width:min(100%,260px);height:auto;margin:10px auto 0;border-radius:12px">
+        <div style="position:relative;width:min(100%,260px);margin:10px auto 0"><img id="topNowImg" alt="いまのトップ画像" style="display:block;width:100%;height:auto;border-radius:12px"><span id="topNowMarks" style="position:absolute;inset:0;pointer-events:none"></span></div>
+        <p class="hint" id="topNowHint" hidden style="text-align:center">照らす場所を直すときは、画像を順にタップし直してください（1：顔）。</p>
+        <div class="row" id="topSpotRow" hidden><button class="ghost" id="topSpotUndo" type="button">タップし直す</button><button class="primary" id="topSpotSave" type="button">場所を保存</button></div>
         <button class="schNow__del" id="topClear" type="button" hidden>元の画像に戻す</button>
       </div>
       <label for="topFile" style="margin-top:20px">新しい画像をえらぶ</label>
@@ -297,7 +299,9 @@
       <p class="hint">たて長の画像がおすすめです。切り抜かず、全体がそのまま表示されます。</p>
       <div id="topPrevBox" hidden>
         <p class="hint" style="margin-top:16px">見本（まだHPには出ていません）</p>
-        <img id="topPrev" alt="新しい画像の見本" style="display:block;width:min(100%,320px);height:auto;margin:8px auto 0;border-radius:12px">
+        <p class="hint"><b>照らしたい順に、3か所までタップしてください。</b><br>1：顔の真ん中（必ず）<br>2・3：寄り道する所（なくてもOK）</p>
+        <div style="position:relative;width:min(100%,320px);margin:8px auto 0"><img id="topPrev" alt="新しい画像の見本" style="display:block;width:100%;height:auto;border-radius:12px"><span id="topPrevMarks" style="position:absolute;inset:0;pointer-events:none"></span></div>
+        <button class="linkBtn" id="topPrevUndo" type="button" style="display:block;margin:10px auto 0">タップし直す</button>
         <div class="row"><button class="primary" id="topSave" type="button">トップ画像にする</button></div>
       </div>
       <p class="msg" id="topMsg"></p>
@@ -1132,7 +1136,23 @@
 
   // ---- トップ画像 ----
   (function(){
-    var data='', pick=0;
+    var data='', pick=0, spots=[], nowSpots=[], saved=[];
+    function marks(id,list){
+      var el=$(id); el.textContent='';
+      list.forEach(function(p,i){ var m=document.createElement('span'); m.textContent=i+1;
+        m.style.cssText='position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;border-radius:50%;background:#E07496;color:#fff;font-weight:700;font-size:15px';
+        m.style.left=p.x*100+'%'; m.style.top=p.y*100+'%'; el.appendChild(m); });
+    }
+    function at(e,img){ var r=img.getBoundingClientRect(), c=function(v){ return Math.round(Math.min(1,Math.max(0,v))*1000)/1000; }; return {x:c((e.clientX-r.left)/r.width), y:c((e.clientY-r.top)/r.height)}; }
+    $('topPrev').onclick=function(e){ if(spots.length>=3) return; spots.push(at(e,this)); marks('topPrevMarks',spots); say($('topMsg'),''); };
+    $('topPrevUndo').onclick=function(){ spots=[]; marks('topPrevMarks',spots); };
+    $('topNowImg').onclick=function(e){ if($('topClear').hidden||nowSpots.length>=3) return; nowSpots.push(at(e,this)); marks('topNowMarks',nowSpots); $('topSpotRow').hidden=false; };
+    $('topSpotUndo').onclick=function(){ nowSpots=[]; marks('topNowMarks',saved); $('topSpotRow').hidden=true; };
+    $('topSpotSave').onclick=function(){
+      var b=this; b.disabled=true;
+      call('shii_topimage_admin',{p_action:'spots',p_spots:nowSpots}).then(function(){ saved=nowSpots; nowSpots=[]; $('topSpotRow').hidden=true; say($('topMsg'),'照らす場所を保存しました'); })
+        .catch(function(e){ fail(e,$('topMsg')); }).then(function(){ b.disabled=false; });
+    };
     function pub(fn){ return fetch(SB+fn,{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:'{}'}).then(function(r){ if(!r.ok) throw new Error('net'); return r.json(); }); }
     function loadNow(){
       return pub('shii_topimage_get').then(function(r){
@@ -1140,6 +1160,8 @@
         $('topNowImg').src=on?r.image:'../img/main.webp';
         $('topNowVal').textContent=on?'えらんだ画像':'元の画像';
         $('topClear').hidden=!on;
+        $('topNowHint').hidden=!on; $('topSpotRow').hidden=true; nowSpots=[];
+        saved=on&&Array.isArray(r.spots)?r.spots:[]; marks('topNowMarks',saved);
       }).catch(function(){ $('topNowVal').textContent='確認できませんでした'; });
     }
     // 長い辺を1400px以内に縮めて、軽いJPEGにする（透明な部分は白）
@@ -1156,7 +1178,7 @@
       return out;
     }
     $('topFile').onchange=function(){
-      var f=this.files&&this.files[0], n=++pick; data=''; $('topPrevBox').hidden=true; say($('topMsg'),'');
+      var f=this.files&&this.files[0], n=++pick; data=''; spots=[]; marks('topPrevMarks',spots); $('topPrevBox').hidden=true; say($('topMsg'),'');
       if(!f) return;
       var u=URL.createObjectURL(f), img=new Image();
       img.onload=function(){ URL.revokeObjectURL(u); if(n!==pick) return; data=shrink(img); $('topPrev').src=data; $('topPrevBox').hidden=false; };
@@ -1164,9 +1186,11 @@
       img.src=u;
     };
     $('topSave').onclick=function(){
-      if(!data||!confirm('HPのトップ画像を、この画像に変えます。よろしいですか？')) return;
+      if(!data) return;
+      if(!spots.length){ say($('topMsg'),'先に、見本の顔をタップしてください',true); return; }
+      if(!confirm('HPのトップ画像を、この画像に変えます。よろしいですか？')) return;
       var b=this; b.disabled=true; say($('topMsg'),'保存しています…');
-      call('shii_topimage_admin',{p_action:'save',p_image:data}).then(function(){ $('topFile').value=''; data=''; $('topPrevBox').hidden=true; say($('topMsg'),'トップ画像を変えました！'); return loadNow(); })
+      call('shii_topimage_admin',{p_action:'save',p_image:data,p_spots:spots}).then(function(){ $('topFile').value=''; data=''; $('topPrevBox').hidden=true; say($('topMsg'),'トップ画像を変えました！'); return loadNow(); })
         .catch(function(e){ fail(e,$('topMsg')); }).then(function(){ b.disabled=false; });
     };
     $('topClear').onclick=function(){
