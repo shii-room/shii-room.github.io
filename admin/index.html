@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build" content="20261206160000">
+<meta name="build" content="20270101150800">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F6E4E9">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -217,6 +217,7 @@
       <button type="button" data-t="wall"><span class="ic">✿</span><span class="lb">ごほうび壁紙</span><span class="st">スタンプの壁紙</span></button>
       <button type="button" data-t="cal"><span class="ic">♛</span><span class="lb">実績</span><span class="st">TOP10に入った日を記録</span></button>
       <button type="button" data-t="evt"><span class="ic">✦</span><span class="lb">カウントダウン</span><span class="st">誕生日・周年・イベント</span></button>
+      <button type="button" data-t="top"><span class="ic">❀</span><span class="lb">トップ画像</span><span class="st">HPのいちばん上の絵</span></button>
       <button type="button" data-t="txt"><span class="ic">✎</span><span class="lb">プロフィール</span><span class="st">自己紹介・文面・弾幕など</span></button>
     </div>
     <div class="backbar" id="backbar" hidden><button type="button" id="backBtn">‹ もどる</button><b id="backTitle"></b></div>
@@ -229,6 +230,7 @@
       <button class="tab" id="tabWall" role="tab" aria-selected="false" type="button">ごほうび壁紙</button>
       <button class="tab" id="tabEvt" role="tab" aria-selected="false" type="button">カウントダウン</button>
       <button class="tab" id="tabCal" role="tab" aria-selected="false" type="button">実績</button>
+      <button class="tab" id="tabTop" role="tab" aria-selected="false" type="button">トップ画像</button>
       <button class="tab" id="tabTxt" role="tab" aria-selected="false" type="button">プロフィール</button>
     </div>
 
@@ -281,6 +283,24 @@
         <div class="row"><button class="ghost" id="schAgain" type="button">直す</button><button class="primary" id="schShare" type="button">保存・Xに投稿</button></div>
         <p class="hint">画像を長押ししても保存できます。入力した内容はこのスマホに残ります。</p>
       </div>
+    </div>
+
+    <div id="topView" hidden>
+      <div class="schNow">
+        <p class="schNow__lbl">いまHPのトップに出ている画像</p>
+        <p class="schNow__val" id="topNowVal">確認中…</p>
+        <img id="topNowImg" alt="いまのトップ画像" style="display:block;width:min(100%,260px);height:auto;margin:10px auto 0;border-radius:12px">
+        <button class="schNow__del" id="topClear" type="button" hidden>元の画像に戻す</button>
+      </div>
+      <label for="topFile" style="margin-top:20px">新しい画像をえらぶ</label>
+      <input id="topFile" type="file" accept="image/*" class="wallFile">
+      <p class="hint">たて長の画像がおすすめです。切り抜かず、全体がそのまま表示されます。</p>
+      <div id="topPrevBox" hidden>
+        <p class="hint" style="margin-top:16px">見本（まだHPには出ていません）</p>
+        <img id="topPrev" alt="新しい画像の見本" style="display:block;width:min(100%,320px);height:auto;margin:8px auto 0;border-radius:12px">
+        <div class="row"><button class="primary" id="topSave" type="button">トップ画像にする</button></div>
+      </div>
+      <p class="msg" id="topMsg"></p>
     </div>
 
     <div id="wallView" hidden>
@@ -700,7 +720,7 @@
   $('reqReload').onclick=loadReq;
 
   function showTab(name){
-    [['req','tabReq','reqView'],['msg','tabMsg','msgView'],['post','tabPost','postView'],['song','tabSong','songView'],['sch','tabSch','schView'],['wall','tabWall','wallView'],['evt','tabEvt','evtView'],['cal','tabCal','calView'],['txt','tabTxt','txtView']].forEach(function(x){
+    [['req','tabReq','reqView'],['msg','tabMsg','msgView'],['post','tabPost','postView'],['song','tabSong','songView'],['sch','tabSch','schView'],['wall','tabWall','wallView'],['evt','tabEvt','evtView'],['cal','tabCal','calView'],['top','tabTop','topView'],['txt','tabTxt','txtView']].forEach(function(x){
       var on=x[0]===name; $(x[1]).setAttribute('aria-selected',on?'true':'false'); $(x[2]).hidden=!on;
     });
   }
@@ -712,11 +732,12 @@
   $('tabWall').onclick=function(){ showTab('wall'); };
   $('tabEvt').onclick=function(){ showTab('evt'); loadEvt(); };
   $('tabCal').onclick=function(){ showTab('cal'); loadCal(); };
+  $('tabTop').onclick=function(){ showTab('top'); };
   $('tabTxt').onclick=function(){ showTab('txt'); loadTxt(); };
 
   // ---- タッチパネル方式：トップは大きなボタン、えらぶと中身が開く ----
-  var TILE={song:['tabSong','歌える曲'],req:['tabReq','リクエスト'],msg:['tabMsg','メッセージ'],post:['tabPost','Xのポスト'],sch:['tabSch','予定表の画像'],wall:['tabWall','ごほうび壁紙'],evt:['tabEvt','カウントダウン'],cal:['tabCal','実績'],txt:['tabTxt','プロフィール']};
-  var VIEWS=['reqView','msgView','postView','songView','schView','wallView','evtView','calView','txtView'];
+  var TILE={song:['tabSong','歌える曲'],req:['tabReq','リクエスト'],msg:['tabMsg','メッセージ'],post:['tabPost','Xのポスト'],sch:['tabSch','予定表の画像'],wall:['tabWall','ごほうび壁紙'],evt:['tabEvt','カウントダウン'],cal:['tabCal','実績'],top:['tabTop','トップ画像'],txt:['tabTxt','プロフィール']};
+  var VIEWS=['reqView','msgView','postView','songView','schView','wallView','evtView','calView','topView','txtView'];
   function openPanel(){ VIEWS.forEach(function(id){ $(id).hidden=true; }); $('panel').hidden=false; $('backbar').hidden=true; window.scrollTo(0,0); }
   function openTile(t,fromPop){
     $(TILE[t][0]).click(); $('panel').hidden=true; $('backbar').hidden=false; $('backTitle').textContent=TILE[t][1]; window.scrollTo(0,0);
@@ -1107,6 +1128,52 @@
       if(!confirm('ごほうび壁紙を、標準の壁紙に戻します。よろしいですか？')) return;
       call('shii_wallpaper_admin',{p_action:'clear'}).then(function(r){ showNow(r); say($('wallMsgOut'),'標準の壁紙に戻しました'); }).catch(function(e){ fail(e,$('wallMsgOut')); });
     };
+  })();
+
+  // ---- トップ画像 ----
+  (function(){
+    var data='', pick=0;
+    function pub(fn){ return fetch(SB+fn,{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:'{}'}).then(function(r){ if(!r.ok) throw new Error('net'); return r.json(); }); }
+    function loadNow(){
+      return pub('shii_topimage_get').then(function(r){
+        var on=!!(r&&r.image);
+        $('topNowImg').src=on?r.image:'../img/main.webp';
+        $('topNowVal').textContent=on?'えらんだ画像':'元の画像';
+        $('topClear').hidden=!on;
+      }).catch(function(){ $('topNowVal').textContent='確認できませんでした'; });
+    }
+    // 長い辺を1400px以内に縮めて、軽いJPEGにする（透明な部分は白）
+    function shrink(img){
+      var max=1400, q=.86, out='';
+      for(var i=0;i<6;i++){
+        var k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.naturalWidth*k)); c.height=Math.max(1,Math.round(img.naturalHeight*k));
+        var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+        out=c.toDataURL('image/jpeg',q);
+        if(out.length<=900000) break;
+        max=Math.round(max*.85); q=Math.max(.7,q-.04);
+      }
+      return out;
+    }
+    $('topFile').onchange=function(){
+      var f=this.files&&this.files[0], n=++pick; data=''; $('topPrevBox').hidden=true; say($('topMsg'),'');
+      if(!f) return;
+      var u=URL.createObjectURL(f), img=new Image();
+      img.onload=function(){ URL.revokeObjectURL(u); if(n!==pick) return; data=shrink(img); $('topPrev').src=data; $('topPrevBox').hidden=false; };
+      img.onerror=function(){ URL.revokeObjectURL(u); if(n===pick) say($('topMsg'),'画像を読み込めませんでした',true); };
+      img.src=u;
+    };
+    $('topSave').onclick=function(){
+      if(!data||!confirm('HPのトップ画像を、この画像に変えます。よろしいですか？')) return;
+      var b=this; b.disabled=true; say($('topMsg'),'保存しています…');
+      call('shii_topimage_admin',{p_action:'save',p_image:data}).then(function(){ $('topFile').value=''; data=''; $('topPrevBox').hidden=true; say($('topMsg'),'トップ画像を変えました！'); return loadNow(); })
+        .catch(function(e){ fail(e,$('topMsg')); }).then(function(){ b.disabled=false; });
+    };
+    $('topClear').onclick=function(){
+      if(!confirm('元の画像に戻します。よろしいですか？')) return;
+      call('shii_topimage_admin',{p_action:'clear'}).then(function(){ say($('topMsg'),'元の画像に戻しました'); return loadNow(); }).catch(function(e){ fail(e,$('topMsg')); });
+    };
+    $('tabTop').addEventListener('click',loadNow);
   })();
 
   // ---- 予定表画像メーカー（入力はこのスマホに保存。サーバーは使わない） ----
